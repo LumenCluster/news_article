@@ -1,0 +1,1188 @@
+import 'package:article_news/model/technology.dart';
+import 'package:article_news/repository/LatestRepository.dart';
+import 'package:article_news/repository/TechnologyRepository.dart';
+import 'package:article_news/screen/search.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../../repository/trending_news_repository.dart';
+import '../../model/trending.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:intl/intl.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+
+import '../model/SportsModel.dart';
+import '../model/latest.dart';
+import '../model/politics.dart';
+import '../repository/SportsRepository.dart';
+import '../repository/politics_repository.dart';
+import 'bookmark.dart';
+import 'notification.dart';
+import 'package:fluttertoast/fluttertoast.dart'; // Add this import at top of your file
+
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: HomeScreen(),
+    );
+  }
+}
+
+class HomeScreen extends StatefulWidget {
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
+  final PageController _trendingPageController = PageController(viewportFraction: 0.85);
+  final PageController _mainPageController = PageController();
+  int _currentTrendingPage = 0;
+  bool showSports = false;
+  late Future<List<Sports>> _sportsFuture;
+  String selectedCategory = '';  // Store the selected category
+
+  late Future<List<Trending>> _trendingNewsFuture;
+
+  final List<String> _labels = ['Home', 'Search', 'Trending', 'Saved'];
+  final List<String> _iconPaths = [
+    'assets/images/home.svg',
+    'assets/images/explore.svg',
+    'assets/images/ttrending.svg',
+    'assets/images/ring.svg',
+  ];
+
+  late final List<Widget> _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
+    _sportsFuture = SportsRepository().getSports();
+    _pages = [
+      _buildHomePageContent(),
+      SearchPage(),
+      NotificationsPage(),
+      BookmarksPage(),
+    ];
+  }
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+    _mainPageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  Widget _buildNavItem(int index) {
+    bool isSelected = _selectedIndex == index;
+
+    return GestureDetector(
+      onTap: () => _onItemTapped(index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding: isSelected
+            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+            : const EdgeInsets.all(8),
+        decoration: isSelected
+            ? BoxDecoration(
+          color: Colors.blue,
+          borderRadius: BorderRadius.circular(30),
+        )
+            : const BoxDecoration(),
+        child: Row(
+          children: [
+            SvgPicture.asset(
+              _iconPaths[index],
+              color: isSelected ? Colors.white : Colors.grey,
+              width: 20,
+              height: 20,
+            ),
+            if (isSelected)
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: Text(
+                  _labels[index].toUpperCase(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTrendingNews() {
+    return FutureBuilder<List<Trending>>(
+      future: _trendingNewsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        } else if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Text('Error loading trending news: ${snapshot.error}'),
+          );
+        } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Text('No trending news available.'),
+          );
+        }
+
+        final news = snapshot.data!;
+
+        return Column(
+          children: [
+            SizedBox(
+              height: 220,
+              child: PageView.builder(
+                controller: _trendingPageController,
+                itemCount: news.length,
+                onPageChanged: (index) {
+                  setState(() {
+                    _currentTrendingPage = index;
+                  });
+                },
+                itemBuilder: (context, index) {
+                  final article = news[index];
+
+                  return Container(
+                    margin: const EdgeInsets.only(right: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: CachedNetworkImage(
+                            imageUrl: article.imageUrl,
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.cover,
+                            placeholder: (context, url) => const Center(child: CircularProgressIndicator()),
+                            errorWidget: (context, url, error) => Image.asset('assets/images/default_image.png'),
+                          ),
+                        ),
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            color: Colors.black.withOpacity(0.4),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(12.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.local_fire_department, color: Colors.orange, size: 16),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'trending #${index + 1}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                        fontFamily: "Bricolage_Grotesque",
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                article.name,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white70,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                              Text(
+                                article.title,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'By ${article.author}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.white70,
+                                      fontFamily: "Bricolage_Grotesque",
+                                    ),
+                                  ),
+                                  Text(
+                                    DateFormat.yMMMd().format(
+                                      DateTime.fromMillisecondsSinceEpoch(article.createdAt),
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.white70,
+                                      fontFamily: "Bricolage_Grotesque",
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 10),
+            SmoothPageIndicator(
+              controller: _trendingPageController,
+              count: news.length,
+              effect: const WormEffect(
+                dotColor: Colors.grey,
+                activeDotColor: Colors.blue,
+                dotHeight: 8,
+                dotWidth: 8,
+                spacing: 6,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildLiteratureCard() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Container(
+        height: 120,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          image: const DecorationImage(
+            image: AssetImage('assets/images/back.png'),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Stack(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                color: Colors.black.withOpacity(0.3),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'CLASSICS OF LITERATURE',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      letterSpacing: 1,
+                      fontFamily: "Bricolage_Grotesque",
+                    ),
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          '"Epic Tales, Iconic Authors: The World Of Classic Literature"',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Color(0xFF0075FF),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'View Articles',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                                fontFamily: "Bricolage_Grotesque",
+                              ),
+                            ),
+                            SizedBox(width: 6),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              color: Colors.white,
+                              size: 14,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+
+
+  Widget _buildHomePageContent() {
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Selected Category
+
+                    // Top Trending News Title
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Top Trending News',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: "Bricolage_Grotesque",
+                            ),
+                          ),
+                          Text(
+                            'View All',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey,
+                              fontFamily: "Bricolage_Grotesque",
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    _buildTrendingNews(),
+                    const SizedBox(height: 10),
+                    _buildLiteratureCard(),
+                    const SizedBox(height: 10),
+
+                    // Recommended Articles Title
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      child: Text(
+                        'Recommended Articles',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: "Bricolage_Grotesque",
+                        ),
+                      ),
+                    ),
+                    CategorySelector(),
+
+                    // Category Selector
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      drawer: Drawer(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: <Widget>[
+            const DrawerHeader(
+              decoration: BoxDecoration(color: Color(0xFF0075FF)),
+              child: Text(
+                'Menu',
+                style: TextStyle(color: Colors.white, fontSize: 24),
+              ),
+            ),
+            ...List.generate(_labels.length, (index) {
+              return ListTile(
+                title: Text(_labels[index]),
+                onTap: () {
+                  _onItemTapped(index);
+                  Navigator.pop(context);  // Close the drawer after selection
+                },
+              );
+            }),
+          ],
+        ),
+      ),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: SvgPicture.asset('assets/images/menu.svg', height: 18, width: 18),
+            onPressed: () => Scaffold.of(context).openDrawer(),  // Open the drawer
+          ),
+        ),
+        title: const Text(
+          'CRESCENDO',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            fontFamily: "OrelegaOne",
+            letterSpacing: 1.5,
+          ),
+        ),
+        actions: [
+          SvgPicture.asset('assets/images/ring.svg', height: 20, width: 20),
+          const SizedBox(width: 16),
+        ],
+      ),
+      body: PageView(
+        controller: _mainPageController,
+        physics: const NeverScrollableScrollPhysics(),  // Disable swipe
+        onPageChanged: (index) {
+          setState(() {
+            _selectedIndex = index;  // Update the selected index
+          });
+        },
+        children: _pages,  // List of pages to display in PageView
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: const [
+                  BoxShadow(color: Colors.black12, blurRadius: 10, spreadRadius: 2),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: List.generate(_iconPaths.length, (index) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: _buildNavItem(index),  // Your custom navigation item builder
+                  );
+                }),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+}
+
+
+
+class CategorySelector extends StatefulWidget {
+  const CategorySelector({Key? key}) : super(key: key);
+
+  @override
+  _CategorySelectorState createState() => _CategorySelectorState();
+}
+
+class _CategorySelectorState extends State<CategorySelector> {
+  int selectedIndex = 0;
+  final List<String> categories = ['For You', 'Sports', 'Politics', 'Technology'];
+  Future<List<Sports>>? _sportsFuture;
+  Future<List<Latest>>? _latestFuture;
+  Future<List<Technology>>? _technologyFuture;
+  Future<List<Politics>>? _politicsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize with sports data if you want to pre-load
+    _sportsFuture = SportsRepository().getSports();
+    _latestFuture = LatestRepository().getAllLatest();
+    _technologyFuture = TechnologyRepository().getTechnologies();
+    _politicsFuture = PoliticsRepository().getPolitics();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        // Category Selector
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: List.generate(categories.length, (index) {
+                bool isSelected = selectedIndex == index;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        selectedIndex = index;
+                        // Load data when category is selected
+                        if (categories[index] == 'Sports') {
+                          _sportsFuture = SportsRepository().getSports();
+                        }
+                        if (categories[index] == 'For You') {
+                          _latestFuture = LatestRepository().getAllLatest();
+                        }
+                        if (categories[index] == 'Technology') {
+                          _technologyFuture = TechnologyRepository().getTechnologies();
+                        }
+                        if (categories[index] == 'Politics') {
+                          _politicsFuture = PoliticsRepository().getPolitics();
+                        }
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+                      decoration: BoxDecoration(
+                        color: isSelected ? const Color(0xFF0075FF) : const Color(0xFFF6F5F8),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        categories[index],
+                        style: TextStyle(
+                          color: isSelected ? Colors.white : const Color(0xFF929290),
+                          fontFamily: "Bricolage_Grotesque",
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
+
+        // Show sports articles when sports category is selected
+        if (selectedIndex == categories.indexOf('Sports')) ...[
+          const SizedBox(height: 16),
+          FutureBuilder<List<Sports>>(
+            future: _sportsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                return const Center(child: Text('Error loading sports.'));
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return const Center(child: Text('No sports news found.'));
+              } else {
+                return SportsList(articles: snapshot.data!);
+              }
+            },
+          ),
+        ],
+
+        if (selectedIndex == categories.indexOf('For You')) ...[
+          const SizedBox(height: 16),
+          FutureBuilder<List<Latest>>(
+            future: _latestFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                return const Center(child: Text('Error loading latest news.'));
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return const Center(child: Text('No latest news found.'));
+              } else {
+                return LatestList(articles: snapshot.data!);
+              }
+            },
+          ),
+        ],
+
+        if (selectedIndex == categories.indexOf('Technology')) ...[
+          const SizedBox(height: 16),
+          FutureBuilder<List<Technology>>(
+            future: _technologyFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                return const Center(child: Text('Error loading technology news.'));
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return const Center(child: Text('No technology news found.'));
+              } else {
+                return TechnologyList(articles: snapshot.data!);
+              }
+            },
+          ),
+        ],
+
+        if (selectedIndex == categories.indexOf('Politics')) ...[
+          const SizedBox(height: 16),
+          FutureBuilder<List<Politics>>(
+            future: _politicsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                return Center(
+                  child: Text(
+                    'Error loading politics articles: ${snapshot.error}',
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                );
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return const Center(child: Text('No politics articles found.'));
+              } else {
+                return PoliticsList(articles: snapshot.data!);
+              }
+            },
+          ),
+        ],      ],
+    );
+  }
+}
+// Keep your existing SportsList widget as is
+class SportsList extends StatelessWidget {
+  final List<Sports> articles;
+
+  const SportsList({Key? key, required this.articles}) : super(key: key);
+
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      physics: NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: articles.length,
+      itemBuilder: (context, index) {
+        final article = articles[index];
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center, // <-- Center the image vertically
+                children: [
+                  // Rounded Article Image
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      article.imageUrl,
+                      width: 90,
+                      height: 90,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Article Details
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Category Label with dot
+                        Row(
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(right: 4.0),
+                              child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                            ),
+                            Text(
+                              article.name,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: "Bricolage_Grotesque",
+
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        // Title with underline
+                        Text(
+                          article.title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontFamily: "Bricolage_Grotesque",
+
+                            decoration: TextDecoration.underline,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        // Author and Date
+                        Row(
+                          children: [
+                            Text(
+                              'By ${article.author}',
+                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                              ),
+
+                            ),
+                            const Spacer(),
+                            Text(
+                              _formatDate(article.createdAt),
+                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                              ),
+
+
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Divider
+            const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+          ],
+        );
+      },
+    );
+  }
+
+
+
+  // Helper function to format date as "March 4, 2025"
+  static String _formatDate(DateTime date) {
+    return "${_monthName(date.month)} ${date.day}, ${date.year}";
+  }
+
+  static String _monthName(int month) {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months[month - 1];
+  }
+}
+
+class LatestList extends StatelessWidget {
+  final List<Latest> articles;
+
+  const LatestList({Key? key, required this.articles}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      physics: NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: articles.length,
+      itemBuilder: (context, index) {
+        final article = articles[index];
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center, // <-- Center the image vertically
+                children: [
+                  // Rounded Article Image
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      article.imageUrl,
+                      width: 90,
+                      height: 90,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Article Details
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Category Label with dot
+                        Row(
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(right: 4.0),
+                              child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                            ),
+                            Text(
+                              article.name,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: "Bricolage_Grotesque",
+
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        // Title with underline
+                        Text(
+                          article.title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontFamily: "Bricolage_Grotesque",
+
+                            decoration: TextDecoration.underline,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        // Author and Date
+                        Row(
+                          children: [
+                            Text(
+                              'By ${article.author}',
+                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                              ),
+
+                            ),
+                            const Spacer(),
+                            Text(
+                              _formatDate(article.createdAt),
+                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                              ),
+
+
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Divider
+            const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+          ],
+        );
+      },
+    );
+  }
+
+  // Helper function to format date as "March 4, 2025"
+  static String _formatDate(DateTime date) {
+    return "${_monthName(date.month)} ${date.day}, ${date.year}";
+  }
+
+  static String _monthName(int month) {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months[month - 1];
+  }
+}
+
+
+
+class PoliticsList extends StatelessWidget {
+  final List<Politics> articles;
+
+  const PoliticsList({Key? key, required this.articles}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      physics: NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: articles.length,
+      itemBuilder: (context, index) {
+        final article = articles[index];
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center, // <-- Center the image vertically
+                children: [
+                  // Rounded Article Image
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      article.imageUrl,
+                      width: 90,
+                      height: 90,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Article Details
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Category Label with dot
+                        Row(
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(right: 4.0),
+                              child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                            ),
+                            Text(
+                              article.name,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: "Bricolage_Grotesque",
+
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        // Title with underline
+                        Text(
+                          article.title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontFamily: "Bricolage_Grotesque",
+
+                            decoration: TextDecoration.underline,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        // Author and Date
+                        Row(
+                          children: [
+                            Text(
+                              'By ${article.author}',
+                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                              ),
+
+                            ),
+                            const Spacer(),
+                            Text(
+                              _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Divider
+            const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+          ],
+        );
+      },
+    );
+  }
+
+  // Helper function to format date as "March 4, 2025"
+  static String _formatDate(DateTime date) {
+    return "${_monthName(date.month)} ${date.day}, ${date.year}";
+  }
+
+  static String _monthName(int month) {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months[month - 1];
+  }
+}
+
+class TechnologyList extends StatelessWidget {
+  final List<Technology> articles;
+
+  const TechnologyList({Key? key, required this.articles}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      physics: NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: articles.length,
+      itemBuilder: (context, index) {
+        final article = articles[index];
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center, // <-- Center the image vertically
+                children: [
+                  // Rounded Article Image
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      article.imageUrl,
+                      width: 90,
+                      height: 90,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Article Details
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Category Label with dot
+                        Row(
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(right: 4.0),
+                              child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                            ),
+                            Text(
+                              article.name,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: "Bricolage_Grotesque",
+
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        // Title with underline
+                        Text(
+                          article.title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontFamily: "Bricolage_Grotesque",
+
+                            decoration: TextDecoration.underline,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        // Author and Date
+                        Row(
+                          children: [
+                            Text(
+                              'By ${article.author}',
+                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                              ),
+
+                            ),
+                            const Spacer(),
+                            Text(
+                              _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Divider
+            const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+          ],
+        );
+      },
+    );
+  }
+
+  // Helper function to format date as "March 4, 2025"
+  static String _formatDate(DateTime date) {
+    return "${_monthName(date.month)} ${date.day}, ${date.year}";
+  }
+
+  static String _monthName(int month) {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months[month - 1];
+  }
+}
+
+
+class ExpandedSection extends StatelessWidget {
+  final Widget child;
+  final bool expand;
+
+  const ExpandedSection({Key? key, required this.child, this.expand = false})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return expand
+        ? SizedBox(height: MediaQuery.of(context).size.height * 0.5, child: child)
+        : child;
+  }
+}
+
