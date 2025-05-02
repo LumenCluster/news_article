@@ -11,11 +11,14 @@ import 'package:intl/intl.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import '../model/SportsModel.dart';
+import '../model/detail_technology.dart';
 import '../model/latest.dart';
 import '../model/politics.dart';
 import '../repository/SportsRepository.dart';
+import '../repository/detail_technology_repository.dart';
 import '../repository/politics_repository.dart';
 import 'bookmark.dart';
+import 'detailScreen.dart';
 import 'notification.dart';
 import 'package:fluttertoast/fluttertoast.dart'; // Add this import at top of your file
 
@@ -164,104 +167,115 @@ class _HomeScreenState extends State<HomeScreen> {
                 itemBuilder: (context, index) {
                   final article = news[index];
 
-                  return Container(
-                    margin: const EdgeInsets.only(right: 12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: CachedNetworkImage(
-                            imageUrl: article.imageUrl,
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                            placeholder: (context, url) => const Center(child: CircularProgressIndicator()),
-                            errorWidget: (context, url, error) => Image.asset('assets/images/default_image.png'),
-                          ),
+                  return GestureDetector(
+                    onTap: () {
+                      // Navigate to the detail screen with the article ID
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => DetailTechPage(articleId: article.id),
                         ),
-                        Container(
-                          decoration: BoxDecoration(
+                      );
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Stack(
+                        children: [
+                          ClipRRect(
                             borderRadius: BorderRadius.circular(20),
-                            color: Colors.black.withOpacity(0.4),
+                            child: CachedNetworkImage(
+                              imageUrl: article.imageUrl,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) => const Center(child: CircularProgressIndicator()),
+                              errorWidget: (context, url, error) => Image.asset('assets/images/default_image.png'),
+                            ),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(12.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(30),
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              color: Colors.black.withOpacity(0.4),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(12.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(30),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.local_fire_department, color: Colors.orange, size: 16),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'trending #${index + 1}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                          fontFamily: "Bricolage_Grotesque",
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
+                                const Spacer(),
+                                Text(
+                                  article.name,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.white70,
+                                    fontFamily: "Bricolage_Grotesque",
+                                  ),
+                                ),
+                                Text(
+                                  article.title,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Icon(Icons.local_fire_department, color: Colors.orange, size: 16),
-                                    const SizedBox(width: 4),
                                     Text(
-                                      'trending #${index + 1}',
+                                      'By ${article.author}',
                                       style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
                                         fontSize: 12,
+                                        color: Colors.white70,
+                                        fontFamily: "Bricolage_Grotesque",
+                                      ),
+                                    ),
+                                    Text(
+                                      DateFormat.yMMMd().format(
+                                        DateTime.fromMillisecondsSinceEpoch(article.createdAt),
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.white70,
                                         fontFamily: "Bricolage_Grotesque",
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                article.name,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.white70,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                              Text(
-                                article.title,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'By ${article.author}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.white70,
-                                      fontFamily: "Bricolage_Grotesque",
-                                    ),
-                                  ),
-                                  Text(
-                                    DateFormat.yMMMd().format(
-                                      DateTime.fromMillisecondsSinceEpoch(article.createdAt),
-                                    ),
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.white70,
-                                      fontFamily: "Bricolage_Grotesque",
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        )
-                      ],
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -380,6 +394,37 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Custom App Bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  icon: SvgPicture.asset(
+                    'assets/images/menu.svg',
+                    height: 20,
+                    width: 20,
+                  ),
+                  onPressed: () {
+                    Scaffold.of(context).openDrawer();
+                  },
+                ),
+                const Text(
+                  'CRESCENDO',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: "OrelegaOne",
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                SvgPicture.asset('assets/images/ring.svg', height: 20, width: 20),
+              ],
+            ),
+          ),
+
+          // Expanded body content
           Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
@@ -388,9 +433,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Selected Category
-
-                    // Top Trending News Title
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                       child: Row(
@@ -415,13 +457,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
-
                     _buildTrendingNews(),
                     const SizedBox(height: 10),
                     _buildLiteratureCard(),
                     const SizedBox(height: 10),
-
-                    // Recommended Articles Title
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                       child: Text(
@@ -434,8 +473,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     CategorySelector(),
-
-                    // Category Selector
                     const SizedBox(height: 20),
                   ],
                 ),
@@ -474,29 +511,6 @@ class _HomeScreenState extends State<HomeScreen> {
             }),
           ],
         ),
-      ),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: Builder(
-          builder: (context) => IconButton(
-            icon: SvgPicture.asset('assets/images/menu.svg', height: 18, width: 18),
-            onPressed: () => Scaffold.of(context).openDrawer(),  // Open the drawer
-          ),
-        ),
-        title: const Text(
-          'CRESCENDO',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            fontFamily: "OrelegaOne",
-            letterSpacing: 1.5,
-          ),
-        ),
-        actions: [
-          SvgPicture.asset('assets/images/ring.svg', height: 20, width: 20),
-          const SizedBox(width: 16),
-        ],
       ),
       body: PageView(
         controller: _mainPageController,
@@ -715,91 +729,102 @@ class SportsList extends StatelessWidget {
       itemCount: articles.length,
       itemBuilder: (context, index) {
         final article = articles[index];
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center, // <-- Center the image vertically
-                children: [
-                  // Rounded Article Image
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      article.imageUrl,
-                      width: 90,
-                      height: 90,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Article Details
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Category Label with dot
-                        Row(
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.only(right: 4.0),
-                              child: Icon(Icons.circle, size: 6, color: Colors.grey),
-                            ),
-                            Text(
-                              article.name,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
-                                fontWeight: FontWeight.w500,
-                                fontFamily: "Bricolage_Grotesque",
-
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        // Title with underline
-                        Text(
-                          article.title,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            fontFamily: "Bricolage_Grotesque",
-
-                            decoration: TextDecoration.underline,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        // Author and Date
-                        Row(
-                          children: [
-                            Text(
-                              'By ${article.author}',
-                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
-                              ),
-
-                            ),
-                            const Spacer(),
-                            Text(
-                              _formatDate(article.createdAt),
-                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
-                              ),
-
-
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+        return GestureDetector(
+          onTap: () {
+            // Navigate to the detail screen with the article ID
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
               ),
-            ),
-            // Divider
-            const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
-          ],
+            );
+          },
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Rounded Article Image
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        article.imageUrl,
+                        width: 90,
+                        height: 90,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Article Details
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Category Label with dot
+                          Row(
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(right: 4.0),
+                                child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                              ),
+                              Text(
+                                article.name,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w500,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          // Title with underline
+                          Text(
+                            article.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              fontFamily: "Bricolage_Grotesque",
+                              decoration: TextDecoration.underline,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          // Author and Date
+                          Row(
+                            children: [
+                              Text(
+                                'By ${article.author}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                _formatDate(article.createdAt),
+                                style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                                ),
+
+
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Divider
+              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+            ],
+          ),
         );
       },
     );
@@ -834,91 +859,102 @@ class LatestList extends StatelessWidget {
       itemCount: articles.length,
       itemBuilder: (context, index) {
         final article = articles[index];
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center, // <-- Center the image vertically
-                children: [
-                  // Rounded Article Image
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      article.imageUrl,
-                      width: 90,
-                      height: 90,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Article Details
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Category Label with dot
-                        Row(
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.only(right: 4.0),
-                              child: Icon(Icons.circle, size: 6, color: Colors.grey),
-                            ),
-                            Text(
-                              article.name,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
-                                fontWeight: FontWeight.w500,
-                                fontFamily: "Bricolage_Grotesque",
-
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        // Title with underline
-                        Text(
-                          article.title,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            fontFamily: "Bricolage_Grotesque",
-
-                            decoration: TextDecoration.underline,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        // Author and Date
-                        Row(
-                          children: [
-                            Text(
-                              'By ${article.author}',
-                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
-                              ),
-
-                            ),
-                            const Spacer(),
-                            Text(
-                              _formatDate(article.createdAt),
-                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
-                              ),
-
-
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+        return GestureDetector(
+          onTap: () {
+            // Navigate to the detail screen with the article ID
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
               ),
-            ),
-            // Divider
-            const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
-          ],
+            );
+          },
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Rounded Article Image
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        article.imageUrl,
+                        width: 90,
+                        height: 90,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Article Details
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Category Label with dot
+                          Row(
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(right: 4.0),
+                                child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                              ),
+                              Text(
+                                article.name,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w500,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          // Title with underline
+                          Text(
+                            article.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              fontFamily: "Bricolage_Grotesque",
+                              decoration: TextDecoration.underline,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          // Author and Date
+                          Row(
+                            children: [
+                              Text(
+                                'By ${article.author}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                _formatDate(article.createdAt),
+                                style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                                ),
+
+
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Divider
+              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+            ],
+          ),
         );
       },
     );
@@ -953,89 +989,103 @@ class PoliticsList extends StatelessWidget {
       itemCount: articles.length,
       itemBuilder: (context, index) {
         final article = articles[index];
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center, // <-- Center the image vertically
-                children: [
-                  // Rounded Article Image
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      article.imageUrl,
-                      width: 90,
-                      height: 90,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Article Details
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Category Label with dot
-                        Row(
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.only(right: 4.0),
-                              child: Icon(Icons.circle, size: 6, color: Colors.grey),
-                            ),
-                            Text(
-                              article.name,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
-                                fontWeight: FontWeight.w500,
-                                fontFamily: "Bricolage_Grotesque",
-
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        // Title with underline
-                        Text(
-                          article.title,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            fontFamily: "Bricolage_Grotesque",
-
-                            decoration: TextDecoration.underline,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        // Author and Date
-                        Row(
-                          children: [
-                            Text(
-                              'By ${article.author}',
-                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
-                              ),
-
-                            ),
-                            const Spacer(),
-                            Text(
-                              _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+        return GestureDetector(
+          onTap: () {
+            // Navigate to the detail screen with the article ID
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
               ),
-            ),
-            // Divider
-            const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
-          ],
+            );
+          },
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Rounded Article Image
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        article.imageUrl,
+                        width: 90,
+                        height: 90,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Article Details
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Category Label with dot
+                          Row(
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(right: 4.0),
+                                child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                              ),
+                              Text(
+                                article.name,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w500,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          // Title with underline
+                          Text(
+                            article.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              fontFamily: "Bricolage_Grotesque",
+                              decoration: TextDecoration.underline,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          // Author and Date
+                          Row(
+                            children: [
+                              Text(
+                                'By ${article.author}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Divider
+              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+            ],
+          ),
         );
       },
     );
@@ -1068,89 +1118,103 @@ class TechnologyList extends StatelessWidget {
       itemCount: articles.length,
       itemBuilder: (context, index) {
         final article = articles[index];
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center, // <-- Center the image vertically
-                children: [
-                  // Rounded Article Image
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      article.imageUrl,
-                      width: 90,
-                      height: 90,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Article Details
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Category Label with dot
-                        Row(
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.only(right: 4.0),
-                              child: Icon(Icons.circle, size: 6, color: Colors.grey),
-                            ),
-                            Text(
-                              article.name,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
-                                fontWeight: FontWeight.w500,
-                                fontFamily: "Bricolage_Grotesque",
-
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        // Title with underline
-                        Text(
-                          article.title,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            fontFamily: "Bricolage_Grotesque",
-
-                            decoration: TextDecoration.underline,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        // Author and Date
-                        Row(
-                          children: [
-                            Text(
-                              'By ${article.author}',
-                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
-                              ),
-
-                            ),
-                            const Spacer(),
-                            Text(
-                              _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                              style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+        return GestureDetector(
+          onTap: () {
+            // Navigate to the detail screen with the article ID
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
               ),
-            ),
-            // Divider
-            const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
-          ],
+            );
+          },
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Rounded Article Image
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        article.imageUrl,
+                        width: 90,
+                        height: 90,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Article Details
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Category Label with dot
+                          Row(
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(right: 4.0),
+                                child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                              ),
+                              Text(
+                                article.name,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w500,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          // Title with underline
+                          Text(
+                            article.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              fontFamily: "Bricolage_Grotesque",
+                              decoration: TextDecoration.underline,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          // Author and Date
+                          Row(
+                            children: [
+                              Text(
+                                'By ${article.author}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Divider
+              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+            ],
+          ),
         );
       },
     );
@@ -1185,4 +1249,6 @@ class ExpandedSection extends StatelessWidget {
         : child;
   }
 }
+
+
 
