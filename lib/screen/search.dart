@@ -1,3 +1,9 @@
+import 'package:article_news/model/entertainment.dart';
+import 'package:article_news/repository/entertainment_repository.dart';
+import 'package:article_news/screen/catagory_screen.dart';
+import 'package:article_news/screen/politicsScreen.dart';
+import 'package:article_news/screen/sportsScreen.dart';
+import 'package:article_news/screen/technologyScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -11,7 +17,41 @@ import '../repository/TechnologyRepository.dart';
 import '../repository/politics_repository.dart';
 import 'detailScreen.dart';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+
 class SearchPage extends StatelessWidget {
+  final List<Map<String, String>> categories = [
+    {
+      "title": "POLITICS",
+      "image": "assets/images/politics.png",
+    },
+    {
+      "title": "SPORTS",
+      "image": "assets/images/sports.png"
+    },
+    {
+      "title": "TECHNOLOGY",
+      "image": "assets/images/technology.png"
+    },
+    // Add more if needed
+  ];
+
+  void navigateToCategory(BuildContext context, String title) {
+    if (title == "POLITICS") {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => PoliticsScreen()));
+    } else if (title == "SPORTS") {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => SportsScreen()));
+    } else if (title == "TECHNOLOGY") {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => TechnologyScreen()));
+    }
+    // Add more conditions as needed
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -22,7 +62,7 @@ class SearchPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top bar with back + search field
+              // Top bar: back button + search field
               Row(
                 children: [
                   IconButton(
@@ -46,12 +86,12 @@ class SearchPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
-                          children: [
-                            const Padding(
+                          children: const [
+                            Padding(
                               padding: EdgeInsets.symmetric(horizontal: 10),
                               child: Icon(Icons.search, color: Colors.grey),
                             ),
-                            const Expanded(
+                            Expanded(
                               child: TextField(
                                 decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
@@ -72,8 +112,119 @@ class SearchPage extends StatelessWidget {
               ),
 
               const SizedBox(height: 20),
+
+              // Scrollable main content
               Expanded(
-                child: CategorySelector(), // your previously built widget
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Category selector section
+                      CategorySelector(),
+
+                      // Explore by category title
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Explore By Category',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => CatagoryScreen()),
+                                );
+                              },
+                              child: const Text(
+                                'View All',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.blue,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      // Horizontal scroll of categories
+                      SizedBox(
+                        height: 160,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: categories.length,
+                          itemBuilder: (context, index) {
+                            final category = categories[index];
+                            return GestureDetector(
+                              onTap: () => navigateToCategory(context, category["title"]!),
+                              child: Container(
+                                width: 130,
+                                margin: EdgeInsets.only(
+                                  left: 10,
+                                  right: index == categories.length - 1 ? 10 : 0,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  image: DecorationImage(
+                                    image: AssetImage(category["image"]!),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(15),
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Colors.black.withOpacity(0.6),
+                                        Colors.transparent,
+                                      ],
+                                      begin: Alignment.bottomCenter,
+                                      end: Alignment.topCenter,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        category["title"]!,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      const Text(
+                                        "100+ Articles",
+                                        style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -83,6 +234,9 @@ class SearchPage extends StatelessWidget {
   }
 }
 
+
+
+
 class CategorySelector extends StatefulWidget {
   @override
   _CategorySelectorState createState() => _CategorySelectorState();
@@ -90,12 +244,14 @@ class CategorySelector extends StatefulWidget {
 
 class _CategorySelectorState extends State<CategorySelector> {
   int selectedIndex = 0;
-  final List<String> categories = ['Politics', 'Technology', 'Sports'];
+  final List<String> categories = ['Politics', 'Entertaiment', 'Sports'];
 
-  // Future<List<Politics>>? _politicsFuture;
+  Future<List<Politics>>? _politicsFuture;
   Future<List<Technology>>? _technologyFuture;
   Future<List<Sports>>? _sportsFuture;
   Future<List<Latest>>? _latestFuture;
+  Future<List<Entertainment>>? _entertainmentFuture;
+
 
 
   @override
@@ -105,10 +261,11 @@ class _CategorySelectorState extends State<CategorySelector> {
   }
 
   void _loadAll() {
-    // _politicsFuture = PoliticsRepository().getPolitics();
+    _politicsFuture = PoliticsRepository().getPolitics();
     _technologyFuture = TechnologyRepository().getTechnologies();
     _sportsFuture = SportsRepository().getSports();
     _latestFuture = LatestRepository().getAllLatest();
+    _entertainmentFuture = EntertainmentRepository().getEntertainment();
 
   }
 
@@ -138,7 +295,7 @@ class _CategorySelectorState extends State<CategorySelector> {
                       selectedIndex = index;
                       if (categories[index] == 'Sports') {
                         _sportsFuture = SportsRepository().getSports();
-                      } else if (categories[index] == 'Technology') {
+                      } else if (categories[index] == 'Entertaiment') {
                         _technologyFuture = TechnologyRepository().getTechnologies();
                       } else if (categories[index] == 'Politics') {
                         _latestFuture = LatestRepository().getAllLatest();
@@ -179,8 +336,8 @@ class _CategorySelectorState extends State<CategorySelector> {
 
           // Conditionally render bubble layout
           if (selectedIndex == categories.indexOf('Politics'))
-            FutureBuilder<List<Latest>>(
-              future: _latestFuture,
+            FutureBuilder<List<Politics>>(
+              future: _politicsFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -195,7 +352,7 @@ class _CategorySelectorState extends State<CategorySelector> {
                   return const Center(child: Text('No politics articles found.'));
                 } else {
                   return Center(
-                    child: TrendingBubbleLayout<Latest>(
+                    child: TrendingBubbleLayout<Politics>(
                       articles: snapshot.data!,
                       getTitle: (item) => item.author,
                       getImageUrl: (item) => item.imageUrl,
@@ -206,9 +363,9 @@ class _CategorySelectorState extends State<CategorySelector> {
               },
             ),
 
-          if (selectedIndex == categories.indexOf('Technology'))
-            FutureBuilder<List<Technology>>(
-              future: _technologyFuture,
+          if (selectedIndex == categories.indexOf('Entertaiment'))
+            FutureBuilder<List<Entertainment>>(
+              future: _entertainmentFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -218,9 +375,9 @@ class _CategorySelectorState extends State<CategorySelector> {
                   return const Center(child: Text('No technology news found.'));
                 } else {
                   return Center(
-                    child: TrendingBubbleLayout<Technology>(
+                    child: TrendingBubbleLayout<Entertainment>(
                       articles: snapshot.data!,
-                      getTitle: (item) => item.title,
+                      getTitle: (item) => item.author,
                       getImageUrl: (item) => item.imageUrl,
                       getViews: (item) => formatViews(item.views),
                     ),
@@ -243,7 +400,7 @@ class _CategorySelectorState extends State<CategorySelector> {
                   return Center(
                     child: TrendingBubbleLayout<Sports>(
                       articles: snapshot.data!,
-                      getTitle: (item) => item.title,
+                      getTitle: (item) => item.author,
                       getImageUrl: (item) => item.imageUrl,
                       getViews: (item) => formatViews(item.views),
                     ),
@@ -275,22 +432,30 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     // Tighter, more centered positions
     final positions = [
-      const Offset(0, 15),
-      const Offset(180, 20),
-      const Offset(90, 140),
-      const Offset(250, 130),
-      const Offset(60, 220),
-      const Offset(200, 230),
+      // const Offset(0, 10),
+      // const Offset(130, 0),
+      // const Offset(240, 10),
+      // const Offset(100, 95),
+      // const Offset(20, 145),
+      // const Offset(260, 150),
+
+      const Offset(100, 105),
+      const Offset(0, 10),
+      const Offset(240, 10),
+      const Offset(130, 0),
+      const Offset(20, 145),
+      const Offset(260, 150),
     ];
 
 
 
-    final sizes = [120.0, 80.0, 80.0, 70.0, 70.0, 70.0];
+
+    final sizes = [155.0, 120.0, 120.0, 90.0, 70.0, 90.0];
 
     return Center(
       child: SizedBox(
-        width: 300, // Smaller area
-        height: 240,
+        width: double.infinity, // Match parent
+        height: 300,
         child: Stack(
           children: List.generate(articles.length, (index) {
             final article = articles[index];
@@ -330,6 +495,9 @@ class BubbleCircleItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final nameFontSize = size * 0.14; // 14% of the circle size
+    final viewsFontSize = size * 0.1; // 10% of the circle size
+
     return Container(
       width: size,
       height: size,
@@ -365,22 +533,23 @@ class BubbleCircleItem extends StatelessWidget {
                 children: [
                   Text(
                     name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
-                      shadows: [
+                      fontSize: nameFontSize,
+                      shadows: const [
                         Shadow(color: Colors.black54, blurRadius: 2),
                       ],
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: size * 0.01),
                   Text(
                     '$views Views',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white70,
-                      fontSize: 12,
-                      shadows: [
+                      fontSize: viewsFontSize,
+                      shadows: const [
                         Shadow(color: Colors.black54, blurRadius: 2),
                       ],
                     ),

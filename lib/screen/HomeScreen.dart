@@ -19,6 +19,7 @@ import '../repository/detail_technology_repository.dart';
 import '../repository/politics_repository.dart';
 import 'bookmark.dart';
 import 'detailScreen.dart';
+import 'englishScreen.dart';
 import 'notification.dart';
 import 'package:fluttertoast/fluttertoast.dart'; // Add this import at top of your file
 
@@ -71,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _pages = [
       _buildHomePageContent(),
       SearchPage(),
-      NotificationsPage(),
+      TrendingScreen(),
       BookmarksPage(),
     ];
   }
@@ -348,31 +349,39 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Color(0xFF0075FF),
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'View Articles',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                                fontFamily: "Bricolage_Grotesque",
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => EnglishScreen()),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Color(0xFF0075FF),
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'View Articles',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                  fontFamily: "Bricolage_Grotesque",
+                                ),
                               ),
-                            ),
-                            SizedBox(width: 6),
-                            Icon(
-                              Icons.arrow_forward_ios,
-                              color: Colors.white,
-                              size: 14,
-                            ),
-                          ],
+                              SizedBox(width: 6),
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                color: Colors.white,
+                                size: 14,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
