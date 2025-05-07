@@ -73,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _buildHomePageContent(),
       SearchPage(),
       TrendingScreen(),
-      BookmarksPage(),
+      BookmarkPage(),
     ];
   }
 
@@ -394,8 +394,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
-
 
 
   Widget _buildHomePageContent() {
@@ -725,7 +723,8 @@ class _CategorySelectorState extends State<CategorySelector> {
     );
   }
 }
-// Keep your existing SportsList widget as is
+
+
 class SportsList extends StatelessWidget {
   final List<Sports> articles;
 
@@ -982,8 +981,6 @@ class LatestList extends StatelessWidget {
     return months[month - 1];
   }
 }
-
-
 
 class PoliticsList extends StatelessWidget {
   final List<Politics> articles;
@@ -1242,7 +1239,6 @@ class TechnologyList extends StatelessWidget {
     return months[month - 1];
   }
 }
-
 
 class ExpandedSection extends StatelessWidget {
   final Widget child;

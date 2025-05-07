@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
+import 'package:provider/provider.dart';
 import '../model/detail_technology.dart';
 import '../repository/detail_technology_repository.dart';
+import '../provider/bookmark_provider.dart'; // Your provider file
 
 class DetailTechPage extends StatelessWidget {
   final int articleId;
@@ -13,7 +14,7 @@ class DetailTechPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white, // Set background color to white
+      backgroundColor: Colors.white,
       body: FutureBuilder<DetailTech>(
         future: DetailTechnologyRepository().getTechnologyById(articleId),
         builder: (context, snapshot) {
@@ -26,6 +27,7 @@ class DetailTechPage extends StatelessWidget {
           }
 
           final article = snapshot.data!;
+          final isBookmarked = context.watch<BookmarkProvider>().isBookmarked(article.id);
 
           return SafeArea(
             child: Padding(
@@ -52,22 +54,27 @@ class DetailTechPage extends StatelessWidget {
                             children: [
                               GestureDetector(
                                 onTap: () {
-                                  // Instead of sharing, show a message on tap
-                                  print("Button clicked");
+                                  context.read<BookmarkProvider>().toggleBookmark(article);
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text("Button clicked")),
+                                    SnackBar(
+                                      content: Text(
+                                        isBookmarked
+                                            ? 'Removed from bookmarks'
+                                            : 'Added to bookmarks',
+                                      ),
+                                    ),
                                   );
                                 },
                                 child: SvgPicture.asset(
                                   'assets/images/mark.svg',
                                   width: 39,
                                   height: 39,
+                                  color: isBookmarked ? Colors.orange : null,
                                 ),
                               ),
                               const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () {
-                                  // Share the document name when the share button is clicked
                                   final documentName = article.title;
                                   // Share.share('Check out this article: $documentName');
                                 },
@@ -82,6 +89,7 @@ class DetailTechPage extends StatelessWidget {
                         ],
                       ),
                     ),
+
                     // Title
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
@@ -99,7 +107,6 @@ class DetailTechPage extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Stack(
                         children: [
-                          // Background Image
                           ClipRRect(
                             borderRadius: const BorderRadius.all(Radius.circular(16)),
                             child: CachedNetworkImage(
@@ -115,20 +122,13 @@ class DetailTechPage extends StatelessWidget {
                               ),
                             ),
                           ),
-
-                          // Tags on top-left of image
                           Positioned(
                             top: 12,
                             left: 12,
-                            child: Column(
-                              children: [
-                                _tagChip(
-                                  label: 'Politics',
-                                  color: Colors.white,
-                                  textColor: Colors.black,
-                                  icon: null,
-                                ),
-                              ],
+                            child: _tagChip(
+                              label: 'Politics',
+                              color: Colors.white,
+                              textColor: Colors.black,
                             ),
                           ),
                         ],
@@ -190,16 +190,6 @@ class DetailTechPage extends StatelessWidget {
       'July', 'August', 'September', 'October', 'November', 'December'
     ];
     return "${months[date.month - 1]} ${date.day}, ${date.year}";
-  }
-
-  Widget _circleIconButton(BuildContext context, {required IconData icon, VoidCallback? onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: CircleAvatar(
-        backgroundColor: Colors.white.withOpacity(0.9),
-        child: Icon(icon, color: Colors.black87),
-      ),
-    );
   }
 
   Widget _tagChip({

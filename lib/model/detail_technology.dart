@@ -28,4 +28,16 @@ class DetailTech {
       content: json['content'],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'title': title,
+      'author': author,
+      'imageUrl': imageUrl,
+      'createdAt': createdAt,
+      'content': content,
+    };
+  }
 }
