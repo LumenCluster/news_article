@@ -15,6 +15,7 @@ import '../repository/LatestRepository.dart';
 import '../repository/SportsRepository.dart';
 import '../repository/TechnologyRepository.dart';
 import '../repository/politics_repository.dart';
+import 'HomeScreen.dart';
 import 'detailScreen.dart';
 
 import 'package:flutter/material.dart';
@@ -73,8 +74,13 @@ class SearchPage extends StatelessWidget {
                       color: Colors.black87,
                     ),
                     onPressed: () {
-                      Navigator.pop(context);
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => HomeScreen()), // Replace with your home screen widget
+                            (route) => false,
+                      );
                     },
+
                   ),
                   Expanded(
                     child: Padding(

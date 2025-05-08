@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../model/trending.dart';
 import '../repository/trending_news_repository.dart';
+import 'HomeScreen.dart';
 import 'detailScreen.dart';
 
 class TrendingScreen extends StatefulWidget {
@@ -69,7 +70,11 @@ class _TrendingScreenState extends State<TrendingScreen> {
                       color: Colors.black87,
                     ),
                     onPressed: () {
-                      Navigator.pop(context);
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => HomeScreen()), // Replace with your home screen widget
+                            (route) => false,
+                      );
                     },
                   ),
                   Expanded(

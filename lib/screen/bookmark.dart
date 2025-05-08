@@ -1,15 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import '../provider/bookmark_provider.dart';
 import '../model/detail_technology.dart';
+import 'HomeScreen.dart';
 import 'detailScreen.dart';
 
-class BookmarkPage extends StatelessWidget {
+class BookmarkPage extends StatefulWidget {
   const BookmarkPage({Key? key}) : super(key: key);
+
+  @override
+  _BookmarkPageState createState() => _BookmarkPageState();
+}
+
+class _BookmarkPageState extends State<BookmarkPage> {
+  String _searchQuery = '';
 
   @override
   Widget build(BuildContext context) {
     final bookmarkedArticles = context.watch<BookmarkProvider>().bookmarkedArticles;
+    final filteredArticles = bookmarkedArticles
+        .where((article) => article.title.toLowerCase().contains(_searchQuery.toLowerCase()))
+        .toList();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -19,18 +31,61 @@ class BookmarkPage extends StatelessWidget {
             // Search bar
             Padding(
               padding: const EdgeInsets.all(16),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'topic, media, or journalist',
-                  prefixIcon: const Icon(Icons.arrow_back),
-                  contentPadding: const EdgeInsets.all(12),
-                  filled: true,
-                  fillColor: Colors.grey[100],
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide.none,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: SvgPicture.asset(
+                      'assets/images/back.svg',
+                      width: 24,
+                      height: 24,
+                      color: Colors.black87,
+                    ),
+                    onPressed: () {
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => HomeScreen()), // Replace with your home screen widget
+                            (route) => false,
+                      );
+                    },
                   ),
-                ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 16.0),
+                      child: Container(
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF6F5F8),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 10),
+                              child: Icon(Icons.search, color: Colors.grey),
+                            ),
+                            Expanded(
+                              child: TextField(
+                                onChanged: (value) {
+                                  setState(() {
+                                    _searchQuery = value;
+                                  });
+                                },
+                                decoration: const InputDecoration(
+                                  hintText: 'topic, media, or journalist',
+                                  hintStyle: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 16,
+                                  ),
+                                  border: InputBorder.none,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
 
@@ -41,7 +96,7 @@ class BookmarkPage extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Trending News',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -49,70 +104,92 @@ class BookmarkPage extends StatelessWidget {
             // List
             Expanded(
               child: ListView.builder(
-                itemCount: bookmarkedArticles.length,
+                itemCount: filteredArticles.length,
                 itemBuilder: (context, index) {
-                  final article = bookmarkedArticles[index];
+                  final article = filteredArticles[index];
                   return GestureDetector(
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => DetailTechPage(articleId: article.id),
-                      ));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => DetailTechPage(articleId: article.id),
+                        ),
+                      );
                     },
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: Row(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Image.network(
-                              article.imageUrl,
-                              height: 60,
-                              width: 60,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Row(
-                                  children: [
-                                    Icon(Icons.fiber_manual_record, size: 10, color: Colors.grey),
-                                    SizedBox(width: 4),
-                                    Text('Politics', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                                  ],
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.network(
+                                  article.imageUrl,
+                                  height: 75,
+                                  width: 75,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  article.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'By ${article.author}',
-                                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                      article.name,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: Colors.grey,
+                                        fontFamily: "Bricolage_Grotesque",
+                                      ),
                                     ),
-                                    const Spacer(),
-                                    Text(
-                                      _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            article.title,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.bold,
+                                              decoration: TextDecoration.underline,
+                                              fontFamily: "Bricolage_Grotesque",
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'By ${article.author}',
+                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                        ),
+                                        const Spacer(),
+                                        Text(
+                                          _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 8),
+                              SvgPicture.asset(
+                                'assets/images/saved.svg',
+                                height: 24,
+                                width: 24,
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.bookmark, color: Colors.orange),
+                          const Divider(thickness: 1, color: Colors.grey),
                         ],
                       ),
                     ),
