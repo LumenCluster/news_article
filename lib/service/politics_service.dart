@@ -54,4 +54,6 @@ class PoliticsService {
         return Exception('Failed to load politics news: ${response.statusCode}');
     }
   }
+
 }
+

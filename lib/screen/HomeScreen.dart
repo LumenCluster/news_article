@@ -9,7 +9,6 @@ import '../../model/trending.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-
 import '../model/SportsModel.dart';
 import '../model/detail_technology.dart';
 import '../model/latest.dart';
@@ -50,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _currentTrendingPage = 0;
   bool showSports = false;
   late Future<List<Sports>> _sportsFuture;
-  String selectedCategory = '';  // Store the selected category
+  String selectedCategory = '';
 
   late Future<List<Trending>> _trendingNewsFuture;
 
@@ -70,12 +69,155 @@ class _HomeScreenState extends State<HomeScreen> {
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _sportsFuture = SportsRepository().getSports();
     _pages = [
-      _buildHomePageContent(),
+      _buildHomePageContent(context),
       SearchPage(),
       TrendingScreen(),
       BookmarkPage(),
     ];
   }
+
+  Future<bool> _onWillPop() async {
+    if (_selectedIndex != 0) {
+      setState(() {
+        _selectedIndex = 0;
+        _mainPageController.jumpToPage(0);
+      });
+      return false;
+    } else {
+      bool shouldExit = await showDialog(
+        context: context,
+        builder: (context) => Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          backgroundColor: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "CRESCENDO NEWS",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: "OrelegaOne",
+
+                  ),
+                ),
+                SizedBox(height: 18),
+                Image.asset(
+                  'assets/images/exit.png',
+                  height: 150,
+                ),
+                SizedBox(height: 16),
+                Text(
+                  "Are You Sure You Want To Exit App?",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: "Bricolage_Grotesque",
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 24),
+                Column(
+                  children: [
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Color(0xFFF5F5F5),
+                        foregroundColor: Color(0xFF0075FF),
+                        minimumSize: const Size(210, 50), // Button size
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: SvgPicture.asset(
+                        'assets/images/exit_app.svg',
+                        color: Colors.blue,       // Apply color if needed
+                        width: 20.0,              // Icon size
+                        height: 20.0,
+                      ),
+                      label: const Text(
+                        "Exit",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF0075FF),
+                        ),
+                      ),
+                      onPressed: () => Navigator.of(context).pop(true),
+                    ),
+
+                    SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: Text(
+                        "Cancel",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      return shouldExit ?? false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return WillPopScope(
+      onWillPop: _onWillPop,
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        drawer: _buildCustomDrawer(context),
+        body: PageView(
+          controller: _mainPageController,
+          physics: const NeverScrollableScrollPhysics(),
+          onPageChanged: (index) {
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
+          children: _pages,
+        ),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black12, blurRadius: 10, spreadRadius: 2),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(_iconPaths.length, (index) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: _buildNavItem(index),
+                    );
+                  }),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+
+
 
   void _onItemTapped(int index) {
     setState(() {
@@ -100,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
             : const EdgeInsets.all(8),
         decoration: isSelected
             ? BoxDecoration(
-          color: Colors.blue,
+          color: Color(0xFF0075FF),
           borderRadius: BorderRadius.circular(30),
         )
             : const BoxDecoration(),
@@ -129,6 +271,137 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+
+  Widget _buildCustomDrawer(BuildContext context) {
+    return Drawer(
+      backgroundColor: Colors.white,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 26.0, vertical: 24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'CRESCENDO',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: "OrelegaOne",
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 32),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/trend.svg',
+                  'Trending Article',
+                      () {
+                    Navigator.pushNamed(context, '/trending');
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/saved_articles.svg',
+                  'Saved Articles',
+                      () {
+                    Navigator.pushNamed(context, '/saved');
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/world.svg',
+                  'World',
+                      () {
+                    Navigator.pushNamed(context, '/world');
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/entertain.svg',
+                  'Entertainment',
+                      () {
+                    Navigator.pushNamed(context, '/entertainment');
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/economy.svg',
+                  'Economy',
+                      () {
+                    Navigator.pushNamed(context, '/economy');
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/science.svg',
+                  'Science & Tech',
+                      () {
+                    Navigator.pushNamed(context, '/science');
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/travel.svg',
+                  'travel',
+                      () {
+                    Navigator.pushNamed(context, '/travel');
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/english.svg',
+                  'English Literature',
+                      () {
+                    Navigator.pushNamed(context, '/english');
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDrawerItem(BuildContext context, String iconPath, String title, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12.0),
+      child: InkWell(
+        onTap: onTap,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center, // Ensures vertical centering
+          children: [
+            SizedBox(
+              height: 24,
+              width: 24,
+              child: Center(
+                child: SvgPicture.asset(
+                  iconPath,
+                  height: 20,
+                  width: 20,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontFamily: "Bricolage_Grotesque",
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
 
   Widget _buildTrendingNews() {
     return FutureBuilder<List<Trending>>(
@@ -396,7 +669,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-  Widget _buildHomePageContent() {
+  Widget _buildHomePageContent(BuildContext context) {
     return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,15 +680,17 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                IconButton(
-                  icon: SvgPicture.asset(
-                    'assets/images/menu.svg',
-                    height: 20,
-                    width: 20,
+                Builder(
+                  builder: (context) => IconButton(
+                    icon: SvgPicture.asset(
+                      'assets/images/menu.svg',
+                      height: 20,
+                      width: 20,
+                    ),
+                    onPressed: () {
+                      Scaffold.of(context).openDrawer();
+                    },
                   ),
-                  onPressed: () {
-                    Scaffold.of(context).openDrawer();
-                  },
                 ),
                 const Text(
                   'CRESCENDO',
@@ -492,72 +767,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: <Widget>[
-            const DrawerHeader(
-              decoration: BoxDecoration(color: Color(0xFF0075FF)),
-              child: Text(
-                'Menu',
-                style: TextStyle(color: Colors.white, fontSize: 24),
-              ),
-            ),
-            ...List.generate(_labels.length, (index) {
-              return ListTile(
-                title: Text(_labels[index]),
-                onTap: () {
-                  _onItemTapped(index);
-                  Navigator.pop(context);  // Close the drawer after selection
-                },
-              );
-            }),
-          ],
-        ),
-      ),
-      body: PageView(
-        controller: _mainPageController,
-        physics: const NeverScrollableScrollPhysics(),  // Disable swipe
-        onPageChanged: (index) {
-          setState(() {
-            _selectedIndex = index;  // Update the selected index
-          });
-        },
-        children: _pages,  // List of pages to display in PageView
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(30),
-                boxShadow: const [
-                  BoxShadow(color: Colors.black12, blurRadius: 10, spreadRadius: 2),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(_iconPaths.length, (index) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: _buildNavItem(index),  // Your custom navigation item builder
-                  );
-                }),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
 }
 
