@@ -363,6 +363,15 @@ class _CategorySelectorState extends State<CategorySelector> {
                       getTitle: (item) => item.author,
                       getImageUrl: (item) => item.imageUrl,
                       getViews: (item) => formatViews(item.views),
+                      onTap: (item) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DetailTechPage(articleId: item.id),
+                          ),
+                        );
+                      },
+
                     ),
                   );
                 }
@@ -386,6 +395,15 @@ class _CategorySelectorState extends State<CategorySelector> {
                       getTitle: (item) => item.author,
                       getImageUrl: (item) => item.imageUrl,
                       getViews: (item) => formatViews(item.views),
+                      onTap: (item) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DetailTechPage(articleId: item.id),
+                          ),
+                        );
+                      },
+
                     ),
                   );
                 }
@@ -409,6 +427,14 @@ class _CategorySelectorState extends State<CategorySelector> {
                       getTitle: (item) => item.author,
                       getImageUrl: (item) => item.imageUrl,
                       getViews: (item) => formatViews(item.views),
+                      onTap: (item) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DetailTechPage(articleId: item.id),
+                          ),
+                        );
+                      },
                     ),
                   );
                 }
@@ -425,6 +451,8 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
   final String Function(T) getTitle;
   final String Function(T) getImageUrl;
   final String Function(T) getViews;
+  final void Function(T)? onTap;
+
 
   const TrendingBubbleLayout({
     super.key,
@@ -432,6 +460,8 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
     required this.getTitle,
     required this.getImageUrl,
     required this.getViews,
+    this.onTap,
+
   });
 
   @override
@@ -471,11 +501,14 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
             return Positioned(
               left: position.dx,
               top: position.dy,
-              child: BubbleCircleItem(
-                name: getTitle(article),
-                imageUrl: getImageUrl(article),
-                views: getViews(article),
-                size: size,
+              child: GestureDetector(
+                onTap: () => onTap?.call(article),
+                child: BubbleCircleItem(
+                  name: getTitle(article),
+                  imageUrl: getImageUrl(article),
+                  views: getViews(article),
+                  size: size,
+                ),
               ),
             );
           }),
@@ -580,523 +613,6 @@ String formatViews(int views) {
     return '${(views / 1000).toStringAsFixed(1)}k';
   }
   return views.toString();
-}
-
-class SportsList extends StatelessWidget {
-  final List<Sports> articles;
-
-  const SportsList({Key? key, required this.articles}) : super(key: key);
-
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      physics: NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: articles.length,
-      itemBuilder: (context, index) {
-        final article = articles[index];
-        return GestureDetector(
-          onTap: () {
-            // Navigate to the detail screen with the article ID
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
-              ),
-            );
-          },
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Rounded Article Image
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        article.imageUrl,
-                        width: 90,
-                        height: 90,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-
-                          Row(
-                            children: [
-                              const Padding(
-                                padding: EdgeInsets.only(right: 4.0),
-                                child: Icon(Icons.circle, size: 6, color: Colors.grey),
-                              ),
-                              Text(
-                                article.name,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          // Title with underline
-                          Text(
-                            article.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              fontFamily: "Bricolage_Grotesque",
-                              decoration: TextDecoration.underline,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          // Author and Date
-                          Row(
-                            children: [
-                              Text(
-                                'By ${article.author}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                _formatDate(article.createdAt),
-                                style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
-                                ),
-
-
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Divider
-              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-
-
-  // Helper function to format date as "March 4, 2025"
-  static String _formatDate(DateTime date) {
-    return "${_monthName(date.month)} ${date.day}, ${date.year}";
-  }
-
-  static String _monthName(int month) {
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    return months[month - 1];
-  }
-}
-
-class LatestList extends StatelessWidget {
-  final List<Latest> articles;
-
-  const LatestList({Key? key, required this.articles}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      physics: NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: articles.length,
-      itemBuilder: (context, index) {
-        final article = articles[index];
-        return GestureDetector(
-          onTap: () {
-            // Navigate to the detail screen with the article ID
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
-              ),
-            );
-          },
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Rounded Article Image
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        article.imageUrl,
-                        width: 90,
-                        height: 90,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    // Article Details
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Category Label with dot
-                          Row(
-                            children: [
-                              const Padding(
-                                padding: EdgeInsets.only(right: 4.0),
-                                child: Icon(Icons.circle, size: 6, color: Colors.grey),
-                              ),
-                              Text(
-                                article.name,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          // Title with underline
-                          Text(
-                            article.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              fontFamily: "Bricolage_Grotesque",
-                              decoration: TextDecoration.underline,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          // Author and Date
-                          Row(
-                            children: [
-                              Text(
-                                'By ${article.author}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                _formatDate(article.createdAt),
-                                style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
-                                ),
-
-
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Divider
-              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // Helper function to format date as "March 4, 2025"
-  static String _formatDate(DateTime date) {
-    return "${_monthName(date.month)} ${date.day}, ${date.year}";
-  }
-
-  static String _monthName(int month) {
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    return months[month - 1];
-  }
-}
-
-
-
-class PoliticsList extends StatelessWidget {
-  final List<Politics> articles;
-
-  const PoliticsList({Key? key, required this.articles}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      physics: NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: articles.length,
-      itemBuilder: (context, index) {
-        final article = articles[index];
-        return GestureDetector(
-          onTap: () {
-            // Navigate to the detail screen with the article ID
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
-              ),
-            );
-          },
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Rounded Article Image
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        article.imageUrl,
-                        width: 90,
-                        height: 90,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    // Article Details
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Category Label with dot
-                          Row(
-                            children: [
-                              const Padding(
-                                padding: EdgeInsets.only(right: 4.0),
-                                child: Icon(Icons.circle, size: 6, color: Colors.grey),
-                              ),
-                              Text(
-                                article.name,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          // Title with underline
-                          Text(
-                            article.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              fontFamily: "Bricolage_Grotesque",
-                              decoration: TextDecoration.underline,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          // Author and Date
-                          Row(
-                            children: [
-                              Text(
-                                'By ${article.author}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Divider
-              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // Helper function to format date as "March 4, 2025"
-  static String _formatDate(DateTime date) {
-    return "${_monthName(date.month)} ${date.day}, ${date.year}";
-  }
-
-  static String _monthName(int month) {
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    return months[month - 1];
-  }
-}
-
-class TechnologyList extends StatelessWidget {
-  final List<Technology> articles;
-
-  const TechnologyList({Key? key, required this.articles}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      physics: NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: articles.length,
-      itemBuilder: (context, index) {
-        final article = articles[index];
-        return GestureDetector(
-          onTap: () {
-            // Navigate to the detail screen with the article ID
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
-              ),
-            );
-          },
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Rounded Article Image
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        article.imageUrl,
-                        width: 90,
-                        height: 90,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    // Article Details
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Category Label with dot
-                          Row(
-                            children: [
-                              const Padding(
-                                padding: EdgeInsets.only(right: 4.0),
-                                child: Icon(Icons.circle, size: 6, color: Colors.grey),
-                              ),
-                              Text(
-                                article.name,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          // Title with underline
-                          Text(
-                            article.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              fontFamily: "Bricolage_Grotesque",
-                              decoration: TextDecoration.underline,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          // Author and Date
-                          Row(
-                            children: [
-                              Text(
-                                'By ${article.author}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Divider
-              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // Helper function to format date as "March 4, 2025"
-  static String _formatDate(DateTime date) {
-    return "${_monthName(date.month)} ${date.day}, ${date.year}";
-  }
-
-  static String _monthName(int month) {
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    return months[month - 1];
-  }
 }
 
 

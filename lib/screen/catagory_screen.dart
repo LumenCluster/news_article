@@ -1,19 +1,80 @@
+import 'package:article_news/screen/EconomyScreen.dart';
+import 'package:article_news/screen/TravelScreen.dart';
+import 'package:article_news/screen/notification.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
 import 'package:article_news/screen/englishScreen.dart';
 import 'package:article_news/screen/entertainmentScreen.dart';
 import 'package:article_news/screen/latestScreen.dart';
 import 'package:article_news/screen/politicsScreen.dart';
 import 'package:article_news/screen/sportsScreen.dart';
 import 'package:article_news/screen/technologyScreen.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-
-// Dummy PoliticsScreen for navigation
-
 
 class CatagoryScreen extends StatelessWidget {
+  final List<Map<String, dynamic>> categories = [
+    {
+      'title': 'POLITICS',
+      'subtitle': '100+ Articles',
+      'image': 'assets/images/politics.png',
+      'screen': PoliticsScreen(),
+    },
+    {
+      'title': 'SPORTS',
+      'subtitle': '100+ Articles',
+      'image': 'assets/images/sports.png',
+      'screen': SportsScreen(),
+    },
+    {
+      'title': 'ENTERTAINMENT',
+      'subtitle': '50+ Articles',
+      'image': 'assets/images/entertain.png',
+      'screen': EntertainmentScreen(),
+    },
+    {
+      'title': 'LITERATURE',
+      'subtitle': '80+ Articles',
+      'image': 'assets/images/literture.png',
+      'screen': EnglishScreen(),
+    },
+    {
+      'title': 'TECHNOLOGY',
+      'subtitle': '100+ Articles',
+      'image': 'assets/images/technology.png',
+      'screen': TechnologyScreen(),
+    },
+    // {
+    //   'title': 'BUSINESS',
+    //   'subtitle': '70+ Articles',
+    //   'image': 'assets/images/business.png',
+    //   'screen': LatestScreen(),
+    // },
+    {
+      'title': 'TRAVEL',
+      'subtitle': '60+ Articles',
+      'image': 'assets/images/travel.png',
+      'screen': TravelScreen(),
+    },
+    {
+      'title': 'ECONOMY',
+      'subtitle': '90+ Articles',
+      'image': 'assets/images/economy.png',
+      'screen': EconomyScreen(),
+    },
+    // {
+    //   'title': 'SCIENCE',
+    //   'subtitle': '40+ Articles',
+    //   'image': 'assets/images/science.png',
+    //   'screen': EnglishScreen(),
+    // },
+    {
+      'title': 'WORLD',
+      'subtitle': '120+ Articles',
+      'image': 'assets/images/world.png',
+      'screen': TrendingScreen(),
+    },
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -24,7 +85,7 @@ class CatagoryScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top bar: back button + search field
+              // Top Bar
               Row(
                 children: [
                   IconButton(
@@ -74,107 +135,47 @@ class CatagoryScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // Explore by category title
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    Text(
-                      'Explore By Category',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+              // Title
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8.0),
+                child: Text(
+                  'Explore By Category',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
 
-              // Category grid
+              // Category Grid
               Expanded(
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: GridView.count(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: GridView.builder(
+                    itemCount: categories.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      children: [
-                        buildCategoryCard(
-                          'POLITICS',
-                          '100+ Articles',
-                          'assets/images/politics.png',
-                              () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (context) => PoliticsScreen()),
-                            );
-                          },
-                        ),
-                        buildCategoryCard(
-                          'SPORTS',
-                          '100+ Articles',
-                          'assets/images/sports.png',
-                              () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => SportsScreen()),
-                                );
-
-                              },
-                        ),
-                        buildCategoryCard(
-                          'TECHNOLOGY',
-                          '100+ Articles',
-                          'assets/images/technology.png',
-                              () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => TechnologyScreen()),
-                                );
-
-                              },
-                        ),
-                        buildCategoryCard(
-                          'TECHNOLOGY',
-                          '100+ Articles',
-                          'assets/images/technology.png',
-                              () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => EntertainmentScreen()),
-                                );
-                              },
-                        ),
-                        buildCategoryCard(
-                          'TECHNOLOGY',
-                          '100+ Articles',
-                          'assets/images/technology.png',
-                              () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => LatestScreen()),
-                                );
-                              },
-                        ),
-                        buildCategoryCard(
-                          'TECHNOLOGY',
-                          '100+ Articles',
-                          'assets/images/technology.png',
-                              () {
-
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => EnglishScreen()),
-                                );
-                              },
-                        ),
-                      ],
+                      childAspectRatio: 0.75, // Adjust for height
                     ),
+                    itemBuilder: (context, index) {
+                      final category = categories[index];
+                      return buildCategoryCard(
+                        category['title'],
+                        category['subtitle'],
+                        category['image'],
+                            () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => category['screen'],
+                            ),
+                          );
+                        },
+                      );
+                    },
                   ),
                 ),
               ),
@@ -193,49 +194,54 @@ class CatagoryScreen extends StatelessWidget {
       ) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        height: 160,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          image: DecorationImage(
-            image: AssetImage(imagePath),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            gradient: LinearGradient(
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-              colors: [
-                Colors.black.withOpacity(0.5),
-                Colors.transparent,
-              ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Image.asset(
+                imagePath,
+                fit: BoxFit.cover,
+              ),
             ),
-          ),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Colors.black.withOpacity(0.5),
+                      Colors.transparent,
+                    ],
                   ),
                 ),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+            Align(
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
