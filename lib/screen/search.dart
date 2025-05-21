@@ -25,22 +25,52 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 
-class SearchPage extends StatelessWidget {
+class SearchPage extends StatefulWidget {
+  @override
+  _SearchPageState createState() => _SearchPageState();
+}
+
+class _SearchPageState extends State<SearchPage> {
+  final TextEditingController _searchController = TextEditingController();
+  List<dynamic> _searchResults = [];
+  List<dynamic> _allArticles = [];
+
   final List<Map<String, String>> categories = [
-    {
-      "title": "POLITICS",
-      "image": "assets/images/politics.png",
-    },
-    {
-      "title": "SPORTS",
-      "image": "assets/images/sports.png"
-    },
-    {
-      "title": "TECHNOLOGY",
-      "image": "assets/images/technology.png"
-    },
-    // Add more if needed
+    {"title": "POLITICS", "image": "assets/images/politics.png"},
+    {"title": "SPORTS", "image": "assets/images/sports.png"},
+    {"title": "TECHNOLOGY", "image": "assets/images/technology.png"},
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadArticles();
+    _searchController.addListener(() {
+      _performSearch(_searchController.text);
+    });
+  }
+
+  Future<void> _loadArticles() async {
+    final politics = await PoliticsRepository().getPolitics();
+    final sports = await SportsRepository().getSports();
+    final tech = await TechnologyRepository().getTechnologies();
+
+    setState(() {
+      _allArticles = [...politics, ...sports, ...tech];
+    });
+  }
+
+  void _performSearch(String query) {
+    final results = _allArticles.where((article) {
+      final title = (article as dynamic).title?.toLowerCase() ?? '';
+      final author = (article as dynamic).author?.toLowerCase() ?? '';
+      return title.contains(query.toLowerCase()) || author.contains(query.toLowerCase());
+    }).toList();
+
+    setState(() {
+      _searchResults = results;
+    });
+  }
 
   void navigateToCategory(BuildContext context, String title) {
     if (title == "POLITICS") {
@@ -50,7 +80,6 @@ class SearchPage extends StatelessWidget {
     } else if (title == "TECHNOLOGY") {
       Navigator.push(context, MaterialPageRoute(builder: (_) => TechnologyScreen()));
     }
-    // Add more conditions as needed
   }
 
   @override
@@ -63,7 +92,6 @@ class SearchPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top bar: back button + search field
               Row(
                 children: [
                   IconButton(
@@ -76,11 +104,10 @@ class SearchPage extends StatelessWidget {
                     onPressed: () {
                       Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(builder: (context) => HomeScreen()), // Replace with your home screen widget
+                        MaterialPageRoute(builder: (_) => HomeScreen()),
                             (route) => false,
                       );
                     },
-
                   ),
                   Expanded(
                     child: Padding(
@@ -92,19 +119,17 @@ class SearchPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
-                          children: const [
-                            Padding(
+                          children: [
+                            const Padding(
                               padding: EdgeInsets.symmetric(horizontal: 10),
                               child: Icon(Icons.search, color: Colors.grey),
                             ),
                             Expanded(
                               child: TextField(
-                                decoration: InputDecoration(
+                                controller: _searchController,
+                                decoration: const InputDecoration(
                                   hintText: 'topic, media, or journalist',
-                                  hintStyle: TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 16,
-                                  ),
+                                  hintStyle: TextStyle(color: Colors.grey, fontSize: 16),
                                   border: InputBorder.none,
                                 ),
                               ),
@@ -116,121 +141,11 @@ class SearchPage extends StatelessWidget {
                   ),
                 ],
               ),
-
               const SizedBox(height: 20),
-
-              // Scrollable main content
               Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Category selector section
-                      CategorySelector(),
-
-                      // Explore by category title
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Explore By Category',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => CatagoryScreen()),
-                                );
-                              },
-                              child: const Text(
-                                'View All',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.blue,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      // Horizontal scroll of categories
-                      SizedBox(
-                        height: 160,
-                        child: ListView.builder(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: categories.length,
-                          itemBuilder: (context, index) {
-                            final category = categories[index];
-                            return GestureDetector(
-                              onTap: () => navigateToCategory(context, category["title"]!),
-                              child: Container(
-                                width: 130,
-                                margin: EdgeInsets.only(
-                                  left: 10,
-                                  right: index == categories.length - 1 ? 10 : 0,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(15),
-                                  image: DecorationImage(
-                                    image: AssetImage(category["image"]!),
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                                child: Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        Colors.black.withOpacity(0.6),
-                                        Colors.transparent,
-                                      ],
-                                      begin: Alignment.bottomCenter,
-                                      end: Alignment.topCenter,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        category["title"]!,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      const Text(
-                                        "100+ Articles",
-                                        style: TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-
-                      const SizedBox(height: 20),
-                    ],
-                  ),
-                ),
+                child: _searchController.text.isNotEmpty
+                    ? _buildSearchResults()
+                    : _buildDefaultContent(),
               ),
             ],
           ),
@@ -238,8 +153,123 @@ class SearchPage extends StatelessWidget {
       ),
     );
   }
-}
 
+  Widget _buildSearchResults() {
+    return _searchResults.isEmpty
+        ? const Center(child: Text("No results found"))
+        : ListView.builder(
+      itemCount: _searchResults.length,
+      itemBuilder: (context, index) {
+        final article = _searchResults[index] as dynamic;
+        return ListTile(
+          leading: Image.network(article.imageUrl, width: 60, fit: BoxFit.cover),
+          title: Text(article.title ?? ''),
+          subtitle: Text(article.author ?? ''),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => DetailTechPage(articleId: article.id)),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildDefaultContent() {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CategorySelector(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Explore By Category',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => CatagoryScreen()));
+                  },
+                  child: const Text(
+                    'View All',
+                    style: TextStyle(fontSize: 14, color: Colors.blue),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 160,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: categories.length,
+              itemBuilder: (context, index) {
+                final category = categories[index];
+                return GestureDetector(
+                  onTap: () => navigateToCategory(context, category["title"]!),
+                  child: Container(
+                    width: 130,
+                    margin: EdgeInsets.only(
+                      left: 10,
+                      right: index == categories.length - 1 ? 10 : 0,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      image: DecorationImage(
+                        image: AssetImage(category["image"]!),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.black.withOpacity(0.6),
+                            Colors.transparent,
+                          ],
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            category["title"]!,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            "100+ Articles",
+                            style: TextStyle(color: Colors.white70, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+}
 
 
 
@@ -250,15 +280,11 @@ class CategorySelector extends StatefulWidget {
 
 class _CategorySelectorState extends State<CategorySelector> {
   int selectedIndex = 0;
-  final List<String> categories = ['Politics', 'Entertaiment', 'Sports'];
+  final List<String> categories = ['Politics', 'Entertainment', 'Sports'];
 
   Future<List<Politics>>? _politicsFuture;
-  Future<List<Technology>>? _technologyFuture;
-  Future<List<Sports>>? _sportsFuture;
-  Future<List<Latest>>? _latestFuture;
   Future<List<Entertainment>>? _entertainmentFuture;
-
-
+  Future<List<Sports>>? _sportsFuture;
 
   @override
   void initState() {
@@ -268,183 +294,114 @@ class _CategorySelectorState extends State<CategorySelector> {
 
   void _loadAll() {
     _politicsFuture = PoliticsRepository().getPolitics();
-    _technologyFuture = TechnologyRepository().getTechnologies();
-    _sportsFuture = SportsRepository().getSports();
-    _latestFuture = LatestRepository().getAllLatest();
     _entertainmentFuture = EntertainmentRepository().getEntertainment();
-
+    _sportsFuture = SportsRepository().getSports();
   }
 
-  @override
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Category Selector
-          Container(
-            height: 45,
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF6F5F8),
-              borderRadius: BorderRadius.circular(30),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(categories.length, (index) {
-                final isSelected = selectedIndex == index;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      selectedIndex = index;
-                      if (categories[index] == 'Sports') {
-                        _sportsFuture = SportsRepository().getSports();
-                      } else if (categories[index] == 'Entertaiment') {
-                        _technologyFuture = TechnologyRepository().getTechnologies();
-                      } else if (categories[index] == 'Politics') {
-                        _latestFuture = LatestRepository().getAllLatest();
-                      }
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected ? Colors.white : Colors.transparent,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      categories[index],
-                      style: TextStyle(
-                        color: isSelected ? Colors.black87 : const Color(0xFF929290),
-                        fontWeight: FontWeight.w500,
-                        fontFamily: "Bricolage_Grotesque",
-                      ),
+    return Column(
+      children: [
+        Container(
+          height: 45,
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF6F5F8),
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: List.generate(categories.length, (index) {
+              final isSelected = selectedIndex == index;
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    selectedIndex = index;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: isSelected ? Colors.white : Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    categories[index],
+                    style: TextStyle(
+                      color: isSelected ? Colors.black87 : const Color(0xFF929290),
+                      fontWeight: FontWeight.w500,
+                      fontFamily: "Bricolage_Grotesque",
                     ),
                   ),
-                );
-              }),
-            ),
+                ),
+              );
+            }),
           ),
-
-          const SizedBox(height: 16),
-
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'Trending Picks',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+        ),
+        const SizedBox(height: 16),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            'Trending Picks',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
+        ),
+        const SizedBox(height: 16),
 
-          const SizedBox(height: 16),
-
-          // Conditionally render bubble layout
-          if (selectedIndex == categories.indexOf('Politics'))
-            FutureBuilder<List<Politics>>(
-              future: _politicsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (snapshot.hasError) {
-                  return Center(
-                    child: Text(
-                      'Error loading politics articles: ${snapshot.error}',
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  );
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return const Center(child: Text('No politics articles found.'));
-                } else {
-                  return Center(
-                    child: TrendingBubbleLayout<Politics>(
-                      articles: snapshot.data!,
-                      getTitle: (item) => item.author,
-                      getImageUrl: (item) => item.imageUrl,
-                      getViews: (item) => formatViews(item.views),
-                      onTap: (item) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DetailTechPage(articleId: item.id),
-                          ),
-                        );
-                      },
-
-                    ),
-                  );
-                }
-              },
-            ),
-
-          if (selectedIndex == categories.indexOf('Entertaiment'))
-            FutureBuilder<List<Entertainment>>(
-              future: _entertainmentFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (snapshot.hasError) {
-                  return const Center(child: Text('Error loading technology news.'));
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return const Center(child: Text('No technology news found.'));
-                } else {
-                  return Center(
-                    child: TrendingBubbleLayout<Entertainment>(
-                      articles: snapshot.data!,
-                      getTitle: (item) => item.author,
-                      getImageUrl: (item) => item.imageUrl,
-                      getViews: (item) => formatViews(item.views),
-                      onTap: (item) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DetailTechPage(articleId: item.id),
-                          ),
-                        );
-                      },
-
-                    ),
-                  );
-                }
-              },
-            ),
-
-          if (selectedIndex == categories.indexOf('Sports'))
-            FutureBuilder<List<Sports>>(
-              future: _sportsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (snapshot.hasError) {
-                  return const Center(child: Text('Error loading sports.'));
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return const Center(child: Text('No sports news found.'));
-                } else {
-                  return Center(
-                    child: TrendingBubbleLayout<Sports>(
-                      articles: snapshot.data!,
-                      getTitle: (item) => item.author,
-                      getImageUrl: (item) => item.imageUrl,
-                      getViews: (item) => formatViews(item.views),
-                      onTap: (item) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DetailTechPage(articleId: item.id),
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                }
-              },
-            ),
-        ],
-      ),
+        if (selectedIndex == 0)
+          FutureBuilder<List<Politics>>(
+            future: _politicsFuture,
+            builder: (context, snapshot) {
+              return buildBubbleLayout(snapshot);
+            },
+          ),
+        if (selectedIndex == 1)
+          FutureBuilder<List<Entertainment>>(
+            future: _entertainmentFuture,
+            builder: (context, snapshot) {
+              return buildBubbleLayout(snapshot);
+            },
+          ),
+        if (selectedIndex == 2)
+          FutureBuilder<List<Sports>>(
+            future: _sportsFuture,
+            builder: (context, snapshot) {
+              return buildBubbleLayout(snapshot);
+            },
+          ),
+      ],
     );
   }
+
+  Widget buildBubbleLayout<T>(AsyncSnapshot<List<T>> snapshot) {
+    if (snapshot.connectionState == ConnectionState.waiting) {
+      return const Center(child: CircularProgressIndicator());
+    } else if (snapshot.hasError) {
+      return Center(child: Text('Error: ${snapshot.error}', style: TextStyle(color: Colors.red)));
+    } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+      return const Center(child: Text('No articles found.'));
+    } else {
+      return Center(
+        child: TrendingBubbleLayout<T>(
+          articles: snapshot.data!,
+          getTitle: (item) => (item as dynamic).author,
+          getImageUrl: (item) => (item as dynamic).imageUrl,
+          getViews: (item) => formatViews((item as dynamic).views),
+          onTap: (item) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => DetailTechPage(articleId: (item as dynamic).id),
+              ),
+            );
+          },
+        ),
+      );
+    }
+  }
 }
+
 
 class TrendingBubbleLayout<T> extends StatelessWidget {
   final List<T> articles;

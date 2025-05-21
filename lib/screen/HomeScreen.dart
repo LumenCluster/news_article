@@ -16,11 +16,12 @@ import '../model/politics.dart';
 import '../repository/SportsRepository.dart';
 import '../repository/detail_technology_repository.dart';
 import '../repository/politics_repository.dart';
+import 'NotificationScreen.dart';
 import 'bookmark.dart';
 import 'detailScreen.dart';
 import 'englishScreen.dart';
 import 'notification.dart';
-import 'package:fluttertoast/fluttertoast.dart'; // Add this import at top of your file
+import 'package:fluttertoast/fluttertoast.dart';
 
 
 void main() {
@@ -701,7 +702,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     letterSpacing: 1.5,
                   ),
                 ),
-                SvgPicture.asset('assets/images/ring.svg', height: 20, width: 20),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => NotificationScreen()),
+                    );
+                  },
+                  child: SvgPicture.asset(
+                    'assets/images/ring.svg',
+                    height: 20,
+                    width: 20,
+                  ),
+                ),
               ],
             ),
           ),
@@ -769,8 +782,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
 }
-
-
 
 class CategorySelector extends StatefulWidget {
   const CategorySelector({Key? key}) : super(key: key);
@@ -939,20 +950,20 @@ class SportsList extends StatelessWidget {
 
   const SportsList({Key? key, required this.articles}) : super(key: key);
 
+  @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      physics: NeverScrollableScrollPhysics(),
+      physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: articles.length,
       itemBuilder: (context, index) {
         final article = articles[index];
         return GestureDetector(
           onTap: () {
-            // Navigate to the detail screen with the article ID
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
+                builder: (context) => DetailTechPage(articleId: article.id),
               ),
             );
           },
@@ -963,7 +974,7 @@ class SportsList extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Rounded Article Image
+                    // Article image with errorBuilder
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
@@ -971,15 +982,23 @@ class SportsList extends StatelessWidget {
                         width: 90,
                         height: 90,
                         fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: 90,
+                            height: 90,
+                            color: Colors.grey.shade200,
+                            child: const Icon(Icons.broken_image, color: Colors.grey, size: 40),
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(width: 12),
-                    // Article Details
+                    // Article details
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Category Label with dot
+                          // Category with dot
                           Row(
                             children: [
                               const Padding(
@@ -998,7 +1017,7 @@ class SportsList extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          // Title with underline
+                          // Title
                           Text(
                             article.title,
                             style: const TextStyle(
@@ -1011,7 +1030,7 @@ class SportsList extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 4),
-                          // Author and Date
+                          // Author and date
                           Row(
                             children: [
                               Text(
@@ -1025,10 +1044,11 @@ class SportsList extends StatelessWidget {
                               const Spacer(),
                               Text(
                                 _formatDate(article.createdAt),
-                                style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontFamily: "Bricolage_Grotesque",
                                 ),
-
-
                               ),
                             ],
                           ),
@@ -1047,9 +1067,6 @@ class SportsList extends StatelessWidget {
     );
   }
 
-
-
-  // Helper function to format date as "March 4, 2025"
   static String _formatDate(DateTime date) {
     return "${_monthName(date.month)} ${date.day}, ${date.year}";
   }
@@ -1062,6 +1079,7 @@ class SportsList extends StatelessWidget {
     return months[month - 1];
   }
 }
+
 
 class LatestList extends StatelessWidget {
   final List<Latest> articles;
@@ -1082,7 +1100,7 @@ class LatestList extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
+                builder: (context) => DetailTechPage(articleId: article.id),
               ),
             );
           },
@@ -1093,7 +1111,7 @@ class LatestList extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Rounded Article Image
+                    // Rounded Article Image with error handling
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
@@ -1101,6 +1119,14 @@ class LatestList extends StatelessWidget {
                         width: 90,
                         height: 90,
                         fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: 90,
+                            height: 90,
+                            color: Colors.grey.shade200,
+                            child: const Icon(Icons.broken_image, color: Colors.grey, size: 40),
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1155,10 +1181,11 @@ class LatestList extends StatelessWidget {
                               const Spacer(),
                               Text(
                                 _formatDate(article.createdAt),
-                                style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontFamily: "Bricolage_Grotesque",
                                 ),
-
-
                               ),
                             ],
                           ),
@@ -1206,11 +1233,10 @@ class PoliticsList extends StatelessWidget {
         final article = articles[index];
         return GestureDetector(
           onTap: () {
-            // Navigate to the detail screen with the article ID
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
+                builder: (context) => DetailTechPage(articleId: article.id),
               ),
             );
           },
@@ -1221,7 +1247,7 @@ class PoliticsList extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Rounded Article Image
+                    // Rounded image
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
@@ -1232,12 +1258,12 @@ class PoliticsList extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    // Article Details
+                    // Article details
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Category Label with dot
+                          // Category with dot
                           Row(
                             children: [
                               const Padding(
@@ -1256,12 +1282,12 @@ class PoliticsList extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          // Title with underline
+                          // Title
                           Text(
                             article.title,
                             style: const TextStyle(
-                              fontWeight: FontWeight.bold,
                               fontSize: 16,
+                              fontWeight: FontWeight.bold,
                               fontFamily: "Bricolage_Grotesque",
                               decoration: TextDecoration.underline,
                             ),
@@ -1297,7 +1323,6 @@ class PoliticsList extends StatelessWidget {
                   ],
                 ),
               ),
-              // Divider
               const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
             ],
           ),
@@ -1306,7 +1331,6 @@ class PoliticsList extends StatelessWidget {
     );
   }
 
-  // Helper function to format date as "March 4, 2025"
   static String _formatDate(DateTime date) {
     return "${_monthName(date.month)} ${date.day}, ${date.year}";
   }
@@ -1339,7 +1363,7 @@ class TechnologyList extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
+                builder: (context) => DetailTechPage(articleId: article.id), // Changed from DetailTechPage
               ),
             );
           },
