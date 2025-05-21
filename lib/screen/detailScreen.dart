@@ -126,7 +126,7 @@ class DetailTechPage extends StatelessWidget {
                             top: 12,
                             left: 12,
                             child: _tagChip(
-                              label: 'Politics',
+                              label: article.name, // dynamically from model
                               color: Colors.white,
                               textColor: Colors.black,
                             ),

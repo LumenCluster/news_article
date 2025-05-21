@@ -95,7 +95,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Trending News',
+                  'Bookmark Articles',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
               ),

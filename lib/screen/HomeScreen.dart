@@ -20,6 +20,7 @@ import 'NotificationScreen.dart';
 import 'bookmark.dart';
 import 'detailScreen.dart';
 import 'englishScreen.dart';
+import 'latestScreen.dart';
 import 'notification.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
@@ -728,12 +729,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          const Text(
                             'Top Trending News',
                             style: TextStyle(
                               fontSize: 18,
@@ -741,12 +742,20 @@ class _HomeScreenState extends State<HomeScreen> {
                               fontFamily: "Bricolage_Grotesque",
                             ),
                           ),
-                          Text(
-                            'View All',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey,
-                              fontFamily: "Bricolage_Grotesque",
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => TrendingScreen()),
+                              );
+                            },
+                            child: const Text(
+                              'View All',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                                fontFamily: "Bricolage_Grotesque",
+                              ),
                             ),
                           ),
                         ],

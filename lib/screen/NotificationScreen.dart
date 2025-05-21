@@ -70,8 +70,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
     }
   }
 
-  String _formatTimeAgo(int createdAtSeconds) {
-    final createdAt = DateTime.fromMillisecondsSinceEpoch(createdAtSeconds * 1000);
+  String _formatTimeAgo(int createdAtMillis) {
+    final createdAt = DateTime.fromMillisecondsSinceEpoch(createdAtMillis);
     final now = DateTime.now();
     final difference = now.difference(createdAt);
 
@@ -85,6 +85,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       return 'posted ${difference.inDays}d ago';
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -200,6 +201,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                             color: Color(0xFF6C6C6C),
                                           ),
                                         ),
+
                                       ],
                                     ),
                                     const SizedBox(height: 8),

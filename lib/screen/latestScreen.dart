@@ -152,17 +152,18 @@ class LatestList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      physics: const NeverScrollableScrollPhysics(),
+      physics: NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: articles.length,
       itemBuilder: (context, index) {
         final article = articles[index];
         return GestureDetector(
           onTap: () {
+            // Navigate to the detail screen with the article ID
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id),
+                builder: (context) => DetailTechPage(articleId: article.id), // Updated class name
               ),
             );
           },
@@ -173,6 +174,7 @@ class LatestList extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    // Rounded Article Image
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
@@ -183,6 +185,7 @@ class LatestList extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
+                    // Article Details
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,12 +235,11 @@ class LatestList extends StatelessWidget {
                               ),
                               const Spacer(),
                               Text(
-                                _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt as int)),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontFamily: "Bricolage_Grotesque",
+                                _formatDate(article.createdAt),
+                                style: const TextStyle(fontSize: 12, color: Colors.grey,                                 fontFamily: "Bricolage_Grotesque",
                                 ),
+
+
                               ),
                             ],
                           ),
@@ -256,6 +258,7 @@ class LatestList extends StatelessWidget {
     );
   }
 
+  // Helper function to format date as "March 4, 2025"
   static String _formatDate(DateTime date) {
     return "${_monthName(date.month)} ${date.day}, ${date.year}";
   }
@@ -268,4 +271,3 @@ class LatestList extends StatelessWidget {
     return months[month - 1];
   }
 }
-
