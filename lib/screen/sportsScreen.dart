@@ -167,7 +167,7 @@ class SportsList extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => DetailTechPage(articleId: article.id),  // Update with your SportsDetailPage
+                  builder: (context) => DetailTechPage(articleId: article.id), // Replace with SportsDetailPage if needed
                 ),
               );
             },
@@ -185,6 +185,12 @@ class SportsList extends StatelessWidget {
                           width: 75,
                           height: 75,
                           fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Container(
+                            width: 75,
+                            height: 75,
+                            color: Colors.grey.shade200,
+                            child: const Icon(Icons.broken_image, size: 36, color: Colors.grey),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),

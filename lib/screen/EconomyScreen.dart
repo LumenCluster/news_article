@@ -177,6 +177,12 @@ class EconomyList extends StatelessWidget {
                           width: 75,
                           height: 75,
                           fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Container(
+                            width: 75,
+                            height: 75,
+                            color: Colors.grey.shade200,
+                            child: const Icon(Icons.broken_image, size: 30, color: Colors.grey),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
