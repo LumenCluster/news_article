@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../model/travel.dart';
-import '../repository/travel_repository.dart';
-import 'detailScreen.dart';
+import '../../model/travel.dart';
+import '../../repository/travel_repository.dart';
+import '../detail/detailScreen.dart';
 
 class TravelScreen extends StatefulWidget {
   const TravelScreen({Key? key}) : super(key: key);

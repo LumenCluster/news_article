@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
-import '../model/detail_technology.dart';
-import '../repository/detail_technology_repository.dart';
-import '../provider/bookmark_provider.dart'; // Your provider file
+import '../../model/detail_technology.dart';
+import '../../repository/detail_technology_repository.dart';
+import '../../provider/bookmark_provider.dart'; // Your provider file
 
 class DetailTechPage extends StatelessWidget {
   final int articleId;
@@ -183,6 +183,10 @@ class DetailTechPage extends StatelessWidget {
       ),
     );
   }
+
+
+ 
+
 
   static String _formatDate(DateTime date) {
     const months = [

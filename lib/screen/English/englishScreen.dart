@@ -1,32 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../model/economy.dart';
-import '../repository/EconomyRepository.dart';
-import 'detailScreen.dart';
+import '../../model/english.dart';
+import '../../repository/english_repository.dart';
+import '../detail/detailScreen.dart';
 
-class EconomyScreen extends StatefulWidget {
-  const EconomyScreen({Key? key}) : super(key: key);
+class EnglishScreen extends StatefulWidget {
+  const EnglishScreen({Key? key}) : super(key: key);
 
   @override
-  _EconomyScreenState createState() => _EconomyScreenState();
+  _EnglishScreenState createState() => _EnglishScreenState();
 }
 
-class _EconomyScreenState extends State<EconomyScreen> {
-  late Future<List<Economy>> _economyFuture;
-  List<Economy> _allArticles = [];
-  List<Economy> _filteredArticles = [];
+class _EnglishScreenState extends State<EnglishScreen> {
+  late Future<List<English>> _englishFuture;
+  List<English> _allArticles = [];
+  List<English> _filteredArticles = [];
   final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _economyFuture = _fetchArticles();
+    _englishFuture = _fetchArticles();
     _searchController.addListener(_onSearchChanged);
   }
 
-  Future<List<Economy>> _fetchArticles() async {
-    final articles = await EconomyRepository().getEconomyArticles();
+  Future<List<English>> _fetchArticles() async {
+    final articles = await EnglishRepository().getEnglishArticles();
     _allArticles = articles;
     _filteredArticles = articles;
     return articles;
@@ -108,15 +108,15 @@ class _EconomyScreenState extends State<EconomyScreen> {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8.0),
                 child: Text(
-                  'Economy Articles',
+                  'English Articles',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(height: 10),
 
               Expanded(
-                child: FutureBuilder<List<Economy>>(
-                  future: _economyFuture,
+                child: FutureBuilder<List<English>>(
+                  future: _englishFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
@@ -130,7 +130,7 @@ class _EconomyScreenState extends State<EconomyScreen> {
                     } else if (_filteredArticles.isEmpty) {
                       return const Center(child: Text('No matching articles found.'));
                     } else {
-                      return EconomyList(articles: _filteredArticles);
+                      return EnglishList(articles: _filteredArticles);
                     }
                   },
                 ),
@@ -143,10 +143,10 @@ class _EconomyScreenState extends State<EconomyScreen> {
   }
 }
 
-class EconomyList extends StatelessWidget {
-  final List<Economy> articles;
+class EnglishList extends StatelessWidget {
+  final List<English> articles;
 
-  const EconomyList({Key? key, required this.articles}) : super(key: key);
+  const EnglishList({Key? key, required this.articles}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -174,14 +174,14 @@ class EconomyList extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                         child: Image.network(
                           article.imageUrl,
-                          width: 75,
-                          height: 75,
+                          width: 90,
+                          height: 90,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Container(
-                            width: 75,
-                            height: 75,
+                            width: 90,
+                            height: 90,
                             color: Colors.grey.shade200,
-                            child: const Icon(Icons.broken_image, size: 30, color: Colors.grey),
+                            child: const Icon(Icons.broken_image, size: 40, color: Colors.grey),
                           ),
                         ),
                       ),
@@ -190,23 +190,59 @@ class EconomyList extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // Category name with dot
+                            Row(
+                              children: [
+                                const Padding(
+                                  padding: EdgeInsets.only(right: 4.0),
+                                  child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                                ),
+                                Text(
+                                  article.name,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: "Bricolage_Grotesque",
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            // Title
                             Text(
                               article.title,
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                                fontSize: 16,
+                                fontFamily: "Bricolage_Grotesque",
                                 decoration: TextDecoration.underline,
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              'By ${article.author}',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey,
-                              ),
+                            // Author and date
+                            Row(
+                              children: [
+                                Text(
+                                  'By ${article.author}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                    fontFamily: "Bricolage_Grotesque",
+                                  ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                    fontFamily: "Bricolage_Grotesque",
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -221,5 +257,17 @@ class EconomyList extends StatelessWidget {
         }).toList(),
       ),
     );
+  }
+
+  static String _formatDate(DateTime date) {
+    return "${_monthName(date.month)} ${date.day}, ${date.year}";
+  }
+
+  static String _monthName(int month) {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months[month - 1];
   }
 }

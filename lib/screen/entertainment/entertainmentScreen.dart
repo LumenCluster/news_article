@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../model/entertainment.dart';
-import '../repository/entertainment_repository.dart';
-import 'detailScreen.dart';
+import '../../model/entertainment.dart';
+import '../../repository/entertainment_repository.dart';
+import '../detail/detailScreen.dart';
 
 class EntertainmentScreen extends StatefulWidget {
   const EntertainmentScreen({Key? key}) : super(key: key);

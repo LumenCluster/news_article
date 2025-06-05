@@ -2,8 +2,8 @@ import 'package:article_news/model/entertainment.dart';
 import 'package:article_news/repository/entertainment_repository.dart';
 import 'package:article_news/screen/catagory_screen.dart';
 import 'package:article_news/screen/politicsScreen.dart';
-import 'package:article_news/screen/sportsScreen.dart';
-import 'package:article_news/screen/technologyScreen.dart';
+import 'package:article_news/screen/sportsWebScreen/sportsScreen.dart';
+import 'package:article_news/screen/technology/technologyScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -15,8 +15,8 @@ import '../repository/LatestRepository.dart';
 import '../repository/SportsRepository.dart';
 import '../repository/TechnologyRepository.dart';
 import '../repository/politics_repository.dart';
-import 'HomeScreen.dart';
-import 'detailScreen.dart';
+import 'home/HomeScreen.dart';
+import 'detail/detailScreen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../model/Notification.dart';
-import '../repository/NotificationRepository.dart';
+import '../../model/Notification.dart';
+import '../../repository/NotificationRepository.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({Key? key}) : super(key: key);

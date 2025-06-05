@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../model/technology.dart';  // Assuming you have a Technology model
-import '../repository/TechnologyRepository.dart';
-import 'detailScreen.dart';  // Assuming you have a technology detail screen
+import '../../model/technology.dart';  // Assuming you have a Technology model
+import '../../repository/TechnologyRepository.dart';
+import '../detail/detailScreen.dart';  // Assuming you have a technology detail screen
 
 class TechnologyScreen extends StatefulWidget {
   const TechnologyScreen({Key? key}) : super(key: key);

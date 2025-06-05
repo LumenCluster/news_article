@@ -1,31 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../model/SportsModel.dart';
-import '../repository/SportsRepository.dart';
-import 'detailScreen.dart';  // Assuming you have a sports detail screen
 
-class SportsScreen extends StatefulWidget {
-  const SportsScreen({Key? key}) : super(key: key);
+import '../../model/economy.dart';
+import '../../repository/EconomyRepository.dart';
+import '../detail/detailScreen.dart';
+
+class EconomyScreen extends StatefulWidget {
+  const EconomyScreen({Key? key}) : super(key: key);
 
   @override
-  _SportsScreenState createState() => _SportsScreenState();
+  _EconomyScreenState createState() => _EconomyScreenState();
 }
 
-class _SportsScreenState extends State<SportsScreen> {
-  late Future<List<Sports>> _sportsFuture;
-  List<Sports> _allArticles = [];
-  List<Sports> _filteredArticles = [];
+class _EconomyScreenState extends State<EconomyScreen> {
+  late Future<List<Economy>> _economyFuture;
+  List<Economy> _allArticles = [];
+  List<Economy> _filteredArticles = [];
   final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _sportsFuture = _fetchArticles();
+    _economyFuture = _fetchArticles();
     _searchController.addListener(_onSearchChanged);
   }
 
-  Future<List<Sports>> _fetchArticles() async {
-    final articles = await SportsRepository().getSports();  // Fetch sports data
+  Future<List<Economy>> _fetchArticles() async {
+    final articles = await EconomyRepository().getEconomyArticles();
     _allArticles = articles;
     _filteredArticles = articles;
     return articles;
@@ -58,7 +59,6 @@ class _SportsScreenState extends State<SportsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top bar: back button + search field
               Row(
                 children: [
                   IconButton(
@@ -92,10 +92,7 @@ class _SportsScreenState extends State<SportsScreen> {
                                 controller: _searchController,
                                 decoration: const InputDecoration(
                                   hintText: 'topic, media, or journalist',
-                                  hintStyle: TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 16,
-                                  ),
+                                  hintStyle: TextStyle(color: Colors.grey, fontSize: 16),
                                   border: InputBorder.none,
                                 ),
                               ),
@@ -108,37 +105,32 @@ class _SportsScreenState extends State<SportsScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8.0),
                 child: Text(
-                  'Sports Articles',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  'Economy Articles',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(height: 10),
 
-              // Articles list
               Expanded(
-                child: FutureBuilder<List<Sports>>(
-                  future: _sportsFuture,
+                child: FutureBuilder<List<Economy>>(
+                  future: _economyFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
                       return Center(
                         child: Text(
-                          'Error loading sports articles: ${snapshot.error}',
+                          'Error loading articles: ${snapshot.error}',
                           style: const TextStyle(color: Colors.red),
                         ),
                       );
                     } else if (_filteredArticles.isEmpty) {
-                      return const Center(child: Text('No matching sports articles found.'));
+                      return const Center(child: Text('No matching articles found.'));
                     } else {
-                      return SportsList(articles: _filteredArticles);
+                      return EconomyList(articles: _filteredArticles);
                     }
                   },
                 ),
@@ -151,10 +143,10 @@ class _SportsScreenState extends State<SportsScreen> {
   }
 }
 
-class SportsList extends StatelessWidget {
-  final List<Sports> articles;
+class EconomyList extends StatelessWidget {
+  final List<Economy> articles;
 
-  const SportsList({Key? key, required this.articles}) : super(key: key);
+  const EconomyList({Key? key, required this.articles}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +159,7 @@ class SportsList extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => DetailTechPage(articleId: article.id), // Replace with SportsDetailPage if needed
+                  builder: (context) => DetailTechPage(articleId: article.id),
                 ),
               );
             },
@@ -189,7 +181,7 @@ class SportsList extends StatelessWidget {
                             width: 75,
                             height: 75,
                             color: Colors.grey.shade200,
-                            child: const Icon(Icons.broken_image, size: 36, color: Colors.grey),
+                            child: const Icon(Icons.broken_image, size: 30, color: Colors.grey),
                           ),
                         ),
                       ),
@@ -198,56 +190,23 @@ class SportsList extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                const Padding(
-                                  padding: EdgeInsets.only(right: 4.0),
-                                  child: Icon(Icons.circle, size: 6, color: Colors.grey),
-                                ),
-                                Text(
-                                  article.name,
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.grey,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
                             Text(
                               article.title,
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
-                                fontFamily: "Bricolage_Grotesque",
                                 decoration: TextDecoration.underline,
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Text(
-                                  'By ${article.author}',
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.grey,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  _formatDate(article.createdAt),
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.grey,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              'By ${article.author}',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Colors.grey,
+                              ),
                             ),
                           ],
                         ),
@@ -262,18 +221,5 @@ class SportsList extends StatelessWidget {
         }).toList(),
       ),
     );
-  }
-
-  // Helper function to format date as "March 4, 2025"
-  static String _formatDate(DateTime date) {
-    return "${_monthName(date.month)} ${date.day}, ${date.year}";
-  }
-
-  static String _monthName(int month) {
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    return months[month - 1];
   }
 }

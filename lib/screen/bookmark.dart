@@ -3,8 +3,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import '../provider/bookmark_provider.dart';
 import '../model/detail_technology.dart';
-import 'HomeScreen.dart';
-import 'detailScreen.dart';
+import 'home/HomeScreen.dart';
+import 'detail/detailScreen.dart';
 
 class BookmarkPage extends StatefulWidget {
   const BookmarkPage({Key? key}) : super(key: key);

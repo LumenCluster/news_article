@@ -4,25 +4,22 @@ import 'package:article_news/repository/TechnologyRepository.dart';
 import 'package:article_news/screen/search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../repository/trending_news_repository.dart';
-import '../../model/trending.dart';
+import '../../../repository/trending_news_repository.dart';
+import '../../../model/trending.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import '../model/SportsModel.dart';
-import '../model/detail_technology.dart';
-import '../model/latest.dart';
-import '../model/politics.dart';
-import '../repository/SportsRepository.dart';
-import '../repository/detail_technology_repository.dart';
-import '../repository/politics_repository.dart';
-import 'NotificationScreen.dart';
-import 'bookmark.dart';
-import 'detailScreen.dart';
-import 'englishScreen.dart';
-import 'latestScreen.dart';
-import 'notification.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import '../../model/SportsModel.dart';
+import '../../model/detail_technology.dart';
+import '../../model/latest.dart';
+import '../../model/politics.dart';
+import '../../repository/SportsRepository.dart';
+import '../../repository/politics_repository.dart';
+import '../world/TrendingScreen.dart';
+import '../bookmark.dart';
+import '../detail/detailScreen.dart';
+import '../English/englishScreen.dart';
+import '../notification.dart';
 
 
 void main() {

@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../model/latest.dart';
 import '../repository/LatestRepository.dart';
-import 'detailScreen.dart';
+import 'detail/detailScreen.dart';
 
 class LatestScreen extends StatefulWidget {
   const LatestScreen({Key? key}) : super(key: key);

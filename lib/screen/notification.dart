@@ -3,8 +3,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../model/trending.dart';
 import '../repository/trending_news_repository.dart';
-import 'HomeScreen.dart';
-import 'detailScreen.dart';
+import 'home/HomeScreen.dart';
+import 'detail/detailScreen.dart';
 
 class TrendingScreen extends StatefulWidget {
   const TrendingScreen({Key? key}) : super(key: key);

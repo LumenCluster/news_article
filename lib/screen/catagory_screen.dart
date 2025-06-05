@@ -1,15 +1,15 @@
-import 'package:article_news/screen/EconomyScreen.dart';
-import 'package:article_news/screen/TravelScreen.dart';
+import 'package:article_news/screen/econonmy/EconomyScreen.dart';
+import 'package:article_news/screen/travel/TravelScreen.dart';
 import 'package:article_news/screen/notification.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'package:article_news/screen/englishScreen.dart';
-import 'package:article_news/screen/entertainmentScreen.dart';
+import 'package:article_news/screen/English/englishScreen.dart';
+import 'package:article_news/screen/entertainment/entertainmentScreen.dart';
 import 'package:article_news/screen/latestScreen.dart';
 import 'package:article_news/screen/politicsScreen.dart';
-import 'package:article_news/screen/sportsScreen.dart';
-import 'package:article_news/screen/technologyScreen.dart';
+import 'package:article_news/screen/sportsWebScreen/sportsScreen.dart';
+import 'package:article_news/screen/technology/technologyScreen.dart';
 
 class CatagoryScreen extends StatelessWidget {
   final List<Map<String, dynamic>> categories = [

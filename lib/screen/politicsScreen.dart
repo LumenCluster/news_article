@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../model/politics.dart';
 import '../repository/politics_repository.dart';
-import 'detailScreen.dart';
+import 'detail/detailScreen.dart';
 
 class PoliticsScreen extends StatefulWidget {
   const PoliticsScreen({Key? key}) : super(key: key);
