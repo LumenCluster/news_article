@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../model/technology.dart';  // Assuming you have a Technology model
 import '../../repository/TechnologyRepository.dart';
@@ -181,16 +182,24 @@ class TechnologyList extends StatelessWidget {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: Image.network(
-                          article.imageUrl,
+                        child: CachedNetworkImage(
+                          imageUrl: article.imageUrl,
                           width: 90,
                           height: 90,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Container(
+                          placeholder: (context, url) => Container(
                             width: 90,
                             height: 90,
                             color: Colors.grey.shade200,
-                            child: const Icon(Icons.broken_image, size: 40, color: Colors.grey),
+                            child: const Center(
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => Image.asset(
+                            'assets/images/entertain.png',
+                            width: 90,
+                            height: 90,
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
@@ -264,7 +273,6 @@ class TechnologyList extends StatelessWidget {
       ),
     );
   }
-
   static String _formatDate(DateTime date) {
     return "${_monthName(date.month)} ${date.day}, ${date.year}";
   }

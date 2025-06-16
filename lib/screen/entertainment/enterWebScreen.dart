@@ -108,7 +108,8 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => DetailWebTechPage(articleId: article.id),
+                          builder: (context) =>
+                              DetailWebTechPage(articleId: article.id),
                         ),
                       );
                     },
@@ -121,21 +122,39 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: CachedNetworkImage(
-                              imageUrl: article.imageUrl,
+                            child: article.imageUrl?.isNotEmpty == true
+                                ? CachedNetworkImage(
+                              imageUrl: article.imageUrl!,
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
-                              placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                              errorWidget: (context, url, error) =>
-                                  Image.asset('assets/images/default_image.png', fit: BoxFit.cover),
+                              placeholder: (context, url) =>
+                              const Center(
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2),
+                              ),
+                              errorWidget:
+                                  (context, url, error) =>
+                                  Image.asset(
+                                    'assets/images/back.png',
+                                    fit: BoxFit.cover,
+                                  ),
+                            )
+                                : Image.asset(
+                              'assets/images/back.png',
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
                             ),
                           ),
                           Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
                               gradient: LinearGradient(
-                                colors: [Colors.black.withOpacity(0.7), Colors.transparent],
+                                colors: [
+                                  Colors.black.withOpacity(0.7),
+                                  Colors.transparent
+                                ],
                                 begin: Alignment.bottomCenter,
                                 end: Alignment.topCenter,
                               ),

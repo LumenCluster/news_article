@@ -16,6 +16,7 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import '../../model/SportsModel.dart';
 import '../../model/latest.dart';
+import '../../model/searchResult.dart';
 import '../../model/technology.dart';
 import '../../model/trending.dart';
 import '../../repository/trending_news_repository.dart';
@@ -25,13 +26,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../detail/detailWebScreen.dart';
 import '../world/TrendingWebScreen.dart';
 
-
-class SearchResult {
-  final String title;
-  final String description;
-
-  SearchResult({required this.title, required this.description});
-}
 
 class HomeWebScreen extends StatefulWidget {
   const HomeWebScreen({Key? key}) : super(key: key);
@@ -50,11 +44,12 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
   late Future<List<Sports>> _sportsNewsFuture;
 
   final PageController _trendingPageController = PageController();
-  int _currentTrendingPage = 0;
-
   final TextEditingController _searchController = TextEditingController();
-  Future<List<SearchResult>>? _searchResultsFuture;
+
   bool _isSearching = false;
+  int _currentTrendingPage = 0;
+  List<SearchResult> _allArticles = [];
+  List<SearchResult> _filteredArticles = [];
 
   final tabs = [
     'Home',
@@ -75,6 +70,47 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     _technologyNewsFuture = TechnologyRepository().getTechnologies();
     _latestNewsFuture = LatestRepository().getAllLatest();
     _sportsNewsFuture = SportsRepository().getSports();
+    _searchController.addListener(_onSearchChanged);
+    _fetchAllArticles();
+  }
+
+  void _fetchAllArticles() async {
+    final results = await Future.wait([
+      _trendingNewsFuture,
+      _englishNewsFuture,
+      _technologyNewsFuture,
+      _latestNewsFuture,
+      _sportsNewsFuture,
+    ]);
+
+    final all = <SearchResult>[
+      ...(results[0] as List<Trending>)
+          .map((e) => SearchResult(id: e.id, title: e.title, description: e.content)),
+      ...(results[1] as List<English>)
+          .map((e) => SearchResult(id: e.id, title: e.title, description: e.content)),
+      ...(results[2] as List<Technology>)
+          .map((e) => SearchResult(id: e.id, title: e.title, description: e.content)),
+      ...(results[3] as List<Latest>)
+          .map((e) => SearchResult(id: e.id, title: e.title, description: e.content)),
+      ...(results[4] as List<Sports>)
+          .map((e) => SearchResult(id: e.id, title: e.title, description: e.content)),
+    ];
+
+    setState(() {
+      _allArticles = all;
+      _filteredArticles = all;
+    });
+  }
+
+  void _onSearchChanged() {
+    final query = _searchController.text.toLowerCase().trim();
+    setState(() {
+      _isSearching = query.isNotEmpty;
+      _filteredArticles = _allArticles.where((article) {
+        return article.title.toLowerCase().contains(query) ||
+            article.description.toLowerCase().contains(query);
+      }).toList();
+    });
   }
 
   @override
@@ -137,28 +173,32 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                       ),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white),
-                    onPressed: () {
-                      setState(() {
-                        _searchController.clear();
-                        _isSearching = false;
-                      });
-                    },
-                  ),
                   Container(
-                    height: 40,
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        backgroundColor: const Color(0xFF0075FF),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    height: 32,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        // search logic
+                        setState(() {
+                          _isSearching = true;
+                        });
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        elevation: 0,
                       ),
-                      onPressed: _performSearch,
                       child: const Text(
                         'SEARCH',
                         style: TextStyle(
                           color: Colors.white,
+                          fontWeight: FontWeight.bold,
                           fontFamily: 'Bricolage_Grotesque',
+                          fontSize: 12,
+                          letterSpacing: 1,
                         ),
                       ),
                     ),
@@ -172,40 +212,6 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     );
   }
 
-  void _performSearch() {
-    final query = _searchController.text.toLowerCase().trim();
-    if (query.isEmpty) return;
-
-    setState(() {
-      _isSearching = true;
-      _searchResultsFuture = Future.wait([
-        _trendingNewsFuture,
-        _englishNewsFuture,
-        _technologyNewsFuture,
-        _latestNewsFuture,
-        _sportsNewsFuture,
-      ]).then((results) {
-        final allArticles = <SearchResult>[];
-
-        allArticles.addAll((results[0] as List<Trending>).map((item) =>
-            SearchResult(title: item.title, description: item.content)));
-        allArticles.addAll((results[1] as List<English>).map((item) =>
-            SearchResult(title: item.title, description: item.content)));
-        allArticles.addAll((results[2] as List<Technology>).map((item) =>
-            SearchResult(title: item.title, description: item.content)));
-        allArticles.addAll((results[3] as List<Latest>).map((item) =>
-            SearchResult(title: item.title, description: item.content)));
-        allArticles.addAll((results[4] as List<Sports>).map((item) =>
-            SearchResult(title: item.title, description: item.content)));
-
-        return allArticles
-            .where((article) =>
-        article.title.toLowerCase().contains(query) ||
-            article.description.toLowerCase().contains(query))
-            .toList();
-      });
-    });
-  }
   Widget _buildNavigationBar() {
     return Container(
       color: Colors.grey[900],
@@ -249,60 +255,58 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
 
   Widget _getTabContent() {
     if (_isSearching) {
-      return FutureBuilder<List<SearchResult>>(
-        future: _searchResultsFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text('No results found.'));
-          } else {
-            final results = snapshot.data!;
-            return ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: results.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final result = results[index];
-                return Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          result.title,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          result.description,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ],
+      if (_filteredArticles.isEmpty) {
+        return const Center(child: Text('No results found.'));
+      }
+      return ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: _filteredArticles.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          final article = _filteredArticles[index];
+          return InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DetailTechPage(articleId: article.id),
+                ),
+              );
+            },
+            child: Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              elevation: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      article.title,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                );
-              },
-            );
-          }
+                    const SizedBox(height: 8),
+                    Text(
+                      article.description,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
         },
       );
     }
 
-    // Show tab content when not searching
     switch (activeTabIndex) {
       case 0:
         return _buildHomeContent();
@@ -329,6 +333,18 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
         );
     }
   }
+
+
+  @override
+  void dispose() {
+    _searchController.removeListener(_onSearchChanged);
+    _searchController.dispose();
+    super.dispose();
+  }
+
+
+
+
 
   Widget _buildHomeContent() {
     return SingleChildScrollView(
@@ -578,6 +594,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                       ),
                       child: Stack(
                         children: [
+                          // Background Image
                           ClipRRect(
                             borderRadius: BorderRadius.circular(20),
                             child: CachedNetworkImage(
@@ -586,19 +603,18 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                               height: double.infinity,
                               fit: BoxFit.cover,
                               placeholder: (context, url) =>
-                              const Center(child: CircularProgressIndicator()),
+                              const Center(child: CircularProgressIndicator(strokeWidth: 2)),
                               errorWidget: (context, url, error) =>
-                                  Image.asset('assets/images/default_image.png'),
+                                  Image.asset('assets/images/entertain.png'),
                             ),
-                          ),
-                          Container(
+                          ), Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20),
                               color: Colors.black.withOpacity(0.4),
                             ),
                           ),
 
-                          // Trending badge (top-left)
+                          // Trending badge
                           Positioned(
                             top: 12,
                             left: 12,
@@ -615,7 +631,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                                       color: Colors.orange, size: 16),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'trending #${index + 1}',
+                                    'Trending #${index + 1}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 12,
@@ -627,7 +643,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                             ),
                           ),
 
-                          // Page Indicator (top-right)
+                          // Page Indicator
                           Positioned(
                             top: 12,
                             right: 12,
@@ -644,7 +660,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                             ),
                           ),
 
-                          // Article content (bottom)
+                          // Article Info (bottom content)
                           Padding(
                             padding: const EdgeInsets.all(12.0),
                             child: Column(
@@ -659,12 +675,14 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                                     fontFamily: "Bricolage_Grotesque",
                                   ),
                                 ),
+                                const SizedBox(height: 2),
                                 Text(
                                   article.title,
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
+                                    fontFamily: "Bricolage_Grotesque",
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -934,12 +952,18 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
         } else if (snapshot.hasError) {
           return Padding(
             padding: const EdgeInsets.all(16.0),
-            child: Text('Error loading Sports articles: ${snapshot.error}'),
+            child: Text(
+              'Error loading Sports articles: ${snapshot.error}',
+              style: TextStyle(color: Colors.black),
+            ),
           );
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(16.0),
-            child: Text('No Sports articles available.'),
+            child: Text(
+              'No Sports articles available.',
+              style: TextStyle(color: Colors.black),
+            ),
           );
         }
 
@@ -947,23 +971,35 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
 
         return Column(
           children: articles.map((article) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12.0),
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => DetailWebTechPage(articleId: article.id),
+            return GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => DetailWebTechPage(articleId: article.id),
+                  ),
+                );
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
                     ),
-                  );
-                },
+                  ],
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Image
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(6),
                       child: CachedNetworkImage(
                         imageUrl: article.imageUrl,
                         width: 100,
@@ -975,7 +1011,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                           child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
                         ),
                         errorWidget: (context, url, error) => Image.asset(
-                          'assets/images/default_image.png',
+                          'assets/images/entertain.png',
                           width: 100,
                           height: 100,
                           fit: BoxFit.cover,
@@ -992,6 +1028,8 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                         children: [
                           Text(
                             article.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
@@ -1001,7 +1039,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                           const SizedBox(height: 6),
                           Text(
                             article.content,
-                            maxLines: 2,
+                            maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 12,
@@ -1009,7 +1047,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                               fontFamily: "Bricolage_Grotesque",
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           Row(
                             children: [
                               Text(
@@ -1022,7 +1060,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                               ),
                               const Spacer(),
                               Text(
-                                DateFormat("MMM d, yyyy").format(article.createdAt), // e.g., Feb 5, 2023
+                                DateFormat("MMM d, yyyy").format(article.createdAt),
                                 style: const TextStyle(
                                   fontSize: 10,
                                   color: Colors.grey,

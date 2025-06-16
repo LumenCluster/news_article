@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import '../../model/detail_technology.dart';
 import '../../repository/detail_technology_repository.dart';
 import '../../provider/bookmark_provider.dart'; // Your provider file
+import 'package:share_plus/share_plus.dart';
+
+
 
 class DetailTechPage extends StatelessWidget {
   final int articleId;
@@ -42,13 +45,13 @@ class DetailTechPage extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          GestureDetector(
-                            onTap: () => Navigator.pop(context),
-                            child: SvgPicture.asset(
+                          IconButton(
+                            icon: SvgPicture.asset(
                               'assets/images/back.svg',
                               width: 24,
                               height: 24,
                             ),
+                            onPressed: () => Navigator.pop(context),
                           ),
                           Row(
                             children: [
@@ -76,15 +79,21 @@ class DetailTechPage extends StatelessWidget {
                               GestureDetector(
                                 onTap: () {
                                   final documentName = article.title;
-                                  // Share.share('Check out this article: $documentName');
+
+                                  // ✅ Mark article as read (optional)
+                                  // markArticleAsRead(documentName);
+
+                                  // ✅ Share app link
+                                  Share.share(
+                                    'I just read "$documentName" on this awesome app! Check it out: https://yourapp.link',
+                                  );
                                 },
                                 child: SvgPicture.asset(
                                   'assets/images/share.svg',
                                   width: 39,
                                   height: 39,
                                 ),
-                              ),
-                            ],
+                              ),                            ],
                           ),
                         ],
                       ),

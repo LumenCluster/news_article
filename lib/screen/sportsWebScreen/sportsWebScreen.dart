@@ -127,7 +127,7 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                               height: double.infinity,
                               fit: BoxFit.cover,
                               placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                              errorWidget: (context, url, error) => Image.asset('assets/images/default_image.png', fit: BoxFit.cover),
+                              errorWidget: (context, url, error) => Image.asset('assets/images/back.png', fit: BoxFit.cover),
                             ),
                           ),
                           Container(
@@ -159,8 +159,8 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 Text(
-                                  "${article.author} • ${DateFormat("MMM d, yyyy").format(article.createdAt) // e.g., Feb 5, 2023
-                                  }",
+                                  'By ${article.author}    ${DateFormat("MMM d, yyyy").format(article.createdAt) // e.g., Feb 5, 2023
+                                  }',
                                   style: const TextStyle(
                                     color: Colors.white70,
                                     fontSize: 14,

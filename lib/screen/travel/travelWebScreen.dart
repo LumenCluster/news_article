@@ -108,7 +108,8 @@ class _TravelScreenState extends State<TravelWebScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => DetailWebTechPage(articleId: article.id),
+                          builder: (context) =>
+                              DetailWebTechPage(articleId: article.id),
                         ),
                       );
                     },
@@ -129,7 +130,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                               placeholder: (context, url) =>
                               const Center(child: CircularProgressIndicator(strokeWidth: 2)),
                               errorWidget: (context, url, error) =>
-                                  Image.asset('assets/images/default_image.png', fit: BoxFit.cover),
+                                  Image.asset('assets/images/entertain.png', fit: BoxFit.cover),
                             ),
                           ),
                           Container(

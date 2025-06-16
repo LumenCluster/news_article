@@ -117,7 +117,7 @@ class _TrendingScreenState extends State<TrendingScreen> {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8.0),
                 child: Text(
-                  'Trending Articles',
+                  'Trending News',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

@@ -114,8 +114,7 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              DetailWebTechPage(articleId: article.id), // Adjust detail page if needed
+                          builder: (context) => DetailWebTechPage(articleId: article.id),
                         ),
                       );
                     },
@@ -134,10 +133,14 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                               height: double.infinity,
                               fit: BoxFit.cover,
                               placeholder: (context, url) => const Center(
-                                  child: CircularProgressIndicator(strokeWidth: 2)),
-                              errorWidget: (context, url, error) =>
-                                  Image.asset('assets/images/default_image.png',
-                                      fit: BoxFit.cover),
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                              errorWidget: (context, url, error) => Image.asset(
+                                'assets/images/back.png',
+                                width: double.infinity,
+                                height: double.infinity,
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
                           Container(

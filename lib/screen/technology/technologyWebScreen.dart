@@ -86,19 +86,24 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
         const itemWidth = 300.0;
         const itemHeight = 300.0;
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          child: Center(
-            child: SizedBox(
-              width: (itemWidth * 3) + (2 * 8),
-              child: GridView.count(
-                shrinkWrap: true,
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            int crossAxisCount = constraints.maxWidth ~/ (itemWidth + 8);
+            if (crossAxisCount < 1) crossAxisCount = 1;
+
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+              child: GridView.builder(
                 physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 3,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                childAspectRatio: itemWidth / itemHeight,
-                children: List.generate(articles.length, (index) {
+                shrinkWrap: true,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                  childAspectRatio: itemWidth / itemHeight,
+                ),
+                itemCount: articles.length,
+                itemBuilder: (context, index) {
                   final article = articles[index];
                   final inGroupIndex = index % 6;
                   final showImageLayout = inGroupIndex < 3;
@@ -108,8 +113,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              DetailWebTechPage(articleId: article.id),
+                          builder: (context) => DetailWebTechPage(articleId: article.id),
                         ),
                       );
                     },
@@ -127,10 +131,10 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
-                              placeholder: (context, url) =>
-                              const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                              placeholder: (context, url) => const Center(
+                                  child: CircularProgressIndicator(strokeWidth: 2)),
                               errorWidget: (context, url, error) =>
-                                  Image.asset('assets/images/default_image.png', fit: BoxFit.cover),
+                                  Image.asset('assets/images/back.png', fit: BoxFit.cover),
                             ),
                           ),
                           Container(
@@ -186,7 +190,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                               color: Colors.black12,
                               blurRadius: 4,
                               offset: Offset(0, 2),
-                            )
+                            ),
                           ],
                         ),
                         child: Column(
@@ -231,10 +235,10 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                       ),
                     ),
                   );
-                }),
+                },
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     );

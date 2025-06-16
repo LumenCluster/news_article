@@ -59,6 +59,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
       case 'Entertainment':
         Navigator.pushNamed(context, '/entertainment');
         break;
+      case 'Politics':
+        Navigator.pushNamed(context, '/politics');
+        break;
       case 'Notifications':
         Navigator.pushNamed(context, '/notification');
         break;

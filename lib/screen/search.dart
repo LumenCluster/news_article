@@ -410,7 +410,6 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
   final String Function(T) getViews;
   final void Function(T)? onTap;
 
-
   const TrendingBubbleLayout({
     super.key,
     required this.articles,
@@ -418,20 +417,11 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
     required this.getImageUrl,
     required this.getViews,
     this.onTap,
-
   });
 
   @override
   Widget build(BuildContext context) {
-    // Tighter, more centered positions
     final positions = [
-      // const Offset(0, 10),
-      // const Offset(130, 0),
-      // const Offset(240, 10),
-      // const Offset(100, 95),
-      // const Offset(20, 145),
-      // const Offset(260, 150),
-
       const Offset(100, 105),
       const Offset(0, 10),
       const Offset(240, 10),
@@ -440,31 +430,44 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
       const Offset(260, 150),
     ];
 
-
-
-
     final sizes = [155.0, 120.0, 120.0, 90.0, 70.0, 90.0];
+
+    // Ensure we have exactly 6 items (real + placeholders)
+    final filledArticles = List.generate(6, (index) {
+      if (index < articles.length) {
+        return articles[index];
+      } else {
+        return null; // Placeholder
+      }
+    });
 
     return Center(
       child: SizedBox(
-        width: double.infinity, // Match parent
+        width: double.infinity,
         height: 300,
         child: Stack(
-          children: List.generate(articles.length, (index) {
-            final article = articles[index];
+          children: List.generate(6, (index) {
+            final item = filledArticles[index];
             final position = positions[index % positions.length];
             final size = sizes[index % sizes.length];
+
+            final isPlaceholder = item == null;
+
+            final title = isPlaceholder ? 'Coming Soon' : getTitle(item);
+            final views = isPlaceholder ? '0' : getViews(item);
+            final imageUrl = isPlaceholder ? '' : getImageUrl(item);
 
             return Positioned(
               left: position.dx,
               top: position.dy,
               child: GestureDetector(
-                onTap: () => onTap?.call(article),
+                onTap: isPlaceholder ? null : () => onTap?.call(item),
                 child: BubbleCircleItem(
-                  name: getTitle(article),
-                  imageUrl: getImageUrl(article),
-                  views: getViews(article),
+                  name: title,
+                  views: views,
+                  imageUrl: imageUrl,
                   size: size,
+                  isPlaceholder: isPlaceholder,
                 ),
               ),
             );
@@ -477,22 +480,24 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
 
 class BubbleCircleItem extends StatelessWidget {
   final String name;
-  final String imageUrl;
   final String views;
+  final String imageUrl;
   final double size;
+  final bool isPlaceholder;
 
   const BubbleCircleItem({
     super.key,
     required this.name,
-    required this.imageUrl,
     required this.views,
+    required this.imageUrl,
     required this.size,
+    required this.isPlaceholder,
   });
 
   @override
   Widget build(BuildContext context) {
-    final nameFontSize = size * 0.14; // 14% of the circle size
-    final viewsFontSize = size * 0.1; // 10% of the circle size
+    final nameFontSize = size * 0.14;
+    final viewsFontSize = size * 0.1;
 
     return Container(
       width: size,
@@ -500,13 +505,14 @@ class BubbleCircleItem extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         image: DecorationImage(
-          image: NetworkImage(imageUrl),
+          image: isPlaceholder || imageUrl.isEmpty
+              ? const AssetImage('assets/images/entertain.png')
+              : NetworkImage(imageUrl) as ImageProvider,
           fit: BoxFit.cover,
         ),
       ),
       child: Stack(
         children: [
-          // Optional: dark gradient for readability
           Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -560,6 +566,7 @@ class BubbleCircleItem extends StatelessWidget {
     );
   }
 }
+
 
 
 // Format views like: 1.2k, 3.4M etc.

@@ -20,6 +20,7 @@ import '../bookmark.dart';
 import '../detail/detailScreen.dart';
 import '../English/englishScreen.dart';
 import '../notification.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 
 void main() {
@@ -343,7 +344,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _buildDrawerItem(
                   context,
                   'assets/images/travel.svg',
-                  'travel',
+                  'Travel',
                       () {
                     Navigator.pushNamed(context, '/travel');
                   },
@@ -799,6 +800,7 @@ class CategorySelector extends StatefulWidget {
 class _CategorySelectorState extends State<CategorySelector> {
   int selectedIndex = 0;
   final List<String> categories = ['For You', 'Sports', 'Politics', 'Technology'];
+
   Future<List<Sports>>? _sportsFuture;
   Future<List<Latest>>? _latestFuture;
   Future<List<Technology>>? _technologyFuture;
@@ -807,18 +809,16 @@ class _CategorySelectorState extends State<CategorySelector> {
   @override
   void initState() {
     super.initState();
-    // Initialize with sports data if you want to pre-load
-    _sportsFuture = SportsRepository().getSports();
     _latestFuture = LatestRepository().getAllLatest();
-    _technologyFuture = TechnologyRepository().getTechnologies();
+    _sportsFuture = SportsRepository().getSports();
     _politicsFuture = PoliticsRepository().getPolitics();
+    _technologyFuture = TechnologyRepository().getTechnologies();
   }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Category Selector
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: SingleChildScrollView(
@@ -832,17 +832,14 @@ class _CategorySelectorState extends State<CategorySelector> {
                     onTap: () {
                       setState(() {
                         selectedIndex = index;
-                        // Load data when category is selected
-                        if (categories[index] == 'Sports') {
+                        // Avoid redundant fetching
+                        if (categories[index] == 'Sports' && _sportsFuture == null) {
                           _sportsFuture = SportsRepository().getSports();
-                        }
-                        if (categories[index] == 'For You') {
+                        } else if (categories[index] == 'For You' && _latestFuture == null) {
                           _latestFuture = LatestRepository().getAllLatest();
-                        }
-                        if (categories[index] == 'Technology') {
+                        } else if (categories[index] == 'Technology' && _technologyFuture == null) {
                           _technologyFuture = TechnologyRepository().getTechnologies();
-                        }
-                        if (categories[index] == 'Politics') {
+                        } else if (categories[index] == 'Politics' && _politicsFuture == null) {
                           _politicsFuture = PoliticsRepository().getPolitics();
                         }
                       });
@@ -869,7 +866,6 @@ class _CategorySelectorState extends State<CategorySelector> {
           ),
         ),
 
-        // Show sports articles when sports category is selected
         if (selectedIndex == categories.indexOf('Sports')) ...[
           const SizedBox(height: 16),
           FutureBuilder<List<Sports>>(
@@ -934,7 +930,7 @@ class _CategorySelectorState extends State<CategorySelector> {
               } else if (snapshot.hasError) {
                 return Center(
                   child: Text(
-                    'Error loading politics articles: ${snapshot.error}',
+                    'Error loading politics articles: \${snapshot.error}',
                     style: const TextStyle(color: Colors.red),
                   ),
                 );
@@ -945,11 +941,11 @@ class _CategorySelectorState extends State<CategorySelector> {
               }
             },
           ),
-        ],      ],
+        ],
+      ],
     );
   }
 }
-
 
 class SportsList extends StatelessWidget {
   final List<Sports> articles;
@@ -1085,7 +1081,6 @@ class SportsList extends StatelessWidget {
     return months[month - 1];
   }
 }
-
 
 class LatestList extends StatelessWidget {
   final List<Latest> articles;
@@ -1365,11 +1360,10 @@ class TechnologyList extends StatelessWidget {
         final article = articles[index];
         return GestureDetector(
           onTap: () {
-            // Navigate to the detail screen with the article ID
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id), // Changed from DetailTechPage
+                builder: (context) => DetailTechPage(articleId: article.id),
               ),
             );
           },
@@ -1380,14 +1374,28 @@ class TechnologyList extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Rounded Article Image
+                    // Rounded Article Image with fallback
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        article.imageUrl,
+                      child: CachedNetworkImage(
+                        imageUrl: article.imageUrl,
                         width: 90,
                         height: 90,
                         fit: BoxFit.cover,
+                        placeholder: (context, url) => Container(
+                          width: 90,
+                          height: 90,
+                          color: Colors.grey.shade200,
+                          child: const Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                        errorWidget: (context, url, error) => Image.asset(
+                          'assets/images/entertain.png',
+                          width: 90,
+                          height: 90,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
