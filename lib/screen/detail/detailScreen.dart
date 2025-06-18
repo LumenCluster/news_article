@@ -80,12 +80,9 @@ class DetailTechPage extends StatelessWidget {
                                 onTap: () {
                                   final documentName = article.title;
 
-                                  // ✅ Mark article as read (optional)
-                                  // markArticleAsRead(documentName);
-
-                                  // ✅ Share app link
+                                  // Share app link with Play Store package name
                                   Share.share(
-                                    'I just read "$documentName" on this awesome app! Check it out: https://yourapp.link',
+                                    'I just read "$documentName" on this awesome app! Check it out on Play Store: https://play.google.com/store/apps/details?id=com.news.updates.crescendo',
                                   );
                                 },
                                 child: SvgPicture.asset(
@@ -93,7 +90,8 @@ class DetailTechPage extends StatelessWidget {
                                   width: 39,
                                   height: 39,
                                 ),
-                              ),                            ],
+                              ),
+                            ],
                           ),
                         ],
                       ),

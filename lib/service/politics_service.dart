@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:async';
 import 'package:http/http.dart' as http;
 import '../model/politics.dart';
 
@@ -17,43 +19,44 @@ class PoliticsService {
       } else {
         throw _handleErrorResponse(response);
       }
+
+    } on TimeoutException {
+      throw Exception('Request timed out. Please check your internet connection.');
+    } on SocketException {
+      throw Exception('No internet connection. Please try again later.');
+    } on FormatException {
+      throw Exception('Received invalid JSON format.');
     } catch (e) {
-      print('Error fetching politics articles: $e');
-      rethrow;
+      print('Unhandled error: $e');
+      throw Exception('Something went wrong. Please try again.');
     }
   }
 
   List<Politics> _parsePoliticsResponse(String responseBody) {
-    try {
-      final List<dynamic> data = json.decode(responseBody);
-      if (data.isEmpty) {
-        throw Exception('No politics articles found in response');
-      }
-      return data.map((json) => Politics.fromJson(json)).toList();
-    } on FormatException {
-      throw Exception('Invalid JSON format in politics response');
-    } catch (e) {
-      throw Exception('Failed to parse politics articles: $e');
+    final List<dynamic> data = json.decode(responseBody);
+
+    if (data.isEmpty) {
+      throw Exception('No politics articles found in the response.');
     }
+
+    return data.map((json) => Politics.fromJson(json)).toList();
   }
 
   Exception _handleErrorResponse(http.Response response) {
     print('Politics API Error: ${response.statusCode} - ${response.body}');
     switch (response.statusCode) {
       case 400:
-        return Exception('Bad request - invalid parameters');
+        return Exception('Bad request - invalid parameters.');
       case 401:
-        return Exception('Unauthorized - check your API credentials');
+        return Exception('Unauthorized - check your API credentials.');
       case 403:
-        return Exception('Forbidden - insufficient permissions');
+        return Exception('Forbidden - access denied.');
       case 404:
-        return Exception('Politics articles not found');
+        return Exception('Politics articles not found.');
       case 500:
-        return Exception('Server error - please try again later');
+        return Exception('Server error - please try again later.');
       default:
-        return Exception('Failed to load politics news: ${response.statusCode}');
+        return Exception('Unexpected error: ${response.statusCode}');
     }
   }
-
 }
-

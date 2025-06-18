@@ -453,7 +453,7 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
 
             final isPlaceholder = item == null;
 
-            final title = isPlaceholder ? 'Coming Soon' : getTitle(item);
+            final title = isPlaceholder ? '' : getTitle(item);
             final views = isPlaceholder ? '0' : getViews(item);
             final imageUrl = isPlaceholder ? '' : getImageUrl(item);
 
@@ -506,7 +506,7 @@ class BubbleCircleItem extends StatelessWidget {
         shape: BoxShape.circle,
         image: DecorationImage(
           image: isPlaceholder || imageUrl.isEmpty
-              ? const AssetImage('assets/images/entertain.png')
+              ? const AssetImage('assets/images/error.png')
               : NetworkImage(imageUrl) as ImageProvider,
           fit: BoxFit.cover,
         ),

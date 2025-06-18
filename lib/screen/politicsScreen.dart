@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -26,10 +27,18 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
   }
 
   Future<List<Politics>> _fetchArticles() async {
-    final articles = await PoliticsRepository().getPolitics();
-    _allArticles = articles;
-    _filteredArticles = articles;
-    return articles;
+    try {
+      final articles = await PoliticsRepository()
+          .getPolitics()
+          .timeout(const Duration(seconds: 15));
+      _allArticles = articles;
+      _filteredArticles = articles;
+      return articles;
+    } on TimeoutException {
+      throw Exception("Request timed out. Please check your internet connection.");
+    } catch (e) {
+      throw Exception("Failed to load articles: $e");
+    }
   }
 
   void _onSearchChanged() {
@@ -59,7 +68,7 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top bar: back button + search field
+              // Top bar
               Row(
                 children: [
                   IconButton(
@@ -69,9 +78,7 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
                       height: 24,
                       color: Colors.black87,
                     ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => Navigator.pop(context),
                   ),
                   Expanded(
                     child: Padding(
@@ -122,7 +129,6 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
               ),
               const SizedBox(height: 10),
 
-              // Articles list
               Expanded(
                 child: FutureBuilder<List<Politics>>(
                   future: _politicsFuture,
@@ -131,13 +137,30 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
                       return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
                       return Center(
-                        child: Text(
-                          'Error loading politics articles: ${snapshot.error}',
-                          style: const TextStyle(color: Colors.red),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              '${snapshot.error}',
+                              style: const TextStyle(color: Colors.red),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 10),
+                            ElevatedButton(
+                              onPressed: () {
+                                setState(() {
+                                  _politicsFuture = _fetchArticles(); // retry
+                                });
+                              },
+                              child: const Text("Retry"),
+                            ),
+                          ],
                         ),
                       );
                     } else if (_filteredArticles.isEmpty) {
-                      return const Center(child: Text('No matching politics articles found.'));
+                      return const Center(
+                        child: Text('No matching politics articles found.'),
+                      );
                     } else {
                       return PoliticsList(articles: _filteredArticles);
                     }
@@ -151,7 +174,6 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
     );
   }
 }
-
 class PoliticsList extends StatelessWidget {
   final List<Politics> articles;
 
@@ -159,9 +181,9 @@ class PoliticsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView( // Enables scrolling if content is taller than screen
+    return SingleChildScrollView(
       child: ListView.builder(
-        physics: const NeverScrollableScrollPhysics(), // Disable internal ListView scroll
+        physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         itemCount: articles.length,
         itemBuilder: (context, index) {
@@ -180,7 +202,6 @@ class PoliticsList extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
@@ -280,4 +301,6 @@ class PoliticsList extends StatelessWidget {
     return months[month - 1];
   }
 }
+
+
 

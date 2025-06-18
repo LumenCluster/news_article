@@ -1,3 +1,4 @@
+import 'package:article_news/politicsWebScreen.dart';
 import 'package:article_news/screen/English/EnglishWebScreen.dart';
 import 'package:article_news/screen/econonmy/EconomyScreen.dart';
 import 'package:article_news/screen/politicsScreen.dart';
@@ -50,7 +51,7 @@ class MyApp extends StatelessWidget {
             case '/sports':
               return MaterialPageRoute(builder: (_) => kIsWeb ? const SportsWebScreen() : const SportsScreen());
             case '/politics':
-              return MaterialPageRoute(builder: (_) => kIsWeb ? const SportsWebScreen() : const PoliticsScreen());
+              return MaterialPageRoute(builder: (_) => kIsWeb ? const PoliticsWebScreen() : const PoliticsScreen());
             case '/entertainment':
               return MaterialPageRoute(builder: (_) => kIsWeb ? const EntertainmentWebScreen() : const EntertainmentScreen());
             case '/economy':
@@ -70,9 +71,6 @@ class MyApp extends StatelessWidget {
   }
 
 }
-
-
-
 
 // class MyApp extends StatelessWidget {
 //   @override

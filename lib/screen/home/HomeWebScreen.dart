@@ -1,4 +1,5 @@
 import 'package:article_news/model/english.dart';
+import 'package:article_news/politicsWebScreen.dart';
 import 'package:article_news/repository/LatestRepository.dart';
 import 'package:article_news/repository/SportsRepository.dart';
 import 'package:article_news/repository/TechnologyRepository.dart';
@@ -60,6 +61,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     'Travel',
     'English Literature',
     'Sports',
+    'Politics',
   ];
 
   @override
@@ -324,6 +326,8 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
         return const EnglishWebScreen();
       case 7:
         return const SportsWebScreen();
+      case 8:
+        return const PoliticsWebScreen();
       default:
         return Center(
           child: Text(
@@ -1330,7 +1334,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                               const SizedBox(width: 8),
                               SvgPicture.asset('assets/images/twitter.svg', height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/emoji.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/eoji.svg', height: 16, color: Colors.white),
                             ],
                           )
                         ],

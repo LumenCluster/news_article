@@ -290,7 +290,7 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
                               const SizedBox(width: 8),
                               SvgPicture.asset('assets/images/twitter.svg', height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/emoji.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/eoji.svg', height: 16, color: Colors.white),
                             ],
                           )
                         ],
