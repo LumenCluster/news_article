@@ -39,6 +39,7 @@ dependencies:
   provider: ^6.1.1 # Use latest version
   share_plus: ^7.2.1
   package_info_plus: ^5.0.1
+  url_launcher: ^6.2.6  # or latest version
 
   flutter:
     sdk: flutter

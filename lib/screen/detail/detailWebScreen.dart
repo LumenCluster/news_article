@@ -14,7 +14,6 @@ class DetailWebTechPage extends StatelessWidget {
 
 
   @override
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -132,46 +131,46 @@ class DetailWebTechPage extends StatelessWidget {
                 ),
 
                 // Bookmark & Share Row
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          context.read<BookmarkProvider>().toggleBookmark(article);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                isBookmarked
-                                    ? 'Removed from bookmarks'
-                                    : 'Added to bookmarks',
-                              ),
-                            ),
-                          );
-                        },
-                        child: SvgPicture.asset(
-                          'assets/images/mark.svg',
-                          width: 24,
-                          height: 24,
-                          color: isBookmarked ? Colors.orange : Colors.black,
-                        ),
-                      ),
-                      const SizedBox(width: 24),
-                      GestureDetector(
-                        onTap: () {
-                          final title = article.title;
-                          // Add your share logic
-                        },
-                        child: SvgPicture.asset(
-                          'assets/images/share.svg',
-                          width: 24,
-                          height: 24,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                // Padding(
+                //   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
+                //   child: Row(
+                //     mainAxisAlignment: MainAxisAlignment.center,
+                //     children: [
+                //       GestureDetector(
+                //         onTap: () {
+                //           context.read<BookmarkProvider>().toggleBookmark(article);
+                //           ScaffoldMessenger.of(context).showSnackBar(
+                //             SnackBar(
+                //               content: Text(
+                //                 isBookmarked
+                //                     ? 'Removed from bookmarks'
+                //                     : 'Added to bookmarks',
+                //               ),
+                //             ),
+                //           );
+                //         },
+                //         child: SvgPicture.asset(
+                //           'assets/images/mark.svg',
+                //           width: 24,
+                //           height: 24,
+                //           color: isBookmarked ? Colors.orange : Colors.black,
+                //         ),
+                //       ),
+                //       const SizedBox(width: 24),
+                //       GestureDetector(
+                //         onTap: () {
+                //           final title = article.title;
+                //           // Add your share logic
+                //         },
+                //         child: SvgPicture.asset(
+                //           'assets/images/share.svg',
+                //           width: 24,
+                //           height: 24,
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ),
               ],
             ),
           );

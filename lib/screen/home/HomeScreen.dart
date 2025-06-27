@@ -4,6 +4,7 @@ import 'package:article_news/repository/TechnologyRepository.dart';
 import 'package:article_news/screen/search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../repository/trending_news_repository.dart';
 import '../../../model/trending.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -21,6 +22,7 @@ import '../detail/detailScreen.dart';
 import '../English/englishScreen.dart';
 import '../notification.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 
 void main() {
@@ -293,70 +295,56 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
-                _buildDrawerItem(
-                  context,
-                  'assets/images/trend.svg',
-                  'Trending Article',
-                      () {
-                    Navigator.pushNamed(context, '/trending');
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  'assets/images/saved_articles.svg',
-                  'Saved Articles',
-                      () {
-                    Navigator.pushNamed(context, '/saved');
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  'assets/images/world.svg',
-                  'World',
-                      () {
-                    Navigator.pushNamed(context, '/world');
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  'assets/images/entertain.svg',
-                  'Entertainment',
-                      () {
-                    Navigator.pushNamed(context, '/entertainment');
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  'assets/images/economy.svg',
-                  'Economy',
-                      () {
-                    Navigator.pushNamed(context, '/economy');
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  'assets/images/science.svg',
-                  'Science & Tech',
-                      () {
-                    Navigator.pushNamed(context, '/science');
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  'assets/images/travel.svg',
-                  'Travel',
-                      () {
-                    Navigator.pushNamed(context, '/travel');
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  'assets/images/english.svg',
-                  'English Literature',
-                      () {
-                    Navigator.pushNamed(context, '/english');
-                  },
-                ),
+
+                // Drawer items manually placed with same vertical distance
+                _buildDrawerItem(context, 'assets/images/trend.svg', 'Trending Article', () {
+                  Navigator.pushNamed(context, '/trending');
+                }),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(context, 'assets/images/saved_articles.svg', 'Saved Articles', () {
+                  Navigator.pushNamed(context, '/saved');
+                }),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(context, 'assets/images/world.svg', 'World', () {
+                  Navigator.pushNamed(context, '/world');
+                }),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(context, 'assets/images/entertain.svg', 'Entertainment', () {
+                  Navigator.pushNamed(context, '/entertainment');
+                }),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(context, 'assets/images/economy.svg', 'Economy', () {
+                  Navigator.pushNamed(context, '/economy');
+                }),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(context, 'assets/images/science.svg', 'Science & Tech', () {
+                  Navigator.pushNamed(context, '/science');
+                }),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(context, 'assets/images/travel.svg', 'Travel', () {
+                  Navigator.pushNamed(context, '/travel');
+                }),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(context, 'assets/images/english.svg', 'English Literature', () {
+                  Navigator.pushNamed(context, '/english');
+                }),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(context, Icons.privacy_tip_outlined, 'Privacy Policy', () {
+                  _launchPrivacyPolicy();
+                }),
+
+                const SizedBox(height: 7),
+
+                // Contact Us — same spacing manually set
+                _buildContactUsExpansionTile(context),
               ],
             ),
           ),
@@ -365,42 +353,112 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildDrawerItem(BuildContext context, String iconPath, String title, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12.0),
-      child: InkWell(
-        onTap: onTap,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center, // Ensures vertical centering
-          children: [
-            SizedBox(
-              height: 24,
-              width: 24,
-              child: Center(
-                child: SvgPicture.asset(
-                  iconPath,
-                  height: 20,
-                  width: 20,
-                  color: Colors.black,
-                ),
+  void _launchPrivacyPolicy() async {
+    final Uri url = Uri.parse('https://sites.google.com/view/crescendo-privacy-policy/home');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    } else {
+      print('Could not launch $url');
+    }
+  }
+
+// Reusable drawer item widget
+  Widget _buildDrawerItem(
+      BuildContext context,
+      dynamic icon,
+      String title,
+      VoidCallback onTap,
+      ) {
+    return InkWell(
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            height: 24,
+            width: 24,
+            child: Center(
+              child: icon is String
+                  ? SvgPicture.asset(
+                icon,
+                height: 20,
+                width: 20,
+                color: const Color(0xFF000000),
+              )
+                  : Icon(
+                icon,
+                size: 20,
+                color: const Color(0xFF000000),
               ),
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                  fontFamily: "Bricolage_Grotesque",
-                ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Color(0xFF000000),
+                fontFamily: "Bricolage_Grotesque",
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+
+// Contact Us section with consistent spacing
+  Widget _buildContactUsExpansionTile(BuildContext context) {
+    return Theme(
+      data: Theme.of(context).copyWith(
+        dividerColor: Colors.transparent,
+        listTileTheme: const ListTileThemeData(
+          dense: true, // Make the tile dense (less vertical space)
+          contentPadding: EdgeInsets.zero, // Remove extra padding from ListTile
+        ),
+      ),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        leading: const Icon(Icons.phone, size: 20, color: Color(0xFF000000)),
+        title: const Text(
+          'Contact Us',
+          style: TextStyle(
+            fontSize: 14,
+            color: Color(0xFF000000),
+            fontFamily: "Bricolage_Grotesque",
+          ),
+        ),
+        iconColor: const Color(0xFF000000),
+        collapsedIconColor: const Color(0xFF000000),
+        childrenPadding: const EdgeInsets.only(left: 40, top: 0, bottom: 8),
+        children: const [
+          Row(
+            children: [
+              Icon(Icons.email, size: 16, color: Color(0xFF000000)),
+              SizedBox(width: 8),
+              Text('Support@Email.Com', style: TextStyle(fontSize: 13, color: Color(0xFF000000))),
+            ],
+          ),
+          SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(Icons.phone, size: 16, color: Color(0xFF000000)),
+              SizedBox(width: 8),
+              Text('+123456789', style: TextStyle(fontSize: 13, color: Color(0xFF000000))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+
+
+
+
+
+
 
 
   Widget _buildTrendingNews() {
@@ -930,7 +988,7 @@ class _CategorySelectorState extends State<CategorySelector> {
               } else if (snapshot.hasError) {
                 return Center(
                   child: Text(
-                    'Error loading politics articles: \${snapshot.error}',
+                    'Error loading politics articles: ${snapshot.error}',
                     style: const TextStyle(color: Colors.red),
                   ),
                 );

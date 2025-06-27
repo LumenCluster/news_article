@@ -5,7 +5,7 @@ class PoliticsRepository {
   final PoliticsService _service = PoliticsService();
 
   Future<List<Politics>> getPolitics() {
-    return _service.fetchPolitics();
+    return _service.fetchPoliticsArticles();
   }
 }
 

@@ -81,7 +81,7 @@ class _WorldScreenState extends State<WorldScreen> {
 
               _buildtechArticles(),
               const SizedBox(height: 24),
-              _buildFooter(),
+              _buildFooter(context),
             ],
           ),
         ),
@@ -103,192 +103,181 @@ class _WorldScreenState extends State<WorldScreen> {
         }
 
         final articles = snapshot.data!;
-        const itemWidth = 300.0;
-        const itemHeight = 300.0;
 
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final screenWidth = constraints.maxWidth;
-            final columns = screenWidth ~/ (itemWidth + 8);
-            final actualColumns = columns > 0 ? columns : 1;
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 30),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: articles.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 5 / 3.5,
+            ),
+            itemBuilder: (context, index) {
+              final article = articles[index];
+              final inGroupIndex = index % 6;
+              final showImageLayout = inGroupIndex < 3;
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-              child: Center(
-                child: GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: articles.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: actualColumns,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
-                    childAspectRatio: itemWidth / itemHeight,
-                  ),
-                  itemBuilder: (context, index) {
-                    final article = articles[index];
-                    final inGroupIndex = index % 6;
-                    final showImageLayout = inGroupIndex < 3;
-
-                    return GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                DetailWebTechPage(articleId: article.id),
-                          ),
-                        );
-                      },
-                      child: SizedBox(
-                        width: itemWidth,
-                        height: itemHeight,
-                        child: showImageLayout
-                            ? Stack(
-                          alignment: Alignment.bottomLeft,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: CachedNetworkImage(
-                                imageUrl: article.imageUrl,
-                                width: double.infinity,
-                                height: double.infinity,
-                                fit: BoxFit.cover,
-                                placeholder: (context, url) => const Center(
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                ),
-                                errorWidget: (context, url, error) =>
-                                    Image.asset('assets/images/entertain.png',
-                                        fit: BoxFit.cover),
-                              ),
-                            ),
-                            Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Colors.black.withOpacity(0.7),
-                                    Colors.transparent,
-                                  ],
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter,
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(4.0),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    article.title,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      fontFamily: "Bricolage_Grotesque",
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    "${article.author} • ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}",
-                                    style: const TextStyle(
-                                      color: Colors.white70,
-                                      fontSize: 14,
-                                      fontFamily: "Bricolage_Grotesque",
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        )
-                            : Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.black12,
-                                blurRadius: 4,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                article.title,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  fontFamily: "Bricolage_Grotesque",
-                                  color: Colors.black,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'By ${article.author}    ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w400,
-                                  color: Colors.black54,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                article.content,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.black87,
-                                  fontFamily: "Bricolage_Grotesque",
-                                ),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => DetailWebTechPage(articleId: article.id),
+                    ),
+                  );
+                },
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: showImageLayout
+                      ? Stack(
+                    fit: StackFit.expand,
+                    alignment: Alignment.bottomLeft,
+                    children: [
+                      CachedNetworkImage(
+                        imageUrl: article.imageUrl,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) => const Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        errorWidget: (_, __, ___) =>
+                            Image.asset('assets/images/entertain.png', fit: BoxFit.cover),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            colors: [
+                              Colors.black.withOpacity(0.7),
+                              Colors.transparent,
                             ],
                           ),
                         ),
                       ),
-                    );
-                  },
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              article.title,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                fontFamily: "Bricolage_Grotesque",
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              "${article.author} • ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}",
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                                fontFamily: "Bricolage_Grotesque",
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                      : Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 4,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          article.title,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                            fontFamily: 'Bricolage_Grotesque',
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'By ${article.author}    ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.black54,
+                            fontFamily: "Bricolage_Grotesque",
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 8),
+                        Expanded(
+                          child: Text(
+                            article.content,
+                            maxLines: 6,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.black87,
+                              fontFamily: 'Bricolage_Grotesque',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         );
       },
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Container(
+      width: double.infinity,
       color: Colors.black,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      child: Column(
-        children: [
-          // Main Row: Left (Logo, Copyright, Socials) | Right (Categories)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200), // Optional: max width
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.start,
+            alignment: WrapAlignment.center,
+            spacing: 40,
+            runSpacing: 24,
             children: [
-              /// LEFT SIDE
-              Expanded(
-                flex: 2,
+
+              /// LEFT COLUMN
+              SizedBox(
+                width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 30), // <-- Added left padding
+                  padding: const EdgeInsets.only(left: 30),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -301,112 +290,144 @@ class _WorldScreenState extends State<WorldScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const Divider(color: Colors.white54, thickness: 0.5),
+
+                      Container(
+                        width: double.infinity,
+                        height: 0.5,
+                        color: Colors.white54,
+                      ),
                       const SizedBox(height: 24),
+
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          /// Left: Copyright text
                           Row(
                             children: const [
-                              Icon(Icons.water_drop, color: Colors.white54, size: 16),
+                              Icon(Icons.water_drop,
+                                  color: Colors.white54, size: 16),
                               SizedBox(width: 8),
                               Text(
-                                'Copyright © 2024 - crescendo - All rights reserved',
-                                style: TextStyle(color: Colors.white70, fontSize: 12),
+                                'Copyright © 2024 - crescendo',
+                                style: TextStyle(
+                                    color: Colors.white70, fontSize: 12),
                               ),
                             ],
                           ),
-
-                          /// Right: Social media icons
                           Row(
                             children: [
-                              SvgPicture.asset('assets/images/insta.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/insta.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/in.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/in.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/you.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/you.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/twitter.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/twitter.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/eoji.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/eoji.svg',
+                                  height: 16, color: Colors.white),
                             ],
                           )
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Divider(color: Colors.white38, thickness: 0.5),
+
+                      Container(
+                        width: double.infinity,
+                        height: 0.5,
+                        color: Colors.white38,
+                      ),
                     ],
                   ),
                 ),
               ),
 
-              /// RIGHT SIDE (Categories)
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 60, right: 50),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FooterCategory(
-                              text: 'World',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/world');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Economy',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/economy');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Science & Tech',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/science');
-                              },
-                            ),
-                          ],
-                        ),
-                        const SizedBox(width: 40),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FooterCategory(
-                              text: 'Travel',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/travel');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Sports',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/sports');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Entertainment',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/entertainment');
-                              },
-                            ),
-                          ],
+              /// CENTER COLUMN 1
+              Padding(
+                padding: const EdgeInsets.only(top: 30),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FooterCategory(
+                      text: 'World',
+                      onTap: () => Navigator.pushNamed(context, '/world'),
+                    ),
+                    FooterCategory(
+                      text: 'Economy',
+                      onTap: () => Navigator.pushNamed(context, '/economy'),
+                    ),
+                    FooterCategory(
+                      text: 'Science & Tech',
+                      onTap: () => Navigator.pushNamed(context, '/science'),
+                    ),
+                    FooterCategory(
+                      text: 'Travel',
+                      onTap: () => Navigator.pushNamed(context, '/travel'),
+                    ),
+                  ],
+                ),
+              ),
+
+              /// CENTER COLUMN 2
+              Padding(
+                padding: const EdgeInsets.only(top: 30),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FooterCategory(
+                      text: 'Sports',
+                      onTap: () => Navigator.pushNamed(context, '/sports'),
+                    ),
+                    FooterCategory(
+                      text: 'Privacy Policy',
+                      onTap: () => Navigator.pushNamed(context, '/privacy'),
+                    ),
+                    FooterCategory(
+                      text: 'Contact Us',
+                      onTap: () => Navigator.pushNamed(context, '/contact'),
+                    ),
+                  ],
+                ),
+              ),
+
+              /// RIGHT COLUMN
+              Padding(
+                padding: const EdgeInsets.only(top: 40),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.email, color: Colors.white70, size: 16),
+                        SizedBox(width: 8),
+                        Text(
+                          'Support@Email.Com',
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.phone, color: Colors.white70, size: 16),
+                        SizedBox(width: 8),
+                        Text(
+                          '+123456789',
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              )
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

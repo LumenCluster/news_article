@@ -21,6 +21,7 @@ import '../../model/searchResult.dart';
 import '../../model/technology.dart';
 import '../../model/trending.dart';
 import '../../repository/trending_news_repository.dart';
+import '../contactUSPage.dart';
 import '../detail/detailScreen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -180,10 +181,11 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                     height: 32,
                     child: ElevatedButton(
                       onPressed: () {
-                        // search logic
-                        setState(() {
-                          _isSearching = true;
-                        });
+                        if (_searchController.text.trim().isNotEmpty) {
+                          setState(() {
+                            _isSearching = true;
+                          });
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue,
@@ -206,6 +208,23 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          TextButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ContactUsPage()),
+              );
+            },
+            child: const Text(
+              'Contact Us',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Bricolage_Grotesque',
               ),
             ),
           ),
@@ -432,7 +451,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
               ),
             ],
           ),
-          _buildFooter(),
+          _buildFooter(context),
         ],
       ),
     );
@@ -1136,67 +1155,64 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
           return const Text('No latest articles available.');
         }
 
-        final articles = snapshot.data!;
-        final limitedArticles = articles.length > 6 ? articles.sublist(0, 6) : articles;
+        final articles        = snapshot.data!;
+        final limitedArticles = articles.length > 6
+            ? articles.sublist(0, 6)
+            : articles;
 
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
-          child: SizedBox(
-            width: double.infinity,
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: limitedArticles.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 1.4,
-              ),
-              itemBuilder: (context, index) {
-                final article = limitedArticles[index];
-                final showImageLayout = (index ~/ 2) % 2 == 0;
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: limitedArticles.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 5 / 4, // shorter cards
+            ),
+            itemBuilder: (context, index) {
+              final article         = limitedArticles[index];
+              final showImageLayout = (index ~/ 2) % 2 == 0;
 
-                return GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => DetailWebTechPage(articleId: article.id),
-                      ),
-                    );
-                  },
+              return GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => DetailWebTechPage(articleId: article.id),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
                   child: showImageLayout
+                  // ───────────── IMAGE CARD ─────────────
                       ? Stack(
+                    fit: StackFit.expand,
                     alignment: Alignment.bottomLeft,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: CachedNetworkImage(
-                          imageUrl: article.imageUrl,
-                          width: double.infinity,
-                          height: double.infinity,
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) =>
-                          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                          errorWidget: (context, url, error) => Image.asset(
-                            'assets/images/default_image.png',
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                      CachedNetworkImage(
+                        imageUrl: article.imageUrl,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) =>
+                        const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                        errorWidget: (_, __, ___) =>
+                            Image.asset('assets/images/default_image.png', fit: BoxFit.cover),
                       ),
                       Container(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
                           gradient: LinearGradient(
-                            colors: [Colors.black.withOpacity(0.7), Colors.transparent],
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
+                            colors: [
+                              Colors.black.withOpacity(0.75),
+                              Colors.transparent,
+                            ],
                           ),
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.all(8),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1204,37 +1220,37 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                           children: [
                             Text(
                               article.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                                fontFamily: "Bricolage_Grotesque",
+                                fontSize: 14,
+                                fontFamily: 'Bricolage_Grotesque',
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              "${article.author} • ${article.createdAt}",
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 9,
-                                fontFamily: "Bricolage_Grotesque",
-                              ),
+                              '${article.author} • ${article.createdAt}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                                fontFamily: 'Bricolage_Grotesque',
+                              ),
                             ),
                           ],
                         ),
                       ),
                     ],
                   )
+                  // ───────────── TEXT-ONLY CARD ─────────────
                       : Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.all(12),
+                    decoration: const BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
                           color: Colors.black12,
                           blurRadius: 4,
@@ -1247,53 +1263,63 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                       children: [
                         Text(
                           article.title,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: "Bricolage_Grotesque",
-                            color: Colors.black,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          article.content,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 9,
-                            color: Colors.grey,
-                            fontFamily: "Bricolage_Grotesque",
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                            fontFamily: 'Bricolage_Grotesque',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        // now shows up to 9 lines instead of 6
+                        Expanded(
+                          child: Text(
+                            article.content,
+                            maxLines: 9,               // ← three extra lines
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey,
+                              fontFamily: 'Bricolage_Grotesque',
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         );
       },
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Container(
+      width: double.infinity,
       color: Colors.black,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      child: Column(
-        children: [
-          // Main Row: Left (Logo, Copyright, Socials) | Right (Categories)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200), // Optional: max width
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.start,
+            alignment: WrapAlignment.center,
+            spacing: 40,
+            runSpacing: 24,
             children: [
-              /// LEFT SIDE
-              Expanded(
-                flex: 2,
+
+              /// LEFT COLUMN
+              SizedBox(
+                width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 30), // <-- Added left padding
+                  padding: const EdgeInsets.only(left: 30),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1306,112 +1332,144 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const Divider(color: Colors.white54, thickness: 0.5),
+
+                      Container(
+                        width: double.infinity,
+                        height: 0.5,
+                        color: Colors.white54,
+                      ),
                       const SizedBox(height: 24),
+
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          /// Left: Copyright text
                           Row(
                             children: const [
-                              Icon(Icons.water_drop, color: Colors.white54, size: 16),
+                              Icon(Icons.water_drop,
+                                  color: Colors.white54, size: 16),
                               SizedBox(width: 8),
                               Text(
-                                'Copyright © 2024 - crescendo - All rights reserved',
-                                style: TextStyle(color: Colors.white70, fontSize: 12),
+                                'Copyright © 2024 - crescendo',
+                                style: TextStyle(
+                                    color: Colors.white70, fontSize: 12),
                               ),
                             ],
                           ),
-
-                          /// Right: Social media icons
                           Row(
                             children: [
-                              SvgPicture.asset('assets/images/insta.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/insta.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/in.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/in.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/you.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/you.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/twitter.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/twitter.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/eoji.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/eoji.svg',
+                                  height: 16, color: Colors.white),
                             ],
                           )
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Divider(color: Colors.white38, thickness: 0.5),
+
+                      Container(
+                        width: double.infinity,
+                        height: 0.5,
+                        color: Colors.white38,
+                      ),
                     ],
                   ),
                 ),
               ),
 
-              /// RIGHT SIDE (Categories)
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 60, right: 50),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FooterCategory(
-                              text: 'World',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/world');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Economy',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/economy');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Science & Tech',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/science');
-                              },
-                            ),
-                          ],
-                        ),
-                        const SizedBox(width: 40),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FooterCategory(
-                              text: 'Travel',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/travel');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Sports',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/sports');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Entertainment',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/entertainment');
-                              },
-                            ),
-                          ],
+              /// CENTER COLUMN 1
+              Padding(
+                padding: const EdgeInsets.only(top: 30),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FooterCategory(
+                      text: 'World',
+                      onTap: () => Navigator.pushNamed(context, '/world'),
+                    ),
+                    FooterCategory(
+                      text: 'Economy',
+                      onTap: () => Navigator.pushNamed(context, '/economy'),
+                    ),
+                    FooterCategory(
+                      text: 'Science & Tech',
+                      onTap: () => Navigator.pushNamed(context, '/science'),
+                    ),
+                    FooterCategory(
+                      text: 'Travel',
+                      onTap: () => Navigator.pushNamed(context, '/travel'),
+                    ),
+                  ],
+                ),
+              ),
+
+              /// CENTER COLUMN 2
+              Padding(
+                padding: const EdgeInsets.only(top: 30),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FooterCategory(
+                      text: 'Sports',
+                      onTap: () => Navigator.pushNamed(context, '/sports'),
+                    ),
+                    FooterCategory(
+                      text: 'Privacy Policy',
+                      onTap: () => Navigator.pushNamed(context, '/privacy'),
+                    ),
+                    FooterCategory(
+                      text: 'Contact Us',
+                      onTap: () => Navigator.pushNamed(context, '/contact'),
+                    ),
+                  ],
+                ),
+              ),
+
+              /// RIGHT COLUMN
+              Padding(
+                padding: const EdgeInsets.only(top: 40),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.email, color: Colors.white70, size: 16),
+                        SizedBox(width: 8),
+                        Text(
+                          'Support@Email.Com',
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.phone, color: Colors.white70, size: 16),
+                        SizedBox(width: 8),
+                        Text(
+                          '+123456789',
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              )
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

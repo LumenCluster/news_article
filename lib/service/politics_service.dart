@@ -1,62 +1,61 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:async';
+
 import 'package:http/http.dart' as http;
 import '../model/politics.dart';
 
 class PoliticsService {
-  static const String _baseUrl = 'https://news-backend-88pj.onrender.com';
-  static const String _politicsEndpoint = '/Politics/articles';
-  static const Duration _timeoutDuration = Duration(seconds: 15);
+  /// Your Render endpoint
+  static const _url =
+      'https://news-backend-88pj.onrender.com/Politics/articles';
 
-  Future<List<Politics>> fetchPolitics() async {
+  /// Give the cold‑start a bit more breathing room
+  static const _timeout = Duration(seconds: 45);
+
+  /// How many times we’ll retry before giving up
+  static const _maxRetries = 3;
+
+  Future<List<Politics>> fetchPoliticsArticles() async {
+    final client = http.Client();
+
     try {
-      final uri = Uri.parse('$_baseUrl$_politicsEndpoint');
-      final response = await http.get(uri).timeout(_timeoutDuration);
+      int attempt = 0;
+      while (attempt < _maxRetries) {
+        attempt++;
 
-      if (response.statusCode == 200) {
-        return _parsePoliticsResponse(response.body);
-      } else {
-        throw _handleErrorResponse(response);
+        try {
+          final response = await client
+              .get(Uri.parse(_url), headers: {'accept': 'application/json'})
+              .timeout(_timeout);
+
+          // 1️⃣  Server answered – was it real JSON?
+          if (response.statusCode == 200) {
+            // Render sometimes answers "OK" while booting ‑ handle that:
+            if (response.body.trim().toUpperCase() == 'OK') {
+              // Wait a second and try again
+              await Future.delayed(const Duration(seconds: 2));
+              continue;
+            }
+
+            final List list = jsonDecode(response.body) as List;
+            return list.map((e) => Politics.fromJson(e)).toList();
+          } else {
+            // Non‑200 → no point retrying
+            throw HttpException(
+                'Unexpected status ${response.statusCode}: ${response.reasonPhrase}');
+          }
+        } on TimeoutException /* network is still waking up */ {
+          if (attempt == _maxRetries) rethrow; // bubble up on last try
+        } on SocketException /* no connection / dns */ {
+          if (attempt == _maxRetries) rethrow;
+        }
       }
 
-    } on TimeoutException {
-      throw Exception('Request timed out. Please check your internet connection.');
-    } on SocketException {
-      throw Exception('No internet connection. Please try again later.');
-    } on FormatException {
-      throw Exception('Received invalid JSON format.');
-    } catch (e) {
-      print('Unhandled error: $e');
-      throw Exception('Something went wrong. Please try again.');
-    }
-  }
-
-  List<Politics> _parsePoliticsResponse(String responseBody) {
-    final List<dynamic> data = json.decode(responseBody);
-
-    if (data.isEmpty) {
-      throw Exception('No politics articles found in the response.');
-    }
-
-    return data.map((json) => Politics.fromJson(json)).toList();
-  }
-
-  Exception _handleErrorResponse(http.Response response) {
-    print('Politics API Error: ${response.statusCode} - ${response.body}');
-    switch (response.statusCode) {
-      case 400:
-        return Exception('Bad request - invalid parameters.');
-      case 401:
-        return Exception('Unauthorized - check your API credentials.');
-      case 403:
-        return Exception('Forbidden - access denied.');
-      case 404:
-        return Exception('Politics articles not found.');
-      case 500:
-        return Exception('Server error - please try again later.');
-      default:
-        return Exception('Unexpected error: ${response.statusCode}');
+      // We only reach this line if all retries failed
+      throw Exception('Unable to fetch Politics articles after $attempt attempts');
+    } finally {
+      client.close(); // always close the client
     }
   }
 }
