@@ -27,7 +27,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../detail/detailWebScreen.dart';
 import '../world/TrendingWebScreen.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import 'package:url_launcher/url_launcher.dart';
 
 class HomeWebScreen extends StatefulWidget {
   const HomeWebScreen({Key? key}) : super(key: key);
@@ -1315,7 +1317,6 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
             spacing: 40,
             runSpacing: 24,
             children: [
-
               // LEFT COLUMN
               SizedBox(
                 width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
@@ -1343,33 +1344,51 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
-                            children: const [
-                              Icon(Icons.water_drop,
+                            children: [
+                              const Icon(Icons.water_drop,
                                   color: Colors.white54, size: 16),
-                              SizedBox(width: 8),
-                              Text(
-                                'Copyright © 2024 - crescendo',
-                                style: TextStyle(
-                                    color: Colors.white70, fontSize: 12),
+                              const SizedBox(width: 8),
+                              GestureDetector(
+                                onTap: () =>
+                                    Navigator.pushNamed(context, '/copyright'),
+                                child: const Text(
+                                  'Copyright © 2025 - crescendo',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                           Row(
                             children: [
-                              SvgPicture.asset('assets/images/insta.svg',
-                                  height: 16, color: Colors.white),
+                              GestureDetector(
+                                onTap: () async {
+                                  const url = 'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
+                                  if (await canLaunchUrl(Uri.parse(url))) {
+                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                                  } else {
+                                    throw 'Could not launch $url';
+                                  }
+                                },
+                                child: SvgPicture.asset('assets/images/insta.svg',
+                                    height: 20, color: Colors.white),
+                              ),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/in.svg',
-                                  height: 16, color: Colors.white),
-                              const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/you.svg',
-                                  height: 16, color: Colors.white),
-                              const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/twitter.svg',
-                                  height: 16, color: Colors.white),
-                              const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/eoji.svg',
-                                  height: 16, color: Colors.white),
+                              GestureDetector(
+                                onTap: () async {
+                                  const url = 'https://x.com/asim_awan955194';
+                                  if (await canLaunchUrl(Uri.parse(url))) {
+                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                                  } else {
+                                    throw 'Could not launch $url';
+                                  }
+                                },
+                                child: SvgPicture.asset('assets/images/x.svg',
+                                    height: 16, color: Colors.white),
+                              ),
                             ],
                           ),
                         ],
@@ -1407,7 +1426,6 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                       text: 'Science & Tech',
                       onTap: () => Navigator.pushNamed(context, '/science'),
                     ),
-
                   ],
                 ),
               ),
@@ -1450,7 +1468,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                         Icon(Icons.email, color: Colors.white70, size: 16),
                         SizedBox(width: 8),
                         Text(
-                          'Support@Email.Com',
+                          'lumencluster@gmail.com',
                           style: TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                       ],
@@ -1462,7 +1480,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                         Icon(Icons.phone, color: Colors.white70, size: 16),
                         SizedBox(width: 8),
                         Text(
-                          '+123456789',
+                          '+447940935860',
                           style: TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                       ],

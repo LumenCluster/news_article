@@ -437,7 +437,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Icon(Icons.email, size: 16, color: Color(0xFF000000)),
               SizedBox(width: 8),
-              Text('Support@Email.Com', style: TextStyle(fontSize: 13, color: Color(0xFF000000))),
+              Text('lumencluster@gmail.com', style: TextStyle(fontSize: 13, color: Color(0xFF000000))),
             ],
           ),
           SizedBox(height: 8),
@@ -445,7 +445,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Icon(Icons.phone, size: 16, color: Color(0xFF000000)),
               SizedBox(width: 8),
-              Text('+123456789', style: TextStyle(fontSize: 13, color: Color(0xFF000000))),
+              Text('+447940935860', style: TextStyle(fontSize: 13, color: Color(0xFF000000))),
             ],
           ),
         ],
