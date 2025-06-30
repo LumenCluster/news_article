@@ -62,7 +62,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
               ),
               _buildEntertainmentArticles(),
               const SizedBox(height: 24),
-              _buildFooter(),
+              _buildFooter(context),
             ],
           ),
         ),
@@ -246,17 +246,26 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Container(
+      width: double.infinity,
       color: Colors.black,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      child: Column(
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.start,
+            alignment: WrapAlignment.center,
+            spacing: 40,
+            runSpacing: 24,
             children: [
-              Expanded(
-                flex: 2,
+
+              // LEFT COLUMN
+              SizedBox(
+                width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
                   padding: const EdgeInsets.only(left: 30),
                   child: Column(
@@ -271,107 +280,146 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const Divider(color: Colors.white54, thickness: 0.5),
+                      Container(
+                        width: double.infinity,
+                        height: 0.5,
+                        color: Colors.white54,
+                      ),
                       const SizedBox(height: 24),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: const [
-                              Icon(Icons.water_drop, color: Colors.white54, size: 16),
+                              Icon(Icons.water_drop,
+                                  color: Colors.white54, size: 16),
                               SizedBox(width: 8),
                               Text(
-                                'Copyright © 2024 - crescendo - All rights reserved',
-                                style: TextStyle(color: Colors.white70, fontSize: 12),
+                                'Copyright © 2024 - crescendo',
+                                style: TextStyle(
+                                    color: Colors.white70, fontSize: 12),
                               ),
                             ],
                           ),
                           Row(
                             children: [
-                              SvgPicture.asset('assets/images/insta.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/insta.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/in.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/in.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/you.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/you.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/twitter.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/twitter.svg',
+                                  height: 16, color: Colors.white),
                               const SizedBox(width: 8),
-                              SvgPicture.asset('assets/images/eoji.svg', height: 16, color: Colors.white),
+                              SvgPicture.asset('assets/images/eoji.svg',
+                                  height: 16, color: Colors.white),
                             ],
-                          )
+                          ),
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Divider(color: Colors.white38, thickness: 0.5),
+                      Container(
+                        width: double.infinity,
+                        height: 0.5,
+                        color: Colors.white38,
+                      ),
                     ],
                   ),
                 ),
               ),
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 60, right: 50),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FooterCategory(
-                              text: 'World',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/world');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Economy',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/economy');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Science & Tech',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/science');
-                              },
-                            ),
-                          ],
-                        ),
-                        const SizedBox(width: 40),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FooterCategory(
-                              text: 'Travel',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/travel');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Sports',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/sports');
-                              },
-                            ),
-                            FooterCategory(
-                              text: 'Entertainment',
-                              onTap: () {
-                                Navigator.pushNamed(context, '/entertainment');
-                              },
-                            ),
-                          ],
+
+              // CENTER COLUMN 1
+              Padding(
+                padding: const EdgeInsets.only(top: 30),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FooterCategory(
+                      text: 'Home',
+                      onTap: () => Navigator.pushNamed(context, '/home'),
+                    ),
+                    FooterCategory(
+                      text: 'World',
+                      onTap: () => Navigator.pushNamed(context, '/world'),
+                    ),
+                    FooterCategory(
+                      text: 'Economy',
+                      onTap: () => Navigator.pushNamed(context, '/economy'),
+                    ),
+                    FooterCategory(
+                      text: 'Science & Tech',
+                      onTap: () => Navigator.pushNamed(context, '/science'),
+                    ),
+
+                  ],
+                ),
+              ),
+
+              // CENTER COLUMN 2
+              Padding(
+                padding: const EdgeInsets.only(top: 30),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FooterCategory(
+                      text: 'Travel',
+                      onTap: () => Navigator.pushNamed(context, '/travel'),
+                    ),
+                    FooterCategory(
+                      text: 'Sports',
+                      onTap: () => Navigator.pushNamed(context, '/sports'),
+                    ),
+                    FooterCategory(
+                      text: 'Privacy Policy',
+                      onTap: () => Navigator.pushNamed(context, '/privacy'),
+                    ),
+                    FooterCategory(
+                      text: 'Contact Us',
+                      onTap: () => Navigator.pushNamed(context, '/contact'),
+                    ),
+                  ],
+                ),
+              ),
+
+              // RIGHT COLUMN
+              Padding(
+                padding: const EdgeInsets.only(top: 40),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.email, color: Colors.white70, size: 16),
+                        SizedBox(width: 8),
+                        Text(
+                          'Support@Email.Com',
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.phone, color: Colors.white70, size: 16),
+                        SizedBox(width: 8),
+                        Text(
+                          '+123456789',
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              )
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -273,7 +273,6 @@ class _ContactUsPageState extends State<ContactUsPage> {
     );
   }
 
-
   Widget _buildFooter(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
 
@@ -283,7 +282,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200), // Optional: max width
+          constraints: const BoxConstraints(maxWidth: 1200),
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.start,
             alignment: WrapAlignment.center,
@@ -291,7 +290,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
             runSpacing: 24,
             children: [
 
-              /// LEFT COLUMN
+              // LEFT COLUMN
               SizedBox(
                 width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
@@ -308,14 +307,12 @@ class _ContactUsPageState extends State<ContactUsPage> {
                         ),
                       ),
                       const SizedBox(height: 24),
-
                       Container(
                         width: double.infinity,
                         height: 0.5,
                         color: Colors.white54,
                       ),
                       const SizedBox(height: 24),
-
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -348,11 +345,10 @@ class _ContactUsPageState extends State<ContactUsPage> {
                               SvgPicture.asset('assets/images/eoji.svg',
                                   height: 16, color: Colors.white),
                             ],
-                          )
+                          ),
                         ],
                       ),
                       const SizedBox(height: 16),
-
                       Container(
                         width: double.infinity,
                         height: 0.5,
@@ -363,12 +359,16 @@ class _ContactUsPageState extends State<ContactUsPage> {
                 ),
               ),
 
-              /// CENTER COLUMN 1
+              // CENTER COLUMN 1
               Padding(
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    FooterCategory(
+                      text: 'Home',
+                      onTap: () => Navigator.pushNamed(context, '/home'),
+                    ),
                     FooterCategory(
                       text: 'World',
                       onTap: () => Navigator.pushNamed(context, '/world'),
@@ -381,20 +381,21 @@ class _ContactUsPageState extends State<ContactUsPage> {
                       text: 'Science & Tech',
                       onTap: () => Navigator.pushNamed(context, '/science'),
                     ),
-                    FooterCategory(
-                      text: 'Travel',
-                      onTap: () => Navigator.pushNamed(context, '/travel'),
-                    ),
+
                   ],
                 ),
               ),
 
-              /// CENTER COLUMN 2
+              // CENTER COLUMN 2
               Padding(
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    FooterCategory(
+                      text: 'Travel',
+                      onTap: () => Navigator.pushNamed(context, '/travel'),
+                    ),
                     FooterCategory(
                       text: 'Sports',
                       onTap: () => Navigator.pushNamed(context, '/sports'),
@@ -411,7 +412,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
                 ),
               ),
 
-              /// RIGHT COLUMN
+              // RIGHT COLUMN
               Padding(
                 padding: const EdgeInsets.only(top: 40),
                 child: Column(
@@ -449,6 +450,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
       ),
     );
   }
+
 
 
 }

@@ -211,23 +211,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 16),
-          TextButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ContactUsPage()),
-              );
-            },
-            child: const Text(
-              'Contact Us',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Bricolage_Grotesque',
-              ),
-            ),
-          ),
+
         ],
       ),
     );
@@ -275,24 +259,40 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
   }
 
   Widget _getTabContent() {
+    // If user is searching
     if (_isSearching) {
       if (_filteredArticles.isEmpty) {
-        return const Center(child: Text('No results found.'));
+        return const Center(
+          child: Text(
+            'No results found.',
+            style: TextStyle(fontSize: 16),
+          ),
+        );
       }
+
       return ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: _filteredArticles.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final article = _filteredArticles[index];
+
           return InkWell(
-            onTap: () {
-              Navigator.push(
+            onTap: () async {
+              // Navigate to detail page
+              await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => DetailTechPage(articleId: article.id),
+                  builder: (_) => DetailWebTechPage(articleId: article.id),
                 ),
               );
+
+              // Reset search after coming back
+              _searchController.clear();
+              setState(() {
+                _isSearching = false;
+                _filteredArticles = _allArticles;
+              });
             },
             child: Card(
               shape: RoundedRectangleBorder(
@@ -328,6 +328,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
       );
     }
 
+    // Normal tab content
     switch (activeTabIndex) {
       case 0:
         return _buildHomeContent();
@@ -1307,7 +1308,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200), // Optional: max width
+          constraints: const BoxConstraints(maxWidth: 1200),
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.start,
             alignment: WrapAlignment.center,
@@ -1315,7 +1316,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
             runSpacing: 24,
             children: [
 
-              /// LEFT COLUMN
+              // LEFT COLUMN
               SizedBox(
                 width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
@@ -1332,14 +1333,12 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-
                       Container(
                         width: double.infinity,
                         height: 0.5,
                         color: Colors.white54,
                       ),
                       const SizedBox(height: 24),
-
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -1372,11 +1371,10 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                               SvgPicture.asset('assets/images/eoji.svg',
                                   height: 16, color: Colors.white),
                             ],
-                          )
+                          ),
                         ],
                       ),
                       const SizedBox(height: 16),
-
                       Container(
                         width: double.infinity,
                         height: 0.5,
@@ -1387,12 +1385,16 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                 ),
               ),
 
-              /// CENTER COLUMN 1
+              // CENTER COLUMN 1
               Padding(
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    FooterCategory(
+                      text: 'Home',
+                      onTap: () => Navigator.pushNamed(context, '/home'),
+                    ),
                     FooterCategory(
                       text: 'World',
                       onTap: () => Navigator.pushNamed(context, '/world'),
@@ -1405,20 +1407,21 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                       text: 'Science & Tech',
                       onTap: () => Navigator.pushNamed(context, '/science'),
                     ),
-                    FooterCategory(
-                      text: 'Travel',
-                      onTap: () => Navigator.pushNamed(context, '/travel'),
-                    ),
+
                   ],
                 ),
               ),
 
-              /// CENTER COLUMN 2
+              // CENTER COLUMN 2
               Padding(
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    FooterCategory(
+                      text: 'Travel',
+                      onTap: () => Navigator.pushNamed(context, '/travel'),
+                    ),
                     FooterCategory(
                       text: 'Sports',
                       onTap: () => Navigator.pushNamed(context, '/sports'),
@@ -1435,7 +1438,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                 ),
               ),
 
-              /// RIGHT COLUMN
+              // RIGHT COLUMN
               Padding(
                 padding: const EdgeInsets.only(top: 40),
                 child: Column(
