@@ -32,145 +32,105 @@ class DetailWebTechPage extends StatelessWidget {
           final isBookmarked = context.watch<BookmarkProvider>().isBookmarked(article.id);
 
           return SafeArea(
-            child: Column(
+            child: Stack(
               children: [
-                // Image with Close Button
-                Stack(
-                  children: [
-                    CachedNetworkImage(
-                      imageUrl: article.imageUrl,
-                      height: 300,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorWidget: (context, url, error) => Image.asset(
-                        'assets/images/entertain.png',
-                        height: 300,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    Positioned(
-                      top: 16,
-                      right: 16,
-                      child: GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
+                SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const SizedBox(height: 18),
+
+                      // Image (centered with reduced width)
+                      Center(
+                        child: CachedNetworkImage(
+                          imageUrl: article.imageUrl,
+                          height: 300,
+                          width: 320,
+                          fit: BoxFit.cover,
+                          errorWidget: (context, url, error) => Image.asset(
+                            'assets/images/entertain.png',
+                            height: 300,
+                            width: 320,
+                            fit: BoxFit.cover,
                           ),
-                          child: const Icon(Icons.close, size: 20),
                         ),
                       ),
-                    ),
-                  ],
-                ),
 
-                // Article Content
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        // Title
-                        Text(
-                          article.title,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
+                      const SizedBox(height: 20),
+
+                      // Title
+                      Text(
+                        article.title,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Author Row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const CircleAvatar(
+                            radius: 10,
+                            backgroundColor: Colors.black,
+                            child: Icon(Icons.person, size: 12, color: Colors.white),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-
-                        // Author Row
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const CircleAvatar(
-                              radius: 10,
-                              backgroundColor: Colors.black,
-                              child: Icon(Icons.person, size: 12, color: Colors.white),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              "By ${article.author}",
-                              style: const TextStyle(color: Colors.black87, fontSize: 12),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                              style: const TextStyle(color: Colors.grey, fontSize: 12),
-                            ),
-                            const SizedBox(width: 10),
-                            const Text(
-                              '• 2 min read',
-                              style: TextStyle(color: Colors.grey, fontSize: 12),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        // Content
-                        Text(
-                          article.content,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            height: 1.5,
-                            fontFamily: 'Georgia',
+                          const SizedBox(width: 6),
+                          Text(
+                            "By ${article.author}",
+                            style: const TextStyle(color: Colors.black87, fontSize: 12),
                           ),
+                          const SizedBox(width: 10),
+                          Text(
+                            _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                            style: const TextStyle(color: Colors.grey, fontSize: 12),
+                          ),
+                          const SizedBox(width: 10),
+                          const Text(
+                            '• 2 min read',
+                            style: TextStyle(color: Colors.grey, fontSize: 12),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      // Content
+                      Text(
+                        article.content,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          height: 1.5,
+                          fontFamily: 'Georgia',
                         ),
-                        const SizedBox(height: 40),
-                      ],
-                    ),
+                      ),
+
+                      const SizedBox(height: 40),
+                    ],
                   ),
                 ),
 
-                // Bookmark & Share Row
-                // Padding(
-                //   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
-                //   child: Row(
-                //     mainAxisAlignment: MainAxisAlignment.center,
-                //     children: [
-                //       GestureDetector(
-                //         onTap: () {
-                //           context.read<BookmarkProvider>().toggleBookmark(article);
-                //           ScaffoldMessenger.of(context).showSnackBar(
-                //             SnackBar(
-                //               content: Text(
-                //                 isBookmarked
-                //                     ? 'Removed from bookmarks'
-                //                     : 'Added to bookmarks',
-                //               ),
-                //             ),
-                //           );
-                //         },
-                //         child: SvgPicture.asset(
-                //           'assets/images/mark.svg',
-                //           width: 24,
-                //           height: 24,
-                //           color: isBookmarked ? Colors.orange : Colors.black,
-                //         ),
-                //       ),
-                //       const SizedBox(width: 24),
-                //       GestureDetector(
-                //         onTap: () {
-                //           final title = article.title;
-                //           // Add your share logic
-                //         },
-                //         child: SvgPicture.asset(
-                //           'assets/images/share.svg',
-                //           width: 24,
-                //           height: 24,
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
+                // Floating close icon (top-right of the screen)
+                Positioned(
+                  top: 16,
+                  right: 16,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.9),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.close, size: 20, color: Colors.black),
+                    ),
+                  ),
+                ),
               ],
             ),
           );
@@ -178,8 +138,6 @@ class DetailWebTechPage extends StatelessWidget {
       ),
     );
   }
-
-
 
 
   static String _formatDate(DateTime date) {

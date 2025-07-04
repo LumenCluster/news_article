@@ -753,6 +753,8 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     );
   }
 
+
+
   Widget _buildTechnologyArticles() {
     return FutureBuilder<List<Technology>>(
       future: _technologyNewsFuture,
