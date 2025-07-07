@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:linkify/linkify.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/gestures.dart';
+
 import '../../model/detail_technology.dart';
 import '../../repository/detail_technology_repository.dart';
-import '../../provider/bookmark_provider.dart'; // Your provider file
-import 'package:share_plus/share_plus.dart';
-
-
+import '../../provider/bookmark_provider.dart';
 
 class DetailTechPage extends StatelessWidget {
   final int articleId;
@@ -79,8 +81,6 @@ class DetailTechPage extends StatelessWidget {
                               GestureDetector(
                                 onTap: () {
                                   final documentName = article.title;
-
-                                  // Share app link with Play Store package name
                                   Share.share(
                                     'I just read "$documentName" on this awesome app! Check it out on Play Store: https://play.google.com/store/apps/details?id=com.news.updates.crescendo',
                                   );
@@ -133,7 +133,7 @@ class DetailTechPage extends StatelessWidget {
                             top: 12,
                             left: 12,
                             child: _tagChip(
-                              label: article.name, // dynamically from model
+                              label: article.name,
                               color: Colors.white,
                               textColor: Colors.black,
                             ),
@@ -169,14 +169,10 @@ class DetailTechPage extends StatelessWidget {
                           const SizedBox(height: 20),
                           Divider(color: Colors.grey.shade300),
                           const SizedBox(height: 20),
-                          Text(
-                            article.content,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontFamily: 'Georgia',
-                              height: 1.5,
-                            ),
-                          ),
+
+                          // Content with clickable links
+                          _buildLinkifiedText(article.content),
+
                           const SizedBox(height: 40),
                         ],
                       ),
@@ -190,10 +186,6 @@ class DetailTechPage extends StatelessWidget {
       ),
     );
   }
-
-
- 
-
 
   static String _formatDate(DateTime date) {
     const months = [
@@ -230,6 +222,49 @@ class DetailTechPage extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLinkifiedText(String text) {
+    final elements = linkify(
+      text,
+      options: const LinkifyOptions(humanize: true),
+    );
+
+    return RichText(
+      text: TextSpan(
+        children: elements.map((element) {
+          if (element is LinkableElement) {
+            return TextSpan(
+              text: element.text,
+              style: const TextStyle(
+                color: Colors.blue,
+                fontSize: 16,
+                fontFamily: 'Georgia',
+                height: 1.5,
+                decoration: TextDecoration.underline,
+              ),
+              recognizer: TapGestureRecognizer()
+                ..onTap = () async {
+                  final Uri url = Uri.parse(element.url);
+                  if (await canLaunchUrl(url)) {
+                    await launchUrl(url, mode: LaunchMode.externalApplication);
+                  }
+                },
+            );
+          } else {
+            return TextSpan(
+              text: element.text,
+              style: const TextStyle(
+                color: Colors.black87,
+                fontSize: 16,
+                fontFamily: 'Georgia',
+                height: 1.5,
+              ),
+            );
+          }
+        }).toList(),
       ),
     );
   }

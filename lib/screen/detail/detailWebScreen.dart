@@ -1,17 +1,18 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:linkify/linkify.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../model/detail_technology.dart';
 import '../../repository/detail_technology_repository.dart';
-import '../../provider/bookmark_provider.dart'; // Your provider file
+import '../../provider/bookmark_provider.dart';
 
 class DetailWebTechPage extends StatelessWidget {
   final int articleId;
 
   const DetailWebTechPage({Key? key, required this.articleId}) : super(key: key);
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -99,23 +100,15 @@ class DetailWebTechPage extends StatelessWidget {
 
                       const SizedBox(height: 20),
 
-                      // Content
-                      Text(
-                        article.content,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          height: 1.5,
-                          fontFamily: 'Georgia',
-                        ),
-                      ),
+                      // Content with clickable URLs
+                      _buildLinkifiedText(article.content),
 
                       const SizedBox(height: 40),
                     ],
                   ),
                 ),
 
-                // Floating close icon (top-right of the screen)
+                // Close Button
                 Positioned(
                   top: 16,
                   right: 16,
@@ -139,7 +132,6 @@ class DetailWebTechPage extends StatelessWidget {
     );
   }
 
-
   static String _formatDate(DateTime date) {
     const months = [
       'January', 'February', 'March', 'April', 'May', 'June',
@@ -148,33 +140,46 @@ class DetailWebTechPage extends StatelessWidget {
     return "${months[date.month - 1]} ${date.day}, ${date.year}";
   }
 
-  Widget _tagChip({
-    required String label,
-    Color color = Colors.white,
-    Color textColor = Colors.black,
-    IconData? icon,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          if (icon != null) ...[
-            Icon(icon, color: textColor, size: 14),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: textColor,
-            ),
-          ),
-        ],
+  Widget _buildLinkifiedText(String text) {
+    final elements = linkify(
+      text,
+      options: const LinkifyOptions(humanize: true),
+    );
+
+    return RichText(
+      textAlign: TextAlign.center,
+      text: TextSpan(
+        children: elements.map((element) {
+          if (element is LinkableElement) {
+            return TextSpan(
+              text: element.text,
+              style: const TextStyle(
+                color: Colors.blue,
+                fontSize: 16,
+                height: 1.5,
+                fontFamily: 'Georgia',
+                decoration: TextDecoration.underline,
+              ),
+              recognizer: TapGestureRecognizer()
+                ..onTap = () async {
+                  final Uri url = Uri.parse(element.url);
+                  if (await canLaunchUrl(url)) {
+                    await launchUrl(url, mode: LaunchMode.externalApplication);
+                  }
+                },
+            );
+          } else {
+            return TextSpan(
+              text: element.text,
+              style: const TextStyle(
+                color: Colors.black87,
+                fontSize: 16,
+                height: 1.5,
+                fontFamily: 'Georgia',
+              ),
+            );
+          }
+        }).toList(),
       ),
     );
   }
