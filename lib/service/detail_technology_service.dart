@@ -5,7 +5,6 @@ import '../model/detail_technology.dart';
 class DetailTechnologyService {
   final String baseUrl = "https://news-backend-88pj.onrender.com/articles";
 
-  // Fetch all articles (optional)
   Future<List<DetailTech>> fetchTechnologies() async {
     final response = await http.get(Uri.parse(baseUrl));
     if (response.statusCode == 200) {
