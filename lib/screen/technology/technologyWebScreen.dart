@@ -15,9 +15,9 @@ class TechnologyWebScreen extends StatefulWidget {
   @override
   State<TechnologyWebScreen> createState() => _TechnologyScreenState();
 }
-
 class _TechnologyScreenState extends State<TechnologyWebScreen> {
   late Future<List<Technology>> _techNewsFuture;
+  final ScrollController _scrollController = ScrollController(); // Add scroll controller
 
   @override
   void initState() {
@@ -29,47 +29,60 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SingleChildScrollView(
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.black, Color(0xFFF2F2F2)],
-              stops: [0.22, 0.22],
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+      body: PrimaryScrollController( // Enables keyboard scrolling
+        controller: _scrollController,
+        child: ScrollConfiguration(
+          behavior: const ScrollBehavior().copyWith(scrollbars: true),
+          child: Focus(
+            autofocus: true, // Ensures widget can capture keyboard events
+            child: SingleChildScrollView(
+              controller: _scrollController, // Attach scroll controller
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    stops: [0.22, 0.22],
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text(
-                      'Travel News',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                  children: [
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Travel News', // You may want to update this to 'Technology News'
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Divider(color: Colors.white70, thickness: 1),
+                        ],
                       ),
                     ),
-                    SizedBox(height: 4),
-                    Divider(color: Colors.white70, thickness: 1),
+                    _buildTechArticles(),
+                    const SizedBox(height: 24),
+                    _buildFooter(context),
                   ],
                 ),
               ),
-              _buildTechArticles(),
-              const SizedBox(height: 24),
-              _buildFooter(context),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+
+
 
   Widget _buildTechArticles() {
     return FutureBuilder<List<Technology>>(

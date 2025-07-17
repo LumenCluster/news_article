@@ -18,6 +18,7 @@ class SportsWebScreen extends StatefulWidget {
 
 class _SportsWebScreenState extends State<SportsWebScreen> {
   late Future<List<Sports>> _sportsNewsFuture;
+  final ScrollController _scrollController = ScrollController(); // Add scroll controller
 
   @override
   void initState() {
@@ -29,47 +30,60 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SingleChildScrollView(
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.black, Color(0xFFF2F2F2)],
-              stops: [0.22, 0.22],
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+      body: PrimaryScrollController( // Enable arrow key scroll
+        controller: _scrollController,
+        child: ScrollConfiguration(
+          behavior: const ScrollBehavior().copyWith(scrollbars: true),
+          child: Focus(
+            autofocus: true, // For keyboard input focus
+            child: SingleChildScrollView(
+              controller: _scrollController, // Attach scroll controller
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    stops: [0.22, 0.22],
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text(
-                      'Sports News',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                  children: [
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Sports News',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Divider(color: Colors.white, thickness: 1),
+                        ],
                       ),
                     ),
-                    SizedBox(height: 4),
-                    Divider(color: Colors.white, thickness: 1),
+                    _buildSportsArticles(),
+                    const SizedBox(height: 24),
+                    _buildFooter(context),
                   ],
                 ),
               ),
-              _buildSportsArticles(),
-              const SizedBox(height: 24),
-              _buildFooter(context),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+
+
 
   Widget _buildSportsArticles() {
     return FutureBuilder<List<Sports>>(

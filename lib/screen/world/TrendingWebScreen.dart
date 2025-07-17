@@ -31,6 +31,7 @@ class WorldScreen extends StatefulWidget {
 
 class _WorldScreenState extends State<WorldScreen> {
   late Future<List<Trending>> _trendingNewsFuture;
+  final ScrollController _scrollController = ScrollController(); // Added scroll controller
 
   @override
   void initState() {
@@ -38,57 +39,69 @@ class _WorldScreenState extends State<WorldScreen> {
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SingleChildScrollView(
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.black, Color(0xFFF2F2F2)],
-              stops: [0.22, 0.22],
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Custom AppBar-style Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+      body: PrimaryScrollController( // Enables keyboard arrow scrolling
+        controller: _scrollController,
+        child: ScrollConfiguration(
+          behavior: const ScrollBehavior().copyWith(scrollbars: true),
+          child: Focus(
+            autofocus: true, // Enables focus for keyboard input
+            child: SingleChildScrollView(
+              controller: _scrollController, // Attach the controller
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    stops: [0.22, 0.22],
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'World News',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'World News',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Divider(
+                            color: Colors.white70,
+                            thickness: 1,
+                            endIndent: 0,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    const Divider(
-                      color: Colors.white70,
-                      thickness: 1,
-                      endIndent: 0,
-                    ),
+
+                    _buildtechArticles(),
+                    const SizedBox(height: 24),
+                    _buildFooter(context),
                   ],
                 ),
               ),
-
-              _buildtechArticles(),
-              const SizedBox(height: 24),
-              _buildFooter(context),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+
+
 
 
   Widget _buildtechArticles() {

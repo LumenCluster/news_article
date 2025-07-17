@@ -16,9 +16,9 @@ class EconomyWebScreen extends StatefulWidget {
   @override
   State<EconomyWebScreen> createState() => _EconomyScreenState();
 }
-
 class _EconomyScreenState extends State<EconomyWebScreen> {
   late Future<List<Economy>> _economyNewsFuture;
+  final ScrollController _scrollController = ScrollController(); // ✅ Step 1
 
   @override
   void initState() {
@@ -30,52 +30,64 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SingleChildScrollView(
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.black, Color(0xFFF2F2F2)],
-              stops: [0.22, 0.22],
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Custom AppBar-style Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+      body: PrimaryScrollController( // ✅ Step 2
+        controller: _scrollController,
+        child: ScrollConfiguration(
+          behavior: const ScrollBehavior().copyWith(scrollbars: true),
+          child: Focus( // ✅ Step 4
+            autofocus: true,
+            child: SingleChildScrollView( // ✅ Step 3
+              controller: _scrollController,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    stops: [0.22, 0.22],
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Economy News',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Economy News',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Divider(
+                            color: Colors.white70,
+                            thickness: 1,
+                            endIndent: 0,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    const Divider(
-                      color: Colors.white70,
-                      thickness: 1,
-                      endIndent: 0,
-                    ),
+
+                    _buildEconomyArticles(),
+                    const SizedBox(height: 24),
+                    _buildFooter(context),
                   ],
                 ),
               ),
-
-              _buildEconomyArticles(),
-              const SizedBox(height: 24),
-              _buildFooter(context),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+
 
   Widget _buildEconomyArticles() {
     return FutureBuilder<List<Economy>>(
