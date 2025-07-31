@@ -18,6 +18,7 @@ class TravelWebScreen extends StatefulWidget {
 
 class _TravelScreenState extends State<TravelWebScreen> {
   late Future<List<Travel>> _travelNewsFuture;
+  final ScrollController _scrollController = ScrollController(); // Added scroll controller
 
   @override
   void initState() {
@@ -29,47 +30,60 @@ class _TravelScreenState extends State<TravelWebScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SingleChildScrollView(
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.black, Color(0xFFF2F2F2)],
-              stops: [0.22, 0.22],
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+      body: PrimaryScrollController( // Enables keyboard scrolling
+        controller: _scrollController,
+        child: ScrollConfiguration(
+          behavior: const ScrollBehavior().copyWith(scrollbars: true),
+          child: Focus(
+            autofocus: true, // Required for keyboard event focus
+            child: SingleChildScrollView(
+              controller: _scrollController, // Attach controller
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    stops: [0.22, 0.22],
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text(
-                      'Travel News',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                  children: [
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Travel News',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 3),
+                          Divider(color: Colors.white70, thickness: 1),
+                        ],
                       ),
                     ),
-                    SizedBox(height: 3),
-                    Divider(color: Colors.white70, thickness: 1),
+                    _buildTravelArticles(),
+                    const SizedBox(height: 24),
+                    _buildFooter(context),
                   ],
                 ),
               ),
-              _buildTravelArticles(),
-              const SizedBox(height: 24),
-              _buildFooter(context),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+
+
 
   Widget _buildTravelArticles() {
     return FutureBuilder<List<Travel>>(

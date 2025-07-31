@@ -45,6 +45,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
   int _selectedIndex = 0;
   final PageController _trendingPageController = PageController(viewportFraction: 0.85);
   final PageController _mainPageController = PageController();
@@ -79,6 +81,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<bool> _onWillPop() async {
+    if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
+      Navigator.of(context).pop(); // Close drawer
+      return false;
+    }
+
     if (_selectedIndex != 0) {
       setState(() {
         _selectedIndex = 0;
@@ -102,7 +109,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     fontFamily: "OrelegaOne",
-
                   ),
                 ),
                 SizedBox(height: 18),
@@ -127,15 +133,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Color(0xFFF5F5F5),
                         foregroundColor: Color(0xFF0075FF),
-                        minimumSize: const Size(210, 50), // Button size
+                        minimumSize: const Size(210, 50),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       icon: SvgPicture.asset(
                         'assets/images/exit_app.svg',
-                        color: Colors.blue,       // Apply color if needed
-                        width: 20.0,              // Icon size
+                        color: Colors.blue,
+                        width: 20.0,
                         height: 20.0,
                       ),
                       label: const Text(
@@ -147,7 +153,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       onPressed: () => Navigator.of(context).pop(true),
                     ),
-
                     SizedBox(height: 8),
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(false),
@@ -175,6 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
+        key: _scaffoldKey,
         backgroundColor: Colors.white,
         drawer: _buildCustomDrawer(context),
         body: PageView(
@@ -218,7 +224,122 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildHomePageContent(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Custom App Bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Builder(
+                  builder: (context) => IconButton(
+                    icon: SvgPicture.asset(
+                      'assets/images/menu.svg',
+                      height: 20,
+                      width: 20,
+                    ),
+                    onPressed: () {
+                      Scaffold.of(context).openDrawer();
+                    },
+                  ),
+                ),
+                const Text(
+                  'CRESCENDO',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: "OrelegaOne",
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => NotificationScreen()),
+                    );
+                  },
+                  child: SvgPicture.asset(
+                    'assets/images/ring.svg',
+                    height: 20,
+                    width: 20,
+                  ),
+                ),
+              ],
+            ),
+          ),
 
+          // Expanded body content
+          Expanded(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Top Trending News',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: "Bricolage_Grotesque",
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => TrendingScreen()),
+                              );
+                            },
+                            child: const Text(
+                              'View All',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                                fontFamily: "Bricolage_Grotesque",
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _buildTrendingNews(),
+                    const SizedBox(height: 10),
+                    _buildLiteratureCard(),
+                    const SizedBox(height: 10),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      child: Text(
+                        'Recommended Articles',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: "Bricolage_Grotesque",
+                        ),
+                      ),
+                    ),
+                    CategorySelector(),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
 
   void _onItemTapped(int index) {
@@ -727,122 +848,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-  Widget _buildHomePageContent(BuildContext context) {
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Custom App Bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Builder(
-                  builder: (context) => IconButton(
-                    icon: SvgPicture.asset(
-                      'assets/images/menu.svg',
-                      height: 20,
-                      width: 20,
-                    ),
-                    onPressed: () {
-                      Scaffold.of(context).openDrawer();
-                    },
-                  ),
-                ),
-                const Text(
-                  'CRESCENDO',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: "OrelegaOne",
-                    letterSpacing: 1.5,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => NotificationScreen()),
-                    );
-                  },
-                  child: SvgPicture.asset(
-                    'assets/images/ring.svg',
-                    height: 20,
-                    width: 20,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Expanded body content
-          Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Top Trending News',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: "Bricolage_Grotesque",
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => TrendingScreen()),
-                              );
-                            },
-                            child: const Text(
-                              'View All',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey,
-                                fontFamily: "Bricolage_Grotesque",
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _buildTrendingNews(),
-                    const SizedBox(height: 10),
-                    _buildLiteratureCard(),
-                    const SizedBox(height: 10),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                      child: Text(
-                        'Recommended Articles',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: "Bricolage_Grotesque",
-                        ),
-                      ),
-                    ),
-                    CategorySelector(),
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
 
 

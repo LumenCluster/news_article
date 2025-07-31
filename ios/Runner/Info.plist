@@ -45,5 +45,21 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+
+
+
+	<!-- Allow internet access -->
+    	<key>NSAppTransportSecurity</key>
+    	<dict>
+    		<key>NSAllowsArbitraryLoads</key>
+    		<true/>
+    	</dict>
+
+    	<!-- Let app open http and https URLs -->
+    	<key>LSApplicationQueriesSchemes</key>
+    	<array>
+    		<string>http</string>
+    		<string>https</string>
+    	</array>
 </dict>
 </plist>

@@ -16,6 +16,7 @@ class PoliticsWebScreen extends StatefulWidget {
 
 class _PoliticsScreenState extends State<PoliticsWebScreen> {
   late Future<List<Politics>> _politicsNewsFuture;
+  final ScrollController _scrollController = ScrollController(); // Added scroll controller
 
   @override
   void initState() {
@@ -27,47 +28,60 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SingleChildScrollView(
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.black, Color(0xFFF2F2F2)],
-              stops: [0.22, 0.22],
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+      body: PrimaryScrollController( // Enables keyboard scrolling
+        controller: _scrollController,
+        child: ScrollConfiguration(
+          behavior: const ScrollBehavior().copyWith(scrollbars: true),
+          child: Focus(
+            autofocus: true, // Ensures the widget gains keyboard focus
+            child: SingleChildScrollView(
+              controller: _scrollController, // Attach scroll controller
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    stops: [0.22, 0.22],
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text(
-                      'Politics News',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                  children: [
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Politics News',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Divider(color: Colors.white70, thickness: 1),
+                        ],
                       ),
                     ),
-                    SizedBox(height: 4),
-                    Divider(color: Colors.white70, thickness: 1),
+                    _buildPoliticsArticles(),
+                    const SizedBox(height: 24),
+                    _buildFooter(context),
                   ],
                 ),
               ),
-              _buildPoliticsArticles(),
-              const SizedBox(height: 24),
-              _buildFooter(context),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+
+
 
   Widget _buildPoliticsArticles() {
     return FutureBuilder<List<Politics>>(

@@ -46,6 +46,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
   late Future<List<Technology>> _technologyNewsFuture;
   late Future<List<Latest>> _latestNewsFuture;
   late Future<List<Sports>> _sportsNewsFuture;
+  final ScrollController _scrollController = ScrollController();
 
   final PageController _trendingPageController = PageController();
   final TextEditingController _searchController = TextEditingController();
@@ -360,6 +361,103 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     }
   }
 
+  Widget _buildHomeContent() {
+    return PrimaryScrollController(
+      controller: _scrollController,
+      child: ScrollConfiguration(
+        behavior: const ScrollBehavior().copyWith(scrollbars: true),
+        child: Focus(
+          autofocus: true,
+          child: SingleChildScrollView(
+            controller: _scrollController, // ✅ attach controller here
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: Column(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Left side
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Black section
+                          Container(
+                            color: Colors.black,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: SizedBox(
+                                    height: 300,
+                                    child: _buildTrendingNews(),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 0),
+                                  child: _buildEnglishArticle(),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Light section
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildLatestNewsHeader(),
+                                const SizedBox(height: 12),
+                                _buildLatestArticles(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Right side
+                    Expanded(
+                      flex: 2,
+                      child: Container(
+                        color: const Color(0xFFF2F2F2),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              color: Colors.black,
+                              width: double.infinity,
+                              child: _buildTechnologyArticles(),
+                            ),
+                            const SizedBox(height: 24),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildSportsNewsHeader(),
+                                  const SizedBox(height: 8),
+                                  _buildSportsArticles(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 100),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                _buildFooter(context),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -372,93 +470,6 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
 
 
 
-  Widget _buildHomeContent() {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Left side
-              Expanded(
-                flex: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Black section
-                    Container(
-                      color: Colors.black,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: SizedBox(
-                              height: 300,
-                              child: _buildTrendingNews(),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 0),
-                            child: _buildEnglishArticle(),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Light section
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildLatestNewsHeader(),
-                          const SizedBox(height: 12),
-                          _buildLatestArticles(),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Right side
-              Expanded(
-                flex: 2,
-                child: Container(
-                  color: const Color(0xFFF2F2F2),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        color: Colors.black,
-                        width: double.infinity,
-                        child: _buildTechnologyArticles(),
-                      ),
-                      const SizedBox(height: 24),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildSportsNewsHeader(),
-                            const SizedBox(height: 8),
-                            _buildSportsArticles(),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 100),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          _buildFooter(context),
-        ],
-      ),
-    );
-  }
 
   Widget _buildEnglishArticle() {
     return FutureBuilder<List<English>>(
