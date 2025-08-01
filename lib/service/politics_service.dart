@@ -28,7 +28,7 @@ class PoliticsService {
               .timeout(_timeout);
 
           if (response.statusCode == 200) {
-            final responseBody = utf8.decode(response.bodyBytes); // ✅ UTF-8 decoding here
+            final responseBody = utf8.decode(response.bodyBytes);
 
             if (responseBody.trim().toUpperCase() == 'OK') {
               await Future.delayed(const Duration(seconds: 2));

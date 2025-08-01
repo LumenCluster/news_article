@@ -5,7 +5,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../model/SportsModel.dart';
-import '../detail/detailScreen.dart';
 import '../detail/detailWebScreen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -18,7 +17,7 @@ class SportsWebScreen extends StatefulWidget {
 
 class _SportsWebScreenState extends State<SportsWebScreen> {
   late Future<List<Sports>> _sportsNewsFuture;
-  final ScrollController _scrollController = ScrollController(); // Add scroll controller
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -30,14 +29,14 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: PrimaryScrollController( // Enable arrow key scroll
+      body: PrimaryScrollController(
         controller: _scrollController,
         child: ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(scrollbars: true),
           child: Focus(
-            autofocus: true, // For keyboard input focus
+            autofocus: true,
             child: SingleChildScrollView(
-              controller: _scrollController, // Attach scroll controller
+              controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Container(
                 decoration: const BoxDecoration(
@@ -51,7 +50,6 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Header
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
                       child: Column(
@@ -83,8 +81,6 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
     );
   }
 
-
-
   Widget _buildSportsArticles() {
     return FutureBuilder<List<Sports>>(
       future: _sportsNewsFuture,
@@ -109,7 +105,7 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
               crossAxisCount: 3,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 5 / 3.5,
+              childAspectRatio: 5 / 3.5, // Keep original height ratio
             ),
             itemBuilder: (context, index) {
               final article = articles[index];
@@ -207,36 +203,34 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                       children: [
                         Text(
                           article.title,
-                          maxLines: 3,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                             color: Colors.black,
                             fontFamily: 'Bricolage_Grotesque',
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         Text(
-                          'By ${article.author}    ${DateFormat.yMMMd().format(article.createdAt)}',
+                          'By ${article.author} • ${DateFormat.yMMMd().format(article.createdAt)}',
                           style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
+                            fontSize: 11,
                             color: Colors.black54,
                             fontFamily: "Bricolage_Grotesque",
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          height: 60,
+                        const SizedBox(height: 6),
+                        Expanded(
                           child: Text(
                             article.content,
-                            maxLines: 4,
-                            overflow: TextOverflow.ellipsis,
+                            overflow: TextOverflow.fade,
+                            softWrap: true,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 13,
                               color: Colors.black87,
                               fontFamily: 'Bricolage_Grotesque',
                             ),
@@ -270,7 +264,6 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
             spacing: 40,
             runSpacing: 24,
             children: [
-              // LEFT COLUMN
               SizedBox(
                 width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
@@ -287,23 +280,17 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      Container(
-                        width: double.infinity,
-                        height: 0.5,
-                        color: Colors.white54,
-                      ),
+                      Container(height: 0.5, color: Colors.white54),
                       const SizedBox(height: 24),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.water_drop,
-                                  color: Colors.white54, size: 16),
+                              const Icon(Icons.water_drop, color: Colors.white54, size: 16),
                               const SizedBox(width: 8),
                               GestureDetector(
-                                onTap: () =>
-                                    Navigator.pushNamed(context, '/copyright'),
+                                onTap: () => Navigator.pushNamed(context, '/copyright'),
                                 child: const Text(
                                   'Copyright © 2025 - crescendo',
                                   style: TextStyle(
@@ -322,12 +309,9 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                                   const url = 'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
                                     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
                                   }
                                 },
-                                child: SvgPicture.asset('assets/images/insta.svg',
-                                    height: 20, color: Colors.white),
+                                child: SvgPicture.asset('assets/images/insta.svg', height: 20, color: Colors.white),
                               ),
                               const SizedBox(width: 8),
                               GestureDetector(
@@ -335,107 +319,64 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                                   const url = 'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
                                     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
                                   }
                                 },
-                                child: SvgPicture.asset('assets/images/x.svg',
-                                    height: 16, color: Colors.white),
+                                child: SvgPicture.asset('assets/images/x.svg', height: 16, color: Colors.white),
                               ),
                             ],
                           ),
                         ],
                       ),
                       const SizedBox(height: 16),
-                      Container(
-                        width: double.infinity,
-                        height: 0.5,
-                        color: Colors.white38,
-                      ),
+                      Container(height: 0.5, color: Colors.white38),
                     ],
                   ),
                 ),
               ),
-
-              // CENTER COLUMN 1
               Padding(
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FooterCategory(
-                      text: 'Home',
-                      onTap: () => Navigator.pushNamed(context, '/home'),
-                    ),
-                    FooterCategory(
-                      text: 'World',
-                      onTap: () => Navigator.pushNamed(context, '/world'),
-                    ),
-                    FooterCategory(
-                      text: 'Economy',
-                      onTap: () => Navigator.pushNamed(context, '/economy'),
-                    ),
-                    FooterCategory(
-                      text: 'Science & Tech',
-                      onTap: () => Navigator.pushNamed(context, '/science'),
-                    ),
+                    FooterCategory(text: 'Home', onTap: () => Navigator.pushNamed(context, '/home')),
+                    FooterCategory(text: 'World', onTap: () => Navigator.pushNamed(context, '/world')),
+                    FooterCategory(text: 'Economy', onTap: () => Navigator.pushNamed(context, '/economy')),
+                    FooterCategory(text: 'Science & Tech', onTap: () => Navigator.pushNamed(context, '/science')),
                   ],
                 ),
               ),
-
-              // CENTER COLUMN 2
               Padding(
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FooterCategory(
-                      text: 'Travel',
-                      onTap: () => Navigator.pushNamed(context, '/travel'),
-                    ),
-                    FooterCategory(
-                      text: 'Sports',
-                      onTap: () => Navigator.pushNamed(context, '/sports'),
-                    ),
-                    FooterCategory(
-                      text: 'Privacy Policy',
-                      onTap: () => Navigator.pushNamed(context, '/privacy'),
-                    ),
-                    FooterCategory(
-                      text: 'Contact Us',
-                      onTap: () => Navigator.pushNamed(context, '/contact'),
-                    ),
+                    FooterCategory(text: 'Travel', onTap: () => Navigator.pushNamed(context, '/travel')),
+                    FooterCategory(text: 'Sports', onTap: () => Navigator.pushNamed(context, '/sports')),
+                    FooterCategory(text: 'Privacy Policy', onTap: () => Navigator.pushNamed(context, '/privacy')),
+                    FooterCategory(text: 'Contact Us', onTap: () => Navigator.pushNamed(context, '/contact')),
                   ],
                 ),
               ),
-
-              // RIGHT COLUMN
               Padding(
                 padding: const EdgeInsets.only(top: 40),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: const [
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
+                      children: [
                         Icon(Icons.email, color: Colors.white70, size: 16),
                         SizedBox(width: 8),
-                        Text(
-                          'lumencluster@gmail.com',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
-                        ),
+                        Text('lumencluster@gmail.com', style: TextStyle(color: Colors.white70, fontSize: 13)),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
+                      children: [
                         Icon(Icons.phone, color: Colors.white70, size: 16),
                         SizedBox(width: 8),
-                        Text(
-                          '+447940935860',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
-                        ),
+                        Text('+447940935860', style: TextStyle(color: Colors.white70, fontSize: 13)),
                       ],
                     ),
                   ],
@@ -460,11 +401,8 @@ class FooterCategory extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4), // spacing between items
-        child: Text(
-          text,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 13)),
       ),
     );
   }
