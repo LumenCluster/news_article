@@ -1,25 +1,172 @@
+import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 import 'package:linkify/linkify.dart';
 import 'package:url_launcher/url_launcher.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:html/parser.dart' as html_parser;
 import '../../model/detail_technology.dart';
 import '../../repository/detail_technology_repository.dart';
 import '../../provider/bookmark_provider.dart';
 
-class DetailWebTechPage extends StatelessWidget {
+class DetailWebTechPage extends StatefulWidget {
   final int articleId;
 
   const DetailWebTechPage({Key? key, required this.articleId}) : super(key: key);
+
+  @override
+  State<DetailWebTechPage> createState() => _DetailWebTechPageState();
+}
+
+class _DetailWebTechPageState extends State<DetailWebTechPage> {
+  late Future<DetailTech> _futureArticle;
+  late FlutterTts flutterTts;
+  bool isPlaying = false;
+  bool isPaused = false;
+  int _currentIndex = 0;
+  List<String> _chunks = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _futureArticle = DetailTechnologyRepository().getTechnologyById(widget.articleId);
+    _initTts();
+    _loadProgress();
+  }
+
+  Future<void> _initTts() async {
+    flutterTts = FlutterTts();
+    await flutterTts.setLanguage("en-US");
+    await flutterTts.setSpeechRate(0.5);
+    await flutterTts.setPitch(1.0);
+    await flutterTts.awaitSpeakCompletion(true);
+
+    if (Platform.isIOS) {
+      await flutterTts.setSharedInstance(true);
+      await flutterTts.setIosAudioCategory(
+        IosTextToSpeechAudioCategory.playback,
+        [
+          IosTextToSpeechAudioCategoryOptions.allowBluetooth,
+          IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
+          IosTextToSpeechAudioCategoryOptions.mixWithOthers,
+          IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
+        ],
+        IosTextToSpeechAudioMode.defaultMode,
+      );
+    }
+
+    flutterTts.setStartHandler(() {
+      setState(() => isPlaying = true);
+    });
+
+    flutterTts.setCompletionHandler(() async {
+      if (!isPaused) {
+        _currentIndex++;
+        await _saveProgress();
+        if (_currentIndex < _chunks.length) {
+          _speakNext();
+        } else {
+          setState(() => isPlaying = false);
+        }
+      }
+    });
+
+    flutterTts.setErrorHandler((msg) {
+      debugPrint("[TTS] Error: $msg");
+      setState(() => isPlaying = false);
+    });
+  }
+
+  List<String> _prepareChunks(String title, String content) {
+    // Strip HTML tags & decode entities
+    String cleanText(String input) {
+      final doc = html_parser.parse(input);
+      return doc.body?.text ?? input;
+    }
+
+    final cleanedTitle = cleanText(title);
+    final cleanedContent = cleanText(content);
+
+    // Merge title + content
+    final fullText = "$cleanedTitle. $cleanedContent"
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+    // Split into chunks of ~200 characters for TTS
+    const chunkSize = 200;
+    List<String> chunks = [];
+    for (var i = 0; i < fullText.length; i += chunkSize) {
+      chunks.add(fullText.substring(
+        i,
+        i + chunkSize > fullText.length ? fullText.length : i + chunkSize,
+      ));
+    }
+    return chunks;
+  }
+
+  Future<void> _saveProgress() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('tts_article_${widget.articleId}_index', _currentIndex);
+  }
+
+  Future<void> _loadProgress() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedIndex = prefs.getInt('tts_article_${widget.articleId}_index') ?? 0;
+    setState(() {
+      _currentIndex = savedIndex;
+    });
+  }
+
+  void _toggleTts(String title, String content) async {
+    if (isPlaying && !isPaused) {
+      await flutterTts.stop();
+      setState(() => isPaused = true);
+      await _saveProgress();
+      return;
+    }
+
+    if (isPlaying && isPaused) {
+      setState(() => isPaused = false);
+      _speakNext();
+      return;
+    }
+
+    _chunks = _prepareChunks(title, content);
+    if (_chunks.isEmpty) return;
+
+    setState(() {
+      isPlaying = true;
+      isPaused = false;
+    });
+    _speakNext();
+  }
+
+  void _speakNext() async {
+    if (!isPlaying || _currentIndex >= _chunks.length) {
+      setState(() => isPlaying = false);
+      return;
+    }
+
+    final chunk = _chunks[_currentIndex].trim();
+    await flutterTts.speak(chunk);
+  }
+
+  @override
+  void dispose() {
+    _saveProgress();
+    flutterTts.stop();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: FutureBuilder<DetailTech>(
-        future: DetailTechnologyRepository().getTechnologyById(articleId),
+        future: _futureArticle,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -39,78 +186,110 @@ class DetailWebTechPage extends StatelessWidget {
                   behavior: const ScrollBehavior().copyWith(scrollbars: true),
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    child: Focus(
-                      autofocus: true,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const SizedBox(height: 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const SizedBox(height: 18),
 
-                          // Image
-                          Center(
-                            child: CachedNetworkImage(
-                              imageUrl: article.imageUrl,
+                        // Image
+                        Center(
+                          child: CachedNetworkImage(
+                            imageUrl: article.imageUrl,
+                            height: 300,
+                            width: 320,
+                            fit: BoxFit.cover,
+                            errorWidget: (context, url, error) => Image.asset(
+                              'assets/images/entertain.png',
                               height: 300,
                               width: 320,
                               fit: BoxFit.cover,
-                              errorWidget: (context, url, error) => Image.asset(
-                                'assets/images/entertain.png',
-                                height: 300,
-                                width: 320,
-                                fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        // Title
+                        Text(
+                          article.title,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        // Author & Date
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const CircleAvatar(
+                              radius: 10,
+                              backgroundColor: Colors.black,
+                              child: Icon(Icons.person, size: 12, color: Colors.white),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              "By ${article.author}",
+                              style: const TextStyle(color: Colors.black87, fontSize: 12),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                              style: const TextStyle(color: Colors.grey, fontSize: 12),
+                            ),
+                            const SizedBox(width: 10),
+                            const Text('• 2 min read', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                          ],
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        // Read Aloud Button
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            ElevatedButton.icon(
+                              onPressed: article.content.trim().isNotEmpty
+                                  ? () => _toggleTts(article.title, article.content)
+                                  : null,
+                              icon: Icon(
+                                isPlaying
+                                    ? (isPaused ? Icons.play_arrow : Icons.pause)
+                                    : Icons.volume_up,
+                                size: 14,
                               ),
-                            ),
-                          ),
-
-                          const SizedBox(height: 20),
-
-                          // Title
-                          Text(
-                            article.title,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Author row
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const CircleAvatar(
-                                radius: 10,
+                              label: Text(
+                                isPlaying
+                                    ? (isPaused ? "Resume" : "Pause")
+                                    : (_currentIndex > 0 ? "Resume Reading" : "Read Aloud"),
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                              style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.black,
-                                child: Icon(Icons.person, size: 12, color: Colors.white),
+                                foregroundColor: Colors.white,
+                                elevation: 4,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
                               ),
-                              const SizedBox(width: 6),
-                              Text(
-                                "By ${article.author}",
-                                style: const TextStyle(color: Colors.black87, fontSize: 12),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                                style: const TextStyle(color: Colors.grey, fontSize: 12),
-                              ),
-                              const SizedBox(width: 10),
-                              const Text(
-                                '• 2 min read',
-                                style: TextStyle(color: Colors.grey, fontSize: 12),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
+                        ),
 
-                          const SizedBox(height: 20),
+                        const SizedBox(height: 12),
 
-                          // Content with links
-                          _buildLinkifiedText(article.content),
+                        // Centered Content
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: _buildLinkifiedText(article.content),
+                        ),
 
-                          const SizedBox(height: 40),
-                        ],
-                      ),
+                        const SizedBox(height: 40),
+                      ],
                     ),
                   ),
                 ),
@@ -148,10 +327,7 @@ class DetailWebTechPage extends StatelessWidget {
   }
 
   Widget _buildLinkifiedText(String text) {
-    final elements = linkify(
-      text,
-      options: const LinkifyOptions(humanize: true),
-    );
+    final elements = linkify(text, options: const LinkifyOptions(humanize: true));
 
     return RichText(
       textAlign: TextAlign.center,
