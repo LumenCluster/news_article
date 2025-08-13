@@ -24,10 +24,12 @@ class DetailWebTechPage extends StatefulWidget {
 class _DetailWebTechPageState extends State<DetailWebTechPage> {
   late Future<DetailTech> _futureArticle;
   late FlutterTts flutterTts;
+
   bool isPlaying = false;
   bool isPaused = false;
-  int _currentIndex = 0;
+
   List<String> _chunks = [];
+  int _currentChunkIndex = 0;
 
   @override
   void initState() {
@@ -62,16 +64,8 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
       setState(() => isPlaying = true);
     });
 
-    flutterTts.setCompletionHandler(() async {
-      if (!isPaused) {
-        _currentIndex++;
-        await _saveProgress();
-        if (_currentIndex < _chunks.length) {
-          _speakNext();
-        } else {
-          setState(() => isPlaying = false);
-        }
-      }
+    flutterTts.setCompletionHandler(() {
+      // We let _speakChunks handle final completion
     });
 
     flutterTts.setErrorHandler((msg) {
@@ -80,78 +74,76 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
     });
   }
 
-  List<String> _prepareChunks(String title, String content) {
-    // Strip HTML tags & decode entities
-    String cleanText(String input) {
-      final doc = html_parser.parse(input);
-      return doc.body?.text ?? input;
-    }
+  String _cleanHtml(String input) {
+    final doc = html_parser.parse(input);
+    return doc.body?.text ?? input;
+  }
 
-    final cleanedTitle = cleanText(title);
-    final cleanedContent = cleanText(content);
-
-    // Merge title + content
-    final fullText = "$cleanedTitle. $cleanedContent"
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-
-    // Split into chunks of ~200 characters for TTS
-    const chunkSize = 200;
-    List<String> chunks = [];
-    for (var i = 0; i < fullText.length; i += chunkSize) {
-      chunks.add(fullText.substring(
-        i,
-        i + chunkSize > fullText.length ? fullText.length : i + chunkSize,
-      ));
-    }
-    return chunks;
+  List<String> _prepareChunks(String text) {
+    final clean = _cleanHtml(text).replaceAll(RegExp(r'\s+'), ' ').trim();
+    final sentences = clean.split(RegExp(r'(?<=[.!?])\s+'));
+    return sentences.where((s) => s.trim().isNotEmpty).toList();
   }
 
   Future<void> _saveProgress() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('tts_article_${widget.articleId}_index', _currentIndex);
+    await prefs.setInt('tts_article_${widget.articleId}_chunk', _currentChunkIndex);
   }
 
   Future<void> _loadProgress() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedIndex = prefs.getInt('tts_article_${widget.articleId}_index') ?? 0;
-    setState(() {
-      _currentIndex = savedIndex;
-    });
+    _currentChunkIndex = prefs.getInt('tts_article_${widget.articleId}_chunk') ?? 0;
   }
 
-  void _toggleTts(String title, String content) async {
+  Future<void> _toggleTts(String title, String content) async {
     if (isPlaying && !isPaused) {
+      // Pause
       await flutterTts.stop();
-      setState(() => isPaused = true);
       await _saveProgress();
+      setState(() => isPaused = true);
       return;
     }
 
     if (isPlaying && isPaused) {
+      // Resume
       setState(() => isPaused = false);
-      _speakNext();
+      await _speakChunks(fromIndex: _currentChunkIndex);
       return;
     }
 
-    _chunks = _prepareChunks(title, content);
+    // First time play
+    final combinedText = "${_cleanHtml(title)}. ${_cleanHtml(content)}";
+    _chunks = _prepareChunks(combinedText);
     if (_chunks.isEmpty) return;
 
     setState(() {
       isPlaying = true;
       isPaused = false;
     });
-    _speakNext();
+
+    await _speakChunks(fromIndex: _currentChunkIndex);
   }
 
-  void _speakNext() async {
-    if (!isPlaying || _currentIndex >= _chunks.length) {
-      setState(() => isPlaying = false);
-      return;
+  Future<void> _speakChunks({required int fromIndex}) async {
+    for (int i = fromIndex; i < _chunks.length; i++) {
+      if (isPaused) break;
+
+      _currentChunkIndex = i;
+      await _saveProgress();
+
+      await flutterTts.speak(_chunks[i]);
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      if (!isPlaying || isPaused) break;
     }
 
-    final chunk = _chunks[_currentIndex].trim();
-    await flutterTts.speak(chunk);
+    if (!isPaused) {
+      setState(() {
+        isPlaying = false;
+        _currentChunkIndex = 0;
+      });
+      await _saveProgress();
+    }
   }
 
   @override
@@ -191,7 +183,6 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
                       children: [
                         const SizedBox(height: 18),
 
-                        // Image
                         Center(
                           child: CachedNetworkImage(
                             imageUrl: article.imageUrl,
@@ -209,7 +200,6 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
 
                         const SizedBox(height: 20),
 
-                        // Title
                         Text(
                           article.title,
                           textAlign: TextAlign.center,
@@ -221,7 +211,6 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
 
                         const SizedBox(height: 12),
 
-                        // Author & Date
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -247,7 +236,6 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
 
                         const SizedBox(height: 20),
 
-                        // Read Aloud Button
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
@@ -264,7 +252,7 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
                               label: Text(
                                 isPlaying
                                     ? (isPaused ? "Resume" : "Pause")
-                                    : (_currentIndex > 0 ? "Resume Reading" : "Read Aloud"),
+                                    : (_currentChunkIndex > 0 ? "Resume Reading" : "Read Aloud"),
                                 style: const TextStyle(fontSize: 10),
                               ),
                               style: ElevatedButton.styleFrom(
@@ -282,7 +270,6 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
 
                         const SizedBox(height: 12),
 
-                        // Centered Content
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: _buildLinkifiedText(article.content),
@@ -294,7 +281,6 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
                   ),
                 ),
 
-                // Close button
                 Positioned(
                   top: 16,
                   right: 16,
