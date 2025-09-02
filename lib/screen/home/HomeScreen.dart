@@ -448,7 +448,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 }),
                 const SizedBox(height: 20),
 
-                _buildDrawerItem(context, 'assets/images/travel.svg', 'Travel', () {
+                _buildDrawerItem(context, 'assets/images/edt.svg', 'Editorial', () {
                   Navigator.pushNamed(context, '/travel');
                 }),
                 const SizedBox(height: 20),
@@ -483,13 +483,13 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-// Reusable drawer item widget
   Widget _buildDrawerItem(
       BuildContext context,
       dynamic icon,
       String title,
-      VoidCallback onTap,
-      ) {
+      VoidCallback onTap, {
+        Color iconColor = const Color(0xFF000000), // 👈 default color
+      }) {
     return InkWell(
       onTap: onTap,
       child: Row(
@@ -500,16 +500,24 @@ class _HomeScreenState extends State<HomeScreen> {
             width: 24,
             child: Center(
               child: icon is String
+                  ? (icon.endsWith(".svg")
                   ? SvgPicture.asset(
                 icon,
                 height: 20,
                 width: 20,
-                color: const Color(0xFF000000),
+                color: iconColor, // 👈 apply here
               )
+                  : Image.asset(
+                icon,
+                height: 20,
+                width: 20,
+                fit: BoxFit.contain,
+                color: iconColor, // 👈 tint image
+              ))
                   : Icon(
                 icon,
                 size: 20,
-                color: const Color(0xFF000000),
+                color: iconColor, // 👈 apply here
               ),
             ),
           ),
@@ -528,6 +536,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+
 
 // Contact Us section with consistent spacing
   Widget _buildContactUsExpansionTile(BuildContext context) {
@@ -573,10 +583,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
-
-
-
 
 
 

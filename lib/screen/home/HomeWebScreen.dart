@@ -62,7 +62,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     'Economy',
     'Science & Tech',
     'Entertainment',
-    'Travel',
+    'Editorial',
     'English Literature',
     'Sports',
     'Politics',

@@ -388,7 +388,7 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FooterCategory(
-                      text: 'Travel',
+                      text: 'Editoral',
                       onTap: () => Navigator.pushNamed(context, '/travel'),
                     ),
                     FooterCategory(

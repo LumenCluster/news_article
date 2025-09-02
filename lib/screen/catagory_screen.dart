@@ -50,9 +50,9 @@ class CatagoryScreen extends StatelessWidget {
     //   'screen': LatestScreen(),
     // },
     {
-      'title': 'TRAVEL',
+      'title': 'EDITORIAL',
       'subtitle': '60+ Articles',
-      'image': 'assets/images/travel.png',
+      'image': 'assets/images/editoo.png',
       'screen': TravelScreen(),
     },
     {

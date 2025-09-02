@@ -406,7 +406,7 @@ class _WorldScreenState extends State<WorldScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FooterCategory(
-                      text: 'Travel',
+                      text: 'Editorial',
                       onTap: () => Navigator.pushNamed(context, '/travel'),
                     ),
                     FooterCategory(

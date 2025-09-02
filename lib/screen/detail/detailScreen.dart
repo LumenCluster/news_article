@@ -233,7 +233,9 @@ class _DetailTechPageState extends State<DetailTechPage> {
                               const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () {
-                                  Share.share('Check out this article: ${article.title}');
+                                  Share.share(
+                                    'Check out this article: ${article.title}\n\nDownload the app here: https://play.google.com/store/apps/details?id=com.news.updates.crescendo',
+                                  );
                                 },
                                 child: SvgPicture.asset(
                                   'assets/images/share.svg',
@@ -241,6 +243,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                   height: 36,
                                 ),
                               ),
+
                             ],
                           ),
                         ],

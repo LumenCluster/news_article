@@ -58,7 +58,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: const [
                           Text(
-                            'Travel News',
+                            'Editorial News',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 24,
@@ -390,7 +390,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FooterCategory(
-                      text: 'Travel',
+                      text: 'Editorial',
                       onTap: () => Navigator.pushNamed(context, '/travel'),
                     ),
                     FooterCategory(

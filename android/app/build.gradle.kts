@@ -32,9 +32,10 @@ android {
         applicationId = "com.news.updates.crescendo"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
+        ndkVersion = "25.1.8937393" // or higher
 
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.0.5"
     }
 
     signingConfigs {

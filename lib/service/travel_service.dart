@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../model/travel.dart';
 
 class TravelService {
-  static const String _travelApiUrl = 'https://news-backend-88pj.onrender.com/Travel/articles';
+  static const String _travelApiUrl = 'https://news-backend-88pj.onrender.com/Editorial/articles';
 
   Future<List<Travel>> fetchTravelArticles() async {
     final response = await http.get(Uri.parse(_travelApiUrl));
