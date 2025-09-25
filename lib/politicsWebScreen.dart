@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../model/politics.dart';                // ← your Politics model
+import '../../model/politics.dart'; // ← your Politics model
 
 class PoliticsWebScreen extends StatefulWidget {
   const PoliticsWebScreen({super.key});
@@ -16,7 +16,7 @@ class PoliticsWebScreen extends StatefulWidget {
 
 class _PoliticsScreenState extends State<PoliticsWebScreen> {
   late Future<List<Politics>> _politicsNewsFuture;
-  final ScrollController _scrollController = ScrollController(); // Added scroll controller
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -28,21 +28,21 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: PrimaryScrollController( // Enables keyboard scrolling
+      body: PrimaryScrollController(
         controller: _scrollController,
         child: ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(scrollbars: true),
           child: Focus(
-            autofocus: true, // Ensures the widget gains keyboard focus
+            autofocus: true,
             child: SingleChildScrollView(
-              controller: _scrollController, // Attach scroll controller
+              controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    colors: [Colors.white, Colors.white], // ✅ Economy theme
                     stops: [0.22, 0.22],
                   ),
                 ),
@@ -58,13 +58,13 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                           Text(
                             'Politics News',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: Colors.black, // ✅ Black like Economy
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(height: 4),
-                          Divider(color: Colors.white70, thickness: 1),
+                          Divider(color: Colors.black, thickness: 1),
                         ],
                       ),
                     ),
@@ -80,8 +80,6 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
       ),
     );
   }
-
-
 
   Widget _buildPoliticsArticles() {
     return FutureBuilder<List<Politics>>(
@@ -119,7 +117,8 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => DetailWebTechPage(articleId: article.id),
+                      builder: (context) =>
+                          DetailWebTechPage(articleId: article.id),
                     ),
                   );
                 },
@@ -190,7 +189,7 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                       : Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: const Color(0xFFFDFDFD), // ✅ Economy theme
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: const [
                         BoxShadow(
@@ -317,9 +316,11 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                             children: [
                               GestureDetector(
                                 onTap: () async {
-                                  const url = 'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
+                                  const url =
+                                      'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                                    await launchUrl(Uri.parse(url),
+                                        mode: LaunchMode.externalApplication);
                                   } else {
                                     throw 'Could not launch $url';
                                   }
@@ -332,7 +333,8 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                                 onTap: () async {
                                   const url = 'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                                    await launchUrl(Uri.parse(url),
+                                        mode: LaunchMode.externalApplication);
                                   } else {
                                     throw 'Could not launch $url';
                                   }
@@ -388,8 +390,8 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FooterCategory(
-                      text: 'Editoral',
-                      onTap: () => Navigator.pushNamed(context, '/travel'),
+                      text: 'Editorial',
+                      onTap: () => Navigator.pushNamed(context, '/editorial'),
                     ),
                     FooterCategory(
                       text: 'Sports',
@@ -420,7 +422,8 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                         SizedBox(width: 8),
                         Text(
                           'lumencluster@gmail.com',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style:
+                          TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                       ],
                     ),
@@ -432,7 +435,8 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                         SizedBox(width: 8),
                         Text(
                           '+447940935860',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style:
+                          TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                       ],
                     ),
@@ -445,8 +449,6 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
       ),
     );
   }
-
-
 }
 
 class FooterCategory extends StatelessWidget {

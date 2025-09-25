@@ -1,25 +1,14 @@
-import 'package:article_news/model/english.dart';
-import 'package:article_news/repository/LatestRepository.dart';
-import 'package:article_news/repository/SportsRepository.dart';
-import 'package:article_news/repository/TechnologyRepository.dart';
 import 'package:article_news/repository/english_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-
-import '../../model/SportsModel.dart';
-import '../../model/latest.dart';
-import '../../model/technology.dart';
-import '../../model/trending.dart';
-import '../../repository/trending_news_repository.dart';
-import '../detail/detailScreen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
-import '../detail/detailWebScreen.dart';
-import '../world/TrendingWebScreen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../model/trending.dart';
+import '../../repository/trending_news_repository.dart';
+import '../detail/detailWebScreen.dart';
+import '../travel/travelWebScreen.dart';
 
 class WorldScreen extends StatefulWidget {
   const WorldScreen({super.key});
@@ -28,10 +17,10 @@ class WorldScreen extends StatefulWidget {
   State<WorldScreen> createState() => _WorldScreenState();
 }
 
-
 class _WorldScreenState extends State<WorldScreen> {
   late Future<List<Trending>> _trendingNewsFuture;
-  final ScrollController _scrollController = ScrollController(); // Added scroll controller
+  final ScrollController _scrollController = ScrollController();
+  bool _worldNewsLoaded = false; // ✅ Add this
 
   @override
   void initState() {
@@ -42,22 +31,22 @@ class _WorldScreenState extends State<WorldScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: PrimaryScrollController( // Enables keyboard arrow scrolling
+      backgroundColor: AppColors.footerBackground, // ✅ black background
+      body: PrimaryScrollController(
         controller: _scrollController,
         child: ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(scrollbars: true),
           child: Focus(
-            autofocus: true, // Enables focus for keyboard input
+            autofocus: true,
             child: SingleChildScrollView(
-              controller: _scrollController, // Attach the controller
+              controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    colors: [AppColors.primaryBackground, AppColors.primaryBackground], // ✅ black → white
                     stops: [0.22, 0.22],
                   ),
                 ),
@@ -73,24 +62,20 @@ class _WorldScreenState extends State<WorldScreen> {
                           Text(
                             'World News',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.textPrimary, // ✅ white
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(height: 4),
-                          Divider(
-                            color: Colors.white70,
-                            thickness: 1,
-                            endIndent: 0,
-                          ),
+                          Divider(color: Colors.black, thickness: 1),
                         ],
                       ),
                     ),
 
-                    _buildtechArticles(),
+                    _buildWorldArticles(),
                     const SizedBox(height: 24),
-                    _buildFooter(context),
+                    if (_worldNewsLoaded) _buildFooter(context),
                   ],
                 ),
               ),
@@ -101,20 +86,30 @@ class _WorldScreenState extends State<WorldScreen> {
     );
   }
 
-
-
-
-  Widget _buildtechArticles() {
+  Widget _buildWorldArticles() {
     return FutureBuilder<List<Trending>>(
       future: _trendingNewsFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
-          return Text('Error loading latest articles: ${snapshot.error}');
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            setState(() => _worldNewsLoaded = false);
+          });
+          return Text('Error loading world articles: ${snapshot.error}');
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const Text('No latest articles available.');
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            setState(() => _worldNewsLoaded = false);
+          });
+          return const Text('No world articles available.');
         }
+
+        // ✅ mark as loaded when data arrives
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!_worldNewsLoaded) {
+            setState(() => _worldNewsLoaded = true);
+          }
+        });
 
         final articles = snapshot.data!;
 
@@ -140,7 +135,8 @@ class _WorldScreenState extends State<WorldScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => DetailWebTechPage(articleId: article.id),
+                      builder: (context) =>
+                          DetailWebTechPage(articleId: article.id),
                     ),
                   );
                 },
@@ -158,7 +154,8 @@ class _WorldScreenState extends State<WorldScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                         errorWidget: (_, __, ___) =>
-                            Image.asset('assets/images/entertain.png', fit: BoxFit.cover),
+                            Image.asset('assets/images/entertain.png',
+                                fit: BoxFit.cover),
                       ),
                       Container(
                         decoration: BoxDecoration(
@@ -166,7 +163,7 @@ class _WorldScreenState extends State<WorldScreen> {
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
                             colors: [
-                              Colors.black.withOpacity(0.7),
+                              AppColors.imageOverlayDark,
                               Colors.transparent,
                             ],
                           ),
@@ -182,7 +179,7 @@ class _WorldScreenState extends State<WorldScreen> {
                             Text(
                               article.title,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.textFooter,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                                 fontFamily: "Bricolage_Grotesque",
@@ -194,7 +191,7 @@ class _WorldScreenState extends State<WorldScreen> {
                             Text(
                               "${article.author} • ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}",
                               style: const TextStyle(
-                                color: Colors.white70,
+                                color: AppColors.textFooterMuted,
                                 fontSize: 12,
                                 fontFamily: "Bricolage_Grotesque",
                               ),
@@ -209,11 +206,11 @@ class _WorldScreenState extends State<WorldScreen> {
                       : Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.cardBackground,
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: const [
                         BoxShadow(
-                          color: Colors.black12,
+                          color: AppColors.shadow,
                           blurRadius: 4,
                           offset: Offset(0, 2),
                         ),
@@ -229,7 +226,7 @@ class _WorldScreenState extends State<WorldScreen> {
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black,
+                            color: AppColors.textPrimary,
                             fontFamily: 'Bricolage_Grotesque',
                           ),
                         ),
@@ -239,7 +236,7 @@ class _WorldScreenState extends State<WorldScreen> {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
-                            color: Colors.black54,
+                            color: AppColors.textMuted,
                             fontFamily: "Bricolage_Grotesque",
                           ),
                           maxLines: 1,
@@ -253,7 +250,7 @@ class _WorldScreenState extends State<WorldScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 16,
-                              color: Colors.black87,
+                              color: AppColors.textSecondary,
                               fontFamily: 'Bricolage_Grotesque',
                             ),
                           ),
@@ -275,7 +272,7 @@ class _WorldScreenState extends State<WorldScreen> {
 
     return Container(
       width: double.infinity,
-      color: Colors.black,
+      color: AppColors.footerBackground, // ✅ black
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Center(
         child: ConstrainedBox(
@@ -297,7 +294,7 @@ class _WorldScreenState extends State<WorldScreen> {
                       const Text(
                         'CRESCENDO',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.textFooter,
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
@@ -306,7 +303,7 @@ class _WorldScreenState extends State<WorldScreen> {
                       Container(
                         width: double.infinity,
                         height: 0.5,
-                        color: Colors.white54,
+                        color: AppColors.textFooterMuted,
                       ),
                       const SizedBox(height: 24),
                       Row(
@@ -315,7 +312,7 @@ class _WorldScreenState extends State<WorldScreen> {
                           Row(
                             children: [
                               const Icon(Icons.water_drop,
-                                  color: Colors.white54, size: 16),
+                                  color: AppColors.textFooterMuted, size: 16),
                               const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () =>
@@ -323,7 +320,7 @@ class _WorldScreenState extends State<WorldScreen> {
                                 child: const Text(
                                   'Copyright © 2025 - crescendo',
                                   style: TextStyle(
-                                    color: Colors.white70,
+                                    color: AppColors.textFooterMuted,
                                     fontSize: 12,
                                     decoration: TextDecoration.underline,
                                   ),
@@ -335,28 +332,36 @@ class _WorldScreenState extends State<WorldScreen> {
                             children: [
                               GestureDetector(
                                 onTap: () async {
-                                  const url = 'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
+                                  const url =
+                                      'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
+                                    await launchUrl(Uri.parse(url),
+                                        mode:
+                                        LaunchMode.externalApplication);
                                   }
                                 },
-                                child: SvgPicture.asset('assets/images/insta.svg',
-                                    height: 20, color: Colors.white),
+                                child: SvgPicture.asset(
+                                  'assets/images/insta.svg',
+                                  height: 20,
+                                  color: AppColors.textFooter,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () async {
-                                  const url = 'https://x.com/asim_awan955194';
+                                  const url =
+                                      'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
+                                    await launchUrl(Uri.parse(url),
+                                        mode:
+                                        LaunchMode.externalApplication);
                                   }
                                 },
-                                child: SvgPicture.asset('assets/images/x.svg',
-                                    height: 16, color: Colors.white),
+                                child: SvgPicture.asset(
+                                  'assets/images/x.svg',
+                                  height: 16,
+                                  color: AppColors.textFooter,
+                                ),
                               ),
                             ],
                           ),
@@ -366,14 +371,14 @@ class _WorldScreenState extends State<WorldScreen> {
                       Container(
                         width: double.infinity,
                         height: 0.5,
-                        color: Colors.white38,
+                        color: AppColors.textFooterMuted,
                       ),
                     ],
                   ),
                 ),
               ),
 
-              // CENTER COLUMN 1
+              // CENTER COLUMNS
               Padding(
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
@@ -399,7 +404,6 @@ class _WorldScreenState extends State<WorldScreen> {
                 ),
               ),
 
-              // CENTER COLUMN 2
               Padding(
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
@@ -434,11 +438,13 @@ class _WorldScreenState extends State<WorldScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.email, color: Colors.white70, size: 16),
+                        Icon(Icons.email,
+                            color: AppColors.textFooterMuted, size: 16),
                         SizedBox(width: 8),
                         Text(
                           'lumencluster@gmail.com',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style: TextStyle(
+                              color: AppColors.textFooterMuted, fontSize: 13),
                         ),
                       ],
                     ),
@@ -446,11 +452,13 @@ class _WorldScreenState extends State<WorldScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.phone, color: Colors.white70, size: 16),
+                        Icon(Icons.phone,
+                            color: AppColors.textFooterMuted, size: 16),
                         SizedBox(width: 8),
                         Text(
                           '+447940935860',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style: TextStyle(
+                              color: AppColors.textFooterMuted, fontSize: 13),
                         ),
                       ],
                     ),
@@ -463,9 +471,8 @@ class _WorldScreenState extends State<WorldScreen> {
       ),
     );
   }
-
-
 }
+
 class FooterCategory extends StatelessWidget {
   final String text;
   final VoidCallback onTap;
@@ -477,14 +484,12 @@ class FooterCategory extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4), // spacing between items
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(
           text,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: const TextStyle(color: AppColors.textFooter, fontSize: 13),
         ),
       ),
     );
   }
 }
-
-

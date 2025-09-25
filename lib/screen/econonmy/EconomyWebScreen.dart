@@ -1,12 +1,9 @@
-import 'package:article_news/model/english.dart';
-import 'package:article_news/repository/EconomyRepository.dart'; // Assume you have this repo
+import 'package:article_news/repository/EconomyRepository.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../model/economy.dart'; // Your Economy model
-import '../detail/detailScreen.dart';
 import '../detail/detailWebScreen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -16,9 +13,12 @@ class EconomyWebScreen extends StatefulWidget {
   @override
   State<EconomyWebScreen> createState() => _EconomyScreenState();
 }
+
 class _EconomyScreenState extends State<EconomyWebScreen> {
   late Future<List<Economy>> _economyNewsFuture;
-  final ScrollController _scrollController = ScrollController(); // ✅ Step 1
+  final ScrollController _scrollController = ScrollController();
+
+  bool _economyNewsLoaded = false; // ✅ Track when articles are loaded
 
   @override
   void initState() {
@@ -30,13 +30,13 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: PrimaryScrollController( // ✅ Step 2
+      body: PrimaryScrollController(
         controller: _scrollController,
         child: ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(scrollbars: true),
-          child: Focus( // ✅ Step 4
+          child: Focus(
             autofocus: true,
-            child: SingleChildScrollView( // ✅ Step 3
+            child: SingleChildScrollView(
               controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Container(
@@ -44,7 +44,7 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    colors: [Colors.white, Colors.white],
                     stops: [0.22, 0.22],
                   ),
                 ),
@@ -60,14 +60,14 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                           Text(
                             'Economy News',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: Colors.black,
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(height: 4),
                           Divider(
-                            color: Colors.white70,
+                            color: Colors.black,
                             thickness: 1,
                             endIndent: 0,
                           ),
@@ -75,9 +75,13 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                       ),
                     ),
 
+                    // Articles
                     _buildEconomyArticles(),
+
                     const SizedBox(height: 24),
-                    _buildFooter(context),
+
+                    // ✅ Show footer only when loaded
+                    if (_economyNewsLoaded) _buildFooter(context),
                   ],
                 ),
               ),
@@ -87,7 +91,6 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
       ),
     );
   }
-
 
   Widget _buildEconomyArticles() {
     return FutureBuilder<List<Economy>>(
@@ -99,6 +102,15 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
           return Text('Error loading economy articles: ${snapshot.error}');
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Text('No economy articles available.');
+        }
+
+        // ✅ Mark as loaded when data arrives
+        if (!_economyNewsLoaded) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            setState(() {
+              _economyNewsLoaded = true;
+            });
+          });
         }
 
         final articles = snapshot.data!;
@@ -117,137 +129,70 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
             ),
             itemBuilder: (context, index) {
               final article = articles[index];
-              final inGroupIndex = index % 6;
-              final showImageLayout = inGroupIndex < 3;
 
               return GestureDetector(
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => DetailWebTechPage(articleId: article.id),
+                      builder: (context) =>
+                          DetailWebTechPage(articleId: article.id),
                     ),
                   );
                 },
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: showImageLayout
-                      ? Stack(
-                    fit: StackFit.expand,
-                    alignment: Alignment.bottomLeft,
-                    children: [
-                      CachedNetworkImage(
-                        imageUrl: article.imageUrl,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => const Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        errorWidget: (_, __, ___) => Image.asset(
-                          'assets/images/back.png',
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: [
-                              Colors.black.withOpacity(0.7),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              article.title,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                fontFamily: "Bricolage_Grotesque",
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              "${article.author} • ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}",
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                                fontFamily: "Bricolage_Grotesque",
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFDFDFD),
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 4,
+                        offset: Offset(0, 2),
                       ),
                     ],
-                  )
-                      : Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black12,
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        article.title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                          fontFamily: 'Bricolage_Grotesque',
                         ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          article.title,
-                          maxLines: 3,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'By ${article.author}    ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black54,
+                          fontFamily: "Bricolage_Grotesque",
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: Text(
+                          article.content,
+                          maxLines: 4,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
+                            fontSize: 16,
+                            color: Colors.black87,
                             fontFamily: 'Bricolage_Grotesque',
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'By ${article.author}    ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: Colors.black54,
-                            fontFamily: "Bricolage_Grotesque",
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          height: 60, // Adjust height to keep it neat
-                          child: Text(
-                            article.content,
-                            maxLines: 4,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.black87,
-                              fontFamily: 'Bricolage_Grotesque',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -323,11 +268,11 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                             children: [
                               GestureDetector(
                                 onTap: () async {
-                                  const url = 'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
+                                  const url =
+                                      'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
+                                    await launchUrl(Uri.parse(url),
+                                        mode: LaunchMode.externalApplication);
                                   }
                                 },
                                 child: SvgPicture.asset('assets/images/insta.svg',
@@ -338,9 +283,8 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                                 onTap: () async {
                                   const url = 'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
+                                    await launchUrl(Uri.parse(url),
+                                        mode: LaunchMode.externalApplication);
                                   }
                                 },
                                 child: SvgPicture.asset('assets/images/x.svg',
@@ -394,7 +338,7 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FooterCategory(
-                      text: 'Travel',
+                      text: 'Editorial',
                       onTap: () => Navigator.pushNamed(context, '/travel'),
                     ),
                     FooterCategory(
@@ -451,8 +395,6 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
       ),
     );
   }
-
-
 }
 
 class FooterCategory extends StatelessWidget {
@@ -466,7 +408,7 @@ class FooterCategory extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4), // spacing between items
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(
           text,
           style: const TextStyle(color: Colors.white, fontSize: 13),

@@ -108,7 +108,7 @@ class _TravelScreenState extends State<TravelScreen> {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8.0),
                 child: Text(
-                  'Travel Articles',
+                  'Editorial Articles',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -194,7 +194,7 @@ class TravelList extends StatelessWidget {
                               Text(
                                 article.name,
                                 style: const TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 10,
                                   color: Colors.grey,
                                   fontWeight: FontWeight.w500,
                                   fontFamily: "Bricolage_Grotesque",
@@ -207,7 +207,7 @@ class TravelList extends StatelessWidget {
                             article.title,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                              fontSize: 14,
                               fontFamily: "Bricolage_Grotesque",
                               decoration: TextDecoration.underline,
                             ),
@@ -220,7 +220,7 @@ class TravelList extends StatelessWidget {
                               Text(
                                 'By ${article.author}',
                                 style: const TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 10,
                                   color: Colors.grey,
                                   fontFamily: "Bricolage_Grotesque",
                                 ),
@@ -229,7 +229,7 @@ class TravelList extends StatelessWidget {
                               Text(
                                 _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
                                 style: const TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 10,
                                   color: Colors.grey,
                                   fontFamily: "Bricolage_Grotesque",
                                 ),

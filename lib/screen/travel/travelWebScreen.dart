@@ -3,11 +3,31 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../model/travel.dart';
-import '../detail/detailScreen.dart';
 import '../detail/detailWebScreen.dart';
-import 'package:url_launcher/url_launcher.dart';
+
+/// Shared Color Theme
+class AppColors {
+  // Backgrounds
+  static const Color primaryBackground = Colors.white;
+  static const Color cardBackground = Color(0xFFFDFDFD);
+  static const Color footerBackground = Colors.black;
+
+  // Text
+  static const Color textPrimary = Colors.black;
+  static const Color textSecondary = Colors.black87;
+  static const Color textMuted = Colors.black54;
+  static const Color textFooter = Colors.white;
+  static const Color textFooterMuted = Colors.white70;
+
+  // Overlays
+  static Color imageOverlayDark = Colors.black.withOpacity(0.7);
+
+  // Shadows
+  static const Color shadow = Colors.black12;
+}
 
 class TravelWebScreen extends StatefulWidget {
   const TravelWebScreen({super.key});
@@ -18,7 +38,7 @@ class TravelWebScreen extends StatefulWidget {
 
 class _TravelScreenState extends State<TravelWebScreen> {
   late Future<List<Travel>> _travelNewsFuture;
-  final ScrollController _scrollController = ScrollController(); // Added scroll controller
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -29,22 +49,22 @@ class _TravelScreenState extends State<TravelWebScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: PrimaryScrollController( // Enables keyboard scrolling
+      backgroundColor: AppColors.footerBackground,
+      body: PrimaryScrollController(
         controller: _scrollController,
         child: ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(scrollbars: true),
           child: Focus(
-            autofocus: true, // Required for keyboard event focus
+            autofocus: true,
             child: SingleChildScrollView(
-              controller: _scrollController, // Attach controller
+              controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    colors: [AppColors.primaryBackground, AppColors.primaryBackground],
                     stops: [0.22, 0.22],
                   ),
                 ),
@@ -60,13 +80,13 @@ class _TravelScreenState extends State<TravelWebScreen> {
                           Text(
                             'Editorial News',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(height: 3),
-                          Divider(color: Colors.white70, thickness: 1),
+                          SizedBox(height: 4),
+                          Divider(color: Colors.black, thickness: 1),
                         ],
                       ),
                     ),
@@ -83,8 +103,6 @@ class _TravelScreenState extends State<TravelWebScreen> {
     );
   }
 
-
-
   Widget _buildTravelArticles() {
     return FutureBuilder<List<Travel>>(
       future: _travelNewsFuture,
@@ -100,15 +118,15 @@ class _TravelScreenState extends State<TravelWebScreen> {
         final articles = snapshot.data!;
 
         return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 30),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
           child: GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: articles.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
               childAspectRatio: 5 / 3.5,
             ),
             itemBuilder: (context, index) {
@@ -126,7 +144,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                   );
                 },
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                   child: showImageLayout
                       ? Stack(
                     fit: StackFit.expand,
@@ -149,14 +167,14 @@ class _TravelScreenState extends State<TravelWebScreen> {
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
                             colors: [
-                              Colors.black.withOpacity(0.7),
+                              AppColors.imageOverlayDark,
                               Colors.transparent,
                             ],
                           ),
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.all(6.0),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,20 +183,20 @@ class _TravelScreenState extends State<TravelWebScreen> {
                             Text(
                               article.title,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.textFooter,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                                fontSize: 15,
                                 fontFamily: "Bricolage_Grotesque",
                               ),
-                              maxLines: 2,
+                              maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               "${article.author} • ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}",
                               style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
+                                color: AppColors.textFooterMuted,
+                                fontSize: 15,
                                 fontFamily: "Bricolage_Grotesque",
                               ),
                               maxLines: 1,
@@ -190,13 +208,13 @@ class _TravelScreenState extends State<TravelWebScreen> {
                     ],
                   )
                       : Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
+                      color: AppColors.cardBackground,
+                      borderRadius: BorderRadius.circular(10),
                       boxShadow: const [
                         BoxShadow(
-                          color: Colors.black12,
+                          color: AppColors.shadow,
                           blurRadius: 4,
                           offset: Offset(0, 2),
                         ),
@@ -207,37 +225,36 @@ class _TravelScreenState extends State<TravelWebScreen> {
                       children: [
                         Text(
                           article.title,
-                          maxLines: 3,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 18,
+                            fontSize: 17,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black,
+                            color: AppColors.textPrimary,
                             fontFamily: 'Bricolage_Grotesque',
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         Text(
-                          'By ${article.author}    ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}',
+                          'By ${article.author}   ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}',
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: 15,
                             fontWeight: FontWeight.w400,
-                            color: Colors.black54,
+                            color: AppColors.textMuted,
                             fontFamily: "Bricolage_Grotesque",
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          height: 60,
+                        const SizedBox(height: 6),
+                        Flexible(
                           child: Text(
                             article.content,
-                            maxLines: 4,
+                            maxLines: 7,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.black87,
+                              fontSize: 15,
+                              color: AppColors.textSecondary,
                               fontFamily: 'Bricolage_Grotesque',
                             ),
                           ),
@@ -259,7 +276,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
 
     return Container(
       width: double.infinity,
-      color: Colors.black,
+      color: AppColors.footerBackground,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Center(
         child: ConstrainedBox(
@@ -281,7 +298,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                       const Text(
                         'CRESCENDO',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.textFooter,
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
@@ -290,7 +307,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                       Container(
                         width: double.infinity,
                         height: 0.5,
-                        color: Colors.white54,
+                        color: AppColors.textFooterMuted,
                       ),
                       const SizedBox(height: 24),
                       Row(
@@ -299,7 +316,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                           Row(
                             children: [
                               const Icon(Icons.water_drop,
-                                  color: Colors.white54, size: 16),
+                                  color: AppColors.textFooterMuted, size: 16),
                               const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () =>
@@ -307,7 +324,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                                 child: const Text(
                                   'Copyright © 2025 - crescendo',
                                   style: TextStyle(
-                                    color: Colors.white70,
+                                    color: AppColors.textFooterMuted,
                                     fontSize: 12,
                                     decoration: TextDecoration.underline,
                                   ),
@@ -319,28 +336,28 @@ class _TravelScreenState extends State<TravelWebScreen> {
                             children: [
                               GestureDetector(
                                 onTap: () async {
-                                  const url = 'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
+                                  const url =
+                                      'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
+                                    await launchUrl(Uri.parse(url),
+                                        mode: LaunchMode.externalApplication);
                                   }
                                 },
                                 child: SvgPicture.asset('assets/images/insta.svg',
-                                    height: 20, color: Colors.white),
+                                    height: 20, color: AppColors.textFooter),
                               ),
                               const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () async {
-                                  const url = 'https://x.com/asim_awan955194';
+                                  const url =
+                                      'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
+                                    await launchUrl(Uri.parse(url),
+                                        mode: LaunchMode.externalApplication);
                                   }
                                 },
                                 child: SvgPicture.asset('assets/images/x.svg',
-                                    height: 16, color: Colors.white),
+                                    height: 16, color: AppColors.textFooter),
                               ),
                             ],
                           ),
@@ -350,7 +367,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                       Container(
                         width: double.infinity,
                         height: 0.5,
-                        color: Colors.white38,
+                        color: AppColors.textFooterMuted,
                       ),
                     ],
                   ),
@@ -414,27 +431,31 @@ class _TravelScreenState extends State<TravelWebScreen> {
                 padding: const EdgeInsets.only(top: 40),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: const [
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.email, color: Colors.white70, size: 16),
+                      children: [
+                        Icon(Icons.email,
+                            color: AppColors.textFooterMuted, size: 16),
                         SizedBox(width: 8),
                         Text(
                           'lumencluster@gmail.com',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style: TextStyle(
+                              color: AppColors.textFooterMuted, fontSize: 13),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.phone, color: Colors.white70, size: 16),
+                      children: [
+                        Icon(Icons.phone,
+                            color: AppColors.textFooterMuted, size: 16),
                         SizedBox(width: 8),
                         Text(
                           '+447940935860',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style: TextStyle(
+                              color: AppColors.textFooterMuted, fontSize: 13),
                         ),
                       ],
                     ),
@@ -460,10 +481,10 @@ class FooterCategory extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4), // spacing between items
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(
           text,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: const TextStyle(color: AppColors.textFooter, fontSize: 13),
         ),
       ),
     );

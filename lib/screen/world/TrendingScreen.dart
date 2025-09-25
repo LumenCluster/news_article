@@ -47,7 +47,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       case 'Economy':
         Navigator.pushNamed(context, '/economy');
         break;
-      case 'Travel':
+      case 'Editorial':
         Navigator.pushNamed(context, '/travel');
         break;
       case 'Bookmark':
@@ -168,18 +168,25 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(12.0),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child:
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center, // was start
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(12.0),
-                                child: Image.network(
-                                  notification.imageUrl,
+                                child: SizedBox(
                                   width: 60,
                                   height: 60,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                  const Icon(Icons.broken_image, size: 60),
+                                  child: Image.network(
+                                    notification.imageUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) => const Center(
+                                      child: Icon(
+                                        Icons.broken_image,
+                                        size: 60, // smaller so it can center
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -194,7 +201,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                         Text(
                                           notification.name,
                                           style: const TextStyle(
-                                              fontSize: 12, color: Color(0xFF6C6C6C)),
+                                            fontSize: 12,
+                                            color: Color(0xFF6C6C6C),
+                                          ),
                                         ),
                                         const Spacer(),
                                         Text(
@@ -204,7 +213,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                             color: Color(0xFF6C6C6C),
                                           ),
                                         ),
-
                                       ],
                                     ),
                                     const SizedBox(height: 8),
@@ -222,7 +230,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                     Text(
                                       'By ${notification.author}',
                                       style: const TextStyle(
-                                          fontSize: 12, color: Color(0xFF6C6C6C)),
+                                        fontSize: 12,
+                                        color: Color(0xFF6C6C6C),
+                                      ),
                                     ),
                                   ],
                                 ),

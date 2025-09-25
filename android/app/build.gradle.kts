@@ -34,8 +34,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         ndkVersion = "25.1.8937393" // or higher
 
-        versionCode = 6
-        versionName = "1.0.5"
+        versionCode = 7
+        versionName = "1.0.6"
     }
 
     signingConfigs {

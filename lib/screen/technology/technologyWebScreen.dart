@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../model/technology.dart'; // Your Technology model
 import '../../repository/TechnologyRepository.dart'; // Your Technology repo
-import '../detail/detailScreen.dart';
 import '../detail/detailWebScreen.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../travel/travelWebScreen.dart';
 
 class TechnologyWebScreen extends StatefulWidget {
   const TechnologyWebScreen({super.key});
@@ -15,9 +15,10 @@ class TechnologyWebScreen extends StatefulWidget {
   @override
   State<TechnologyWebScreen> createState() => _TechnologyScreenState();
 }
+
 class _TechnologyScreenState extends State<TechnologyWebScreen> {
   late Future<List<Technology>> _techNewsFuture;
-  final ScrollController _scrollController = ScrollController(); // Add scroll controller
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -28,23 +29,23 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: PrimaryScrollController( // Enables keyboard scrolling
+      backgroundColor: AppColors.primaryBackground,
+      body: PrimaryScrollController(
         controller: _scrollController,
         child: ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(scrollbars: true),
           child: Focus(
-            autofocus: true, // Ensures widget can capture keyboard events
+            autofocus: true,
             child: SingleChildScrollView(
-              controller: _scrollController, // Attach scroll controller
+              controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black, Color(0xFFF2F2F2)],
-                    stops: [0.22, 0.22],
+                    colors: [AppColors.primaryBackground, AppColors.primaryBackground],
+                    stops: const [0.22, 0.22],
                   ),
                 ),
                 child: Column(
@@ -55,17 +56,17 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Travel News', // You may want to update this to 'Technology News'
+                        children: [
+                          const Text(
+                            'Technology News',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(height: 4),
-                          Divider(color: Colors.white70, thickness: 1),
+                          Divider(color: Colors.black, thickness: 1),
                         ],
                       ),
                     ),
@@ -81,8 +82,6 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
       ),
     );
   }
-
-
 
   Widget _buildTechArticles() {
     return FutureBuilder<List<Technology>>(
@@ -120,7 +119,8 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => DetailWebTechPage(articleId: article.id),
+                      builder: (context) =>
+                          DetailWebTechPage(articleId: article.id),
                     ),
                   );
                 },
@@ -148,7 +148,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
                             colors: [
-                              Colors.black.withOpacity(0.7),
+                              AppColors.imageOverlayDark,
                               Colors.transparent,
                             ],
                           ),
@@ -164,7 +164,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                             Text(
                               article.title,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.textFooter,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                                 fontFamily: "Bricolage_Grotesque",
@@ -176,7 +176,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                             Text(
                               "${article.author} • ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}",
                               style: const TextStyle(
-                                color: Colors.white70,
+                                color: AppColors.textFooterMuted,
                                 fontSize: 12,
                                 fontFamily: "Bricolage_Grotesque",
                               ),
@@ -191,11 +191,11 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                       : Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.cardBackground,
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: const [
                         BoxShadow(
-                          color: Colors.black12,
+                          color: AppColors.shadow,
                           blurRadius: 4,
                           offset: Offset(0, 2),
                         ),
@@ -211,7 +211,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black,
+                            color: AppColors.textPrimary,
                             fontFamily: 'Bricolage_Grotesque',
                           ),
                         ),
@@ -221,7 +221,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
-                            color: Colors.black54,
+                            color: AppColors.textMuted,
                             fontFamily: "Bricolage_Grotesque",
                           ),
                           maxLines: 1,
@@ -236,7 +236,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 16,
-                              color: Colors.black87,
+                              color: AppColors.textSecondary,
                               fontFamily: 'Bricolage_Grotesque',
                             ),
                           ),
@@ -258,7 +258,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
 
     return Container(
       width: double.infinity,
-      color: Colors.black,
+      color: AppColors.footerBackground,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Center(
         child: ConstrainedBox(
@@ -280,7 +280,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                       const Text(
                         'CRESCENDO',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.textFooter,
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
@@ -289,7 +289,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                       Container(
                         width: double.infinity,
                         height: 0.5,
-                        color: Colors.white54,
+                        color: AppColors.textFooterMuted,
                       ),
                       const SizedBox(height: 24),
                       Row(
@@ -298,7 +298,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                           Row(
                             children: [
                               const Icon(Icons.water_drop,
-                                  color: Colors.white54, size: 16),
+                                  color: AppColors.textFooterMuted, size: 16),
                               const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () =>
@@ -306,7 +306,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                                 child: const Text(
                                   'Copyright © 2025 - crescendo',
                                   style: TextStyle(
-                                    color: Colors.white70,
+                                    color: AppColors.textFooterMuted,
                                     fontSize: 12,
                                     decoration: TextDecoration.underline,
                                   ),
@@ -318,28 +318,33 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                             children: [
                               GestureDetector(
                                 onTap: () async {
-                                  const url = 'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
+                                  const url =
+                                      'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
+                                    await launchUrl(Uri.parse(url),
+                                        mode: LaunchMode.externalApplication);
                                   }
                                 },
-                                child: SvgPicture.asset('assets/images/insta.svg',
-                                    height: 20, color: Colors.white),
+                                child: SvgPicture.asset(
+                                  'assets/images/insta.svg',
+                                  height: 20,
+                                  color: AppColors.textFooter,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () async {
                                   const url = 'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
+                                    await launchUrl(Uri.parse(url),
+                                        mode: LaunchMode.externalApplication);
                                   }
                                 },
-                                child: SvgPicture.asset('assets/images/x.svg',
-                                    height: 16, color: Colors.white),
+                                child: SvgPicture.asset(
+                                  'assets/images/x.svg',
+                                  height: 16,
+                                  color: AppColors.textFooter,
+                                ),
                               ),
                             ],
                           ),
@@ -349,7 +354,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                       Container(
                         width: double.infinity,
                         height: 0.5,
-                        color: Colors.white38,
+                        color: AppColors.textFooterMuted,
                       ),
                     ],
                   ),
@@ -389,7 +394,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FooterCategory(
-                      text: 'Travel',
+                      text: 'Editorial',
                       onTap: () => Navigator.pushNamed(context, '/travel'),
                     ),
                     FooterCategory(
@@ -413,27 +418,27 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                 padding: const EdgeInsets.only(top: 40),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: const [
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.email, color: Colors.white70, size: 16),
+                      children: [
+                        Icon(Icons.email, color: AppColors.textFooterMuted, size: 16),
                         SizedBox(width: 8),
                         Text(
                           'lumencluster@gmail.com',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style: TextStyle(color: AppColors.textFooterMuted, fontSize: 13),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.phone, color: Colors.white70, size: 16),
+                      children: [
+                        Icon(Icons.phone, color: AppColors.textFooterMuted, size: 16),
                         SizedBox(width: 8),
                         Text(
                           '+447940935860',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style: TextStyle(color: AppColors.textFooterMuted, fontSize: 13),
                         ),
                       ],
                     ),
@@ -459,10 +464,10 @@ class FooterCategory extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4), // spacing between items
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(
           text,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: const TextStyle(color: AppColors.textFooter, fontSize: 13),
         ),
       ),
     );

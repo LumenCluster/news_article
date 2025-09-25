@@ -8,6 +8,8 @@ import '../../model/SportsModel.dart';
 import '../detail/detailWebScreen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../travel/travelWebScreen.dart';
+
 class SportsWebScreen extends StatefulWidget {
   const SportsWebScreen({super.key});
 
@@ -43,13 +45,14 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    colors: [Colors.white, Colors.white],
                     stops: [0.22, 0.22],
                   ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Header
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 40, 16, 8),
                       child: Column(
@@ -58,13 +61,13 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                           Text(
                             'Sports News',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: Colors.black,
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(height: 4),
-                          Divider(color: Colors.white, thickness: 1),
+                          Divider(color: Colors.black, thickness: 1),
                         ],
                       ),
                     ),
@@ -105,7 +108,7 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
               crossAxisCount: 3,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 5 / 3.5, // Keep original height ratio
+              childAspectRatio: 5 / 3.5,
             ),
             itemBuilder: (context, index) {
               final article = articles[index];
@@ -117,7 +120,8 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => DetailWebTechPage(articleId: article.id),
+                      builder: (context) =>
+                          DetailWebTechPage(articleId: article.id),
                     ),
                   );
                 },
@@ -132,7 +136,8 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                         imageUrl: article.imageUrl,
                         fit: BoxFit.cover,
                         placeholder: (_, __) => const Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child:
+                          CircularProgressIndicator(strokeWidth: 2),
                         ),
                         errorWidget: (_, __, ___) => Image.asset(
                           'assets/images/back.png',
@@ -188,7 +193,7 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                       : Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: const Color(0xFFFDFDFD), // ✅ updated
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: const [
                         BoxShadow(
@@ -247,13 +252,19 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
       },
     );
   }
-
   Widget _buildFooter(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
 
+    void _navigateSmooth(String route) {
+      final currentRoute = ModalRoute.of(context)?.settings.name;
+      if (currentRoute != route) {
+        Navigator.of(context).pushNamedAndRemoveUntil(route, (r) => false);
+      }
+    }
+
     return Container(
       width: double.infinity,
-      color: Colors.black,
+      color: AppColors.footerBackground,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Center(
         child: ConstrainedBox(
@@ -264,6 +275,7 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
             spacing: 40,
             runSpacing: 24,
             children: [
+              // LEFT COLUMN
               SizedBox(
                 width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
@@ -274,27 +286,32 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                       const Text(
                         'CRESCENDO',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.textFooter,
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 24),
-                      Container(height: 0.5, color: Colors.white54),
+                      Container(
+                        width: double.infinity,
+                        height: 0.5,
+                        color: AppColors.textFooterMuted,
+                      ),
                       const SizedBox(height: 24),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.water_drop, color: Colors.white54, size: 16),
+                              const Icon(Icons.water_drop,
+                                  color: AppColors.textFooterMuted, size: 16),
                               const SizedBox(width: 8),
-                              GestureDetector(
-                                onTap: () => Navigator.pushNamed(context, '/copyright'),
+                              InkWell(
+                                onTap: () => _navigateSmooth('/copyright'),
                                 child: const Text(
                                   'Copyright © 2025 - crescendo',
                                   style: TextStyle(
-                                    color: Colors.white70,
+                                    color: AppColors.textFooterMuted,
                                     fontSize: 12,
                                     decoration: TextDecoration.underline,
                                   ),
@@ -306,57 +323,78 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                             children: [
                               GestureDetector(
                                 onTap: () async {
-                                  const url = 'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
+                                  const url =
+                                      'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                                    await launchUrl(Uri.parse(url),
+                                        mode: LaunchMode.externalApplication);
                                   }
                                 },
-                                child: SvgPicture.asset('assets/images/insta.svg', height: 20, color: Colors.white),
+                                child: SvgPicture.asset(
+                                  'assets/images/insta.svg',
+                                  height: 20,
+                                  color: AppColors.textFooter,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () async {
                                   const url = 'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                                    await launchUrl(Uri.parse(url),
+                                        mode: LaunchMode.externalApplication);
                                   }
                                 },
-                                child: SvgPicture.asset('assets/images/x.svg', height: 16, color: Colors.white),
+                                child: SvgPicture.asset(
+                                  'assets/images/x.svg',
+                                  height: 16,
+                                  color: AppColors.textFooter,
+                                ),
                               ),
                             ],
                           ),
                         ],
                       ),
                       const SizedBox(height: 16),
-                      Container(height: 0.5, color: Colors.white38),
+                      Container(
+                        width: double.infinity,
+                        height: 0.5,
+                        color: AppColors.textFooterMuted,
+                      ),
                     ],
                   ),
                 ),
               ),
+
+              // CENTER COLUMN 1
               Padding(
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FooterCategory(text: 'Home', onTap: () => Navigator.pushNamed(context, '/home')),
-                    FooterCategory(text: 'World', onTap: () => Navigator.pushNamed(context, '/world')),
-                    FooterCategory(text: 'Economy', onTap: () => Navigator.pushNamed(context, '/economy')),
-                    FooterCategory(text: 'Science & Tech', onTap: () => Navigator.pushNamed(context, '/science')),
+                    FooterCategory(text: 'Home', route: '/home'),
+                    FooterCategory(text: 'World', route: '/world'),
+                    FooterCategory(text: 'Economy', route: '/economy'),
+                    FooterCategory(text: 'Science & Tech', route: '/science'),
                   ],
                 ),
               ),
+
+              // CENTER COLUMN 2
               Padding(
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FooterCategory(text: 'Travel', onTap: () => Navigator.pushNamed(context, '/travel')),
-                    FooterCategory(text: 'Sports', onTap: () => Navigator.pushNamed(context, '/sports')),
-                    FooterCategory(text: 'Privacy Policy', onTap: () => Navigator.pushNamed(context, '/privacy')),
-                    FooterCategory(text: 'Contact Us', onTap: () => Navigator.pushNamed(context, '/contact')),
+                    FooterCategory(text: 'Editorial', route: '/travel'),
+                    FooterCategory(text: 'Sports', route: '/sports'),
+                    FooterCategory(text: 'Privacy Policy', route: '/privacy'),
+                    FooterCategory(text: 'Contact Us', route: '/contact'),
                   ],
                 ),
               ),
+
+              // RIGHT COLUMN
               Padding(
                 padding: const EdgeInsets.only(top: 40),
                 child: Column(
@@ -365,18 +403,28 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.email, color: Colors.white70, size: 16),
+                        Icon(Icons.email,
+                            color: AppColors.textFooterMuted, size: 16),
                         SizedBox(width: 8),
-                        Text('lumencluster@gmail.com', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                        Text(
+                          'lumencluster@gmail.com',
+                          style: TextStyle(
+                              color: AppColors.textFooterMuted, fontSize: 13),
+                        ),
                       ],
                     ),
                     SizedBox(height: 8),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.phone, color: Colors.white70, size: 16),
+                        Icon(Icons.phone,
+                            color: AppColors.textFooterMuted, size: 16),
                         SizedBox(width: 8),
-                        Text('+447940935860', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                        Text(
+                          '+447940935860',
+                          style: TextStyle(
+                              color: AppColors.textFooterMuted, fontSize: 13),
+                        ),
                       ],
                     ),
                   ],
@@ -388,21 +436,41 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
       ),
     );
   }
+
 }
 
 class FooterCategory extends StatelessWidget {
   final String text;
-  final VoidCallback onTap;
+  final String route;
 
-  const FooterCategory({super.key, required this.text, required this.onTap});
+  const FooterCategory({
+    super.key,
+    required this.text,
+    required this.route,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 13)),
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () {
+          final currentRoute = ModalRoute.of(context)?.settings.name;
+          if (currentRoute != route) {
+            Navigator.of(context).pushNamedAndRemoveUntil(route, (r) => false);
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text(
+            text,
+            style: const TextStyle(
+              color: AppColors.textFooter,
+              fontSize: 13,
+              fontFamily: "Bricolage_Grotesque",
+            ),
+          ),
+        ),
       ),
     );
   }

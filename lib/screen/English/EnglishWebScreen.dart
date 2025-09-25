@@ -29,22 +29,22 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: PrimaryScrollController( // ✅ enables keyboard scrolling
+      backgroundColor: Colors.white,
+      body: PrimaryScrollController(
         controller: _scrollController,
         child: ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(scrollbars: true),
           child: Focus(
-            autofocus: true, // ✅ required for keyboard interaction
+            autofocus: true,
             child: SingleChildScrollView(
-              controller: _scrollController, // ✅ attach controller
+              controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    colors: [Colors.white, Colors.white],
                     stops: [0.22, 0.22],
                   ),
                 ),
@@ -60,13 +60,13 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
                           Text(
                             'English News',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: Colors.black,
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(height: 4),
-                          Divider(color: Colors.white70, thickness: 1),
+                          Divider(color: Colors.black, thickness: 1),
                         ],
                       ),
                     ),
@@ -192,7 +192,7 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
                       : Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: const Color(0xFFFDFDFD), // ✅ bg set to #FDFDFD
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: const [
                         BoxShadow(
@@ -390,7 +390,7 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FooterCategory(
-                      text: 'Travel',
+                      text: 'Editorial',
                       onTap: () => Navigator.pushNamed(context, '/travel'),
                     ),
                     FooterCategory(

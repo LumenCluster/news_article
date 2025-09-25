@@ -5,7 +5,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../model/entertainment.dart';
-import '../detail/detailScreen.dart';
 import '../detail/detailWebScreen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -18,7 +17,10 @@ class EntertainmentWebScreen extends StatefulWidget {
 
 class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
   late Future<List<Entertainment>> _entertainmentNewsFuture;
-  final ScrollController _scrollController = ScrollController(); // Scroll controller added
+  final ScrollController _scrollController = ScrollController();
+  int activeTabIndex = 0;
+  final TextEditingController _searchController = TextEditingController();
+  bool _isSearching = false;
 
   @override
   void initState() {
@@ -30,12 +32,12 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: PrimaryScrollController( // Enables keyboard scroll
+      body: PrimaryScrollController(
         controller: _scrollController,
         child: ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(scrollbars: true),
           child: Focus(
-            autofocus: true, // Ensures focus for keyboard input
+            autofocus: true,
             child: SingleChildScrollView(
               controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -44,7 +46,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black, Color(0xFFF2F2F2)],
+                    colors: [Colors.white, Colors.white], // ✅ same as Economy
                     stops: [0.22, 0.22],
                   ),
                 ),
@@ -60,19 +62,22 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                           Text(
                             'Entertainment News',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: Colors.black, // ✅ black text
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(height: 4),
-                          Divider(color: Colors.white70, thickness: 1),
+                          Divider(
+                            color: Colors.black, // ✅ black divider
+                            thickness: 1,
+                          ),
                         ],
                       ),
                     ),
                     _buildEntertainmentArticles(),
                     const SizedBox(height: 24),
-                    _buildFooter(context),
+                    _buildFooter(context, _navigateToTab), // 👈 pass callback here(context),
                   ],
                 ),
               ),
@@ -82,8 +87,6 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
       ),
     );
   }
-
-
 
   Widget _buildEntertainmentArticles() {
     return FutureBuilder<List<Entertainment>>(
@@ -137,8 +140,10 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                           ? CachedNetworkImage(
                         imageUrl: article.imageUrl!,
                         fit: BoxFit.cover,
-                        placeholder: (context, url) => const Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                        placeholder: (context, url) =>
+                        const Center(
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2),
                         ),
                         errorWidget: (context, url, error) =>
                             Image.asset(
@@ -199,7 +204,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                       : Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Color(0xFFFDFDFD), // ✅ same as Economy
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: const [
                         BoxShadow(
@@ -219,7 +224,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black,
+                            color: Colors.black, // ✅ black text
                             fontFamily: 'Bricolage_Grotesque',
                           ),
                         ),
@@ -229,7 +234,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
-                            color: Colors.black54,
+                            color: Colors.black54, // ✅ black54
                             fontFamily: "Bricolage_Grotesque",
                           ),
                           maxLines: 1,
@@ -244,7 +249,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 16,
-                              color: Colors.black87,
+                              color: Colors.black87, // ✅ black87
                               fontFamily: 'Bricolage_Grotesque',
                             ),
                           ),
@@ -261,7 +266,10 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
     );
   }
 
-  Widget _buildFooter(BuildContext context) {
+  Widget _buildFooter(
+      BuildContext context,
+      void Function(int) onNavigateToTab,
+      ) {
     final screenWidth = MediaQuery.of(context).size.width;
 
     return Container(
@@ -277,7 +285,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
             spacing: 40,
             runSpacing: 24,
             children: [
-              // LEFT COLUMN
+              // LEFT COLUMN (unchanged)
               SizedBox(
                 width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
@@ -294,30 +302,21 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      Container(
-                        width: double.infinity,
-                        height: 0.5,
-                        color: Colors.white54,
-                      ),
+                      Container(width: double.infinity, height: 0.5, color: Colors.white54),
                       const SizedBox(height: 24),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
-                            children: [
-                              const Icon(Icons.water_drop,
-                                  color: Colors.white54, size: 16),
-                              const SizedBox(width: 8),
-                              GestureDetector(
-                                onTap: () =>
-                                    Navigator.pushNamed(context, '/copyright'),
-                                child: const Text(
-                                  'Copyright © 2025 - crescendo',
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12,
-                                    decoration: TextDecoration.underline,
-                                  ),
+                            children: const [
+                              Icon(Icons.water_drop, color: Colors.white54, size: 16),
+                              SizedBox(width: 8),
+                              Text(
+                                'Copyright © 2025 - crescendo',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                  decoration: TextDecoration.underline,
                                 ),
                               ),
                             ],
@@ -329,12 +328,13 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                                   const url = 'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
                                     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
                                   }
                                 },
-                                child: SvgPicture.asset('assets/images/insta.svg',
-                                    height: 20, color: Colors.white),
+                                child: SvgPicture.asset(
+                                  'assets/images/insta.svg',
+                                  height: 20,
+                                  color: Colors.white,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               GestureDetector(
@@ -342,23 +342,20 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                                   const url = 'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
                                     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                                  } else {
-                                    throw 'Could not launch $url';
                                   }
                                 },
-                                child: SvgPicture.asset('assets/images/x.svg',
-                                    height: 16, color: Colors.white),
+                                child: SvgPicture.asset(
+                                  'assets/images/x.svg',
+                                  height: 16,
+                                  color: Colors.white,
+                                ),
                               ),
                             ],
                           ),
                         ],
                       ),
                       const SizedBox(height: 16),
-                      Container(
-                        width: double.infinity,
-                        height: 0.5,
-                        color: Colors.white38,
-                      ),
+                      Container(width: double.infinity, height: 0.5, color: Colors.white38),
                     ],
                   ),
                 ),
@@ -370,22 +367,10 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FooterCategory(
-                      text: 'Home',
-                      onTap: () => Navigator.pushNamed(context, '/home'),
-                    ),
-                    FooterCategory(
-                      text: 'World',
-                      onTap: () => Navigator.pushNamed(context, '/world'),
-                    ),
-                    FooterCategory(
-                      text: 'Economy',
-                      onTap: () => Navigator.pushNamed(context, '/economy'),
-                    ),
-                    FooterCategory(
-                      text: 'Science & Tech',
-                      onTap: () => Navigator.pushNamed(context, '/science'),
-                    ),
+                    FooterCategory(text: 'Home', tabIndex: 0, onTapTab: onNavigateToTab),
+                    FooterCategory(text: 'World', tabIndex: 1, onTapTab: onNavigateToTab),
+                    FooterCategory(text: 'Economy', tabIndex: 2, onTapTab: onNavigateToTab),
+                    FooterCategory(text: 'Science & Tech', tabIndex: 3, onTapTab: onNavigateToTab),
                   ],
                 ),
               ),
@@ -396,53 +381,35 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FooterCategory(
-                      text: 'Travel',
-                      onTap: () => Navigator.pushNamed(context, '/travel'),
-                    ),
-                    FooterCategory(
-                      text: 'Sports',
-                      onTap: () => Navigator.pushNamed(context, '/sports'),
-                    ),
-                    FooterCategory(
-                      text: 'Privacy Policy',
-                      onTap: () => Navigator.pushNamed(context, '/privacy'),
-                    ),
-                    FooterCategory(
-                      text: 'Contact Us',
-                      onTap: () => Navigator.pushNamed(context, '/contact'),
-                    ),
+                    FooterCategory(text: 'Travel', tabIndex: 5, onTapTab: onNavigateToTab),
+                    FooterCategory(text: 'Sports', tabIndex: 7, onTapTab: onNavigateToTab),
+                    FooterCategory(text: 'Privacy Policy', tabIndex: 8, onTapTab: onNavigateToTab),
+                    FooterCategory(text: 'Contact Us', tabIndex: 9, onTapTab: onNavigateToTab),
                   ],
                 ),
               ),
 
-              // RIGHT COLUMN
+              // RIGHT COLUMN (unchanged)
               Padding(
                 padding: const EdgeInsets.only(top: 40),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: const [
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
+                      children: [
                         Icon(Icons.email, color: Colors.white70, size: 16),
                         SizedBox(width: 8),
-                        Text(
-                          'lumencluster@gmail.com',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
-                        ),
+                        Text('lumencluster@gmail.com', style: TextStyle(color: Colors.white70, fontSize: 13)),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
+                      children: [
                         Icon(Icons.phone, color: Colors.white70, size: 16),
                         SizedBox(width: 8),
-                        Text(
-                          '+447940935860',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
-                        ),
+                        Text('+447940935860', style: TextStyle(color: Colors.white70, fontSize: 13)),
                       ],
                     ),
                   ],
@@ -454,20 +421,34 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
       ),
     );
   }
+  void _navigateToTab(int index) {
+    setState(() {
+      activeTabIndex = index;
+      _isSearching = false;
+      _searchController.clear();
+    });
+  }
+
 }
 
 class FooterCategory extends StatelessWidget {
   final String text;
-  final VoidCallback onTap;
+  final int tabIndex;
+  final void Function(int) onTapTab;
 
-  const FooterCategory({super.key, required this.text, required this.onTap});
+  const FooterCategory({
+    super.key,
+    required this.text,
+    required this.tabIndex,
+    required this.onTapTab,
+  });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () => onTapTab(tabIndex),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4), // spacing between items
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(
           text,
           style: const TextStyle(color: Colors.white, fontSize: 13),
