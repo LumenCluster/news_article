@@ -21,7 +21,7 @@ class _SplashScreenState extends State<SplashScreen> {
       backgroundColor: Colors.white,
       body: Center(
         child: Text(
-          'CRESCENDO',
+          'CRESCENDO NEWS',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,

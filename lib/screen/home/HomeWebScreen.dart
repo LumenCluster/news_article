@@ -555,19 +555,13 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                     );
                   },
                   child: Container(
-                    margin:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    margin: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 8),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFDFDFD), // ✅ background
+                      color: const Color(0xFFFDFDFD), // ✅ plain box
                       borderRadius: BorderRadius.circular(10),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black12,
-                          blurRadius: 6,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
+                      // ⛔ removed shadow completely
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -577,20 +571,20 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                           borderRadius: BorderRadius.circular(8),
                           child: CachedNetworkImage(
                             imageUrl: article.imageUrl,
-                            width: 110,
-                            height: 110,
+                            width: 120,
+                            height: 120,
                             fit: BoxFit.cover,
                             placeholder: (context, url) => const SizedBox(
-                              width: 110,
-                              height: 110,
+                              width: 120,
+                              height: 120,
                               child: Center(
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               ),
                             ),
                             errorWidget: (context, url, error) => Image.asset(
                               'assets/images/entertain.png',
-                              width: 110,
-                              height: 110,
+                              width: 120,
+                              height: 120,
                               fit: BoxFit.cover,
                             ),
                           ),
@@ -598,7 +592,6 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
 
                         const SizedBox(width: 12),
 
-                        // 📝 Article Content
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -741,7 +734,12 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
         articles.length > 6 ? articles.sublist(0, 6) : articles;
 
         return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.only(
+            top: 16,
+            left: 16,
+            right: 16,
+            bottom: 8, // ⬅ reduced bottom padding
+          ),
           child: GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -834,13 +832,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                     decoration: BoxDecoration(
                       color: const Color(0xFFFDFDFD),
                       borderRadius: BorderRadius.circular(10),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black12,
-                          blurRadius: 6,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
+                      // ⛔ Removed shadow completely
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
