@@ -209,7 +209,7 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
     return Container(
       width: double.infinity,
       color: Colors.black,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
@@ -223,7 +223,7 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
               SizedBox(
                 width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 30),
+                  padding: const EdgeInsets.only(left: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -254,10 +254,10 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                                 onTap: () =>
                                     Navigator.pushNamed(context, '/copyright'),
                                 child: const Text(
-                                  'Copyright © 2025 - crescendo',
+                                  'Copyright © 2025 - crescendo | The Crescendo News app is the official mobile application of Crescendo News',
                                   style: TextStyle(
                                     color: Colors.white70,
-                                    fontSize: 12,
+                                    fontSize: 11,
                                     decoration: TextDecoration.underline,
                                   ),
                                 ),
@@ -268,11 +268,11 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                             children: [
                               GestureDetector(
                                 onTap: () async {
-                                  const url =
-                                      'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
+                                  const url = 'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url),
-                                        mode: LaunchMode.externalApplication);
+                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                                  } else {
+                                    throw 'Could not launch $url';
                                   }
                                 },
                                 child: SvgPicture.asset('assets/images/insta.svg',
@@ -283,8 +283,9 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                                 onTap: () async {
                                   const url = 'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url),
-                                        mode: LaunchMode.externalApplication);
+                                    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                                  } else {
+                                    throw 'Could not launch $url';
                                   }
                                 },
                                 child: SvgPicture.asset('assets/images/x.svg',
@@ -338,7 +339,7 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FooterCategory(
-                      text: 'Editorial',
+                      text: 'Travel',
                       onTap: () => Navigator.pushNamed(context, '/travel'),
                     ),
                     FooterCategory(

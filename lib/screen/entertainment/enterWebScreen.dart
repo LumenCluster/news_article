@@ -275,7 +275,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
     return Container(
       width: double.infinity,
       color: Colors.black,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
@@ -289,7 +289,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
               SizedBox(
                 width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 30),
+                  padding: const EdgeInsets.only(left: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -312,10 +312,10 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                               Icon(Icons.water_drop, color: Colors.white54, size: 16),
                               SizedBox(width: 8),
                               Text(
-                                'Copyright © 2025 - crescendo',
+                                'Copyright © 2025 - crescendo | The Crescendo News app is the official mobile application of Crescendo News',
                                 style: TextStyle(
                                   color: Colors.white70,
-                                  fontSize: 12,
+                                  fontSize: 11,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
@@ -421,6 +421,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
       ),
     );
   }
+
   void _navigateToTab(int index) {
     setState(() {
       activeTabIndex = index;

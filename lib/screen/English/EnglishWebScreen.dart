@@ -260,7 +260,7 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
     return Container(
       width: double.infinity,
       color: Colors.black,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
@@ -274,7 +274,7 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
               SizedBox(
                 width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 30),
+                  padding: const EdgeInsets.only(left: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -305,10 +305,10 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
                                 onTap: () =>
                                     Navigator.pushNamed(context, '/copyright'),
                                 child: const Text(
-                                  'Copyright © 2025 - crescendo',
+                                  'Copyright © 2025 - crescendo | The Crescendo News app is the official mobile application of Crescendo News',
                                   style: TextStyle(
                                     color: Colors.white70,
-                                    fontSize: 12,
+                                    fontSize: 11,
                                     decoration: TextDecoration.underline,
                                   ),
                                 ),
@@ -390,7 +390,7 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FooterCategory(
-                      text: 'Editorial',
+                      text: 'Travel',
                       onTap: () => Navigator.pushNamed(context, '/travel'),
                     ),
                     FooterCategory(

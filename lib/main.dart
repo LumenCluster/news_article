@@ -6,7 +6,6 @@ import 'package:article_news/screen/notification.dart';
 import 'package:article_news/screen/privacy.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:article_news/screen/spash.dart';
 import 'package:article_news/screen/home/HomeScreen.dart';
 import 'package:article_news/screen/home/HomeWebScreen.dart';
@@ -43,20 +42,38 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         initialRoute: '/',
+        // ✅ Explicit routes for static pages (important for Flutter Web)
+        routes: {
+          '/': (context) => SplashScreen(),
+          '/home': (context) => ResponsiveLayout(
+            mobileBody: HomeScreen(),
+            tabletBody: HomeWebScreen(),
+            desktopBody: HomeWebScreen(),
+          ),
+          '/contact': (context) => ResponsiveLayout(
+            mobileBody: ContactUsPage(),
+            tabletBody: ContactUsPage(),
+            desktopBody: ContactUsPage(),
+          ),
+          '/support': (context) => ResponsiveLayout(
+            mobileBody: ContactUsPage(),
+            tabletBody: ContactUsPage(),
+            desktopBody: ContactUsPage(),
+          ),
+          '/privacy': (context) => ResponsiveLayout(
+            mobileBody: PrivacyScreen(),
+            tabletBody: PrivacyScreen(),
+            desktopBody: PrivacyScreen(),
+          ),
+          '/copyright': (context) => ResponsiveLayout(
+            mobileBody: CopyrightScreen(),
+            tabletBody: CopyrightScreen(),
+            desktopBody: CopyrightScreen(),
+          ),
+        },
+        // ✅ Keep dynamic route handling for pages that need arguments
         onGenerateRoute: (settings) {
           switch (settings.name) {
-            case '/':
-              return MaterialPageRoute(builder: (_) => SplashScreen());
-
-            case '/home':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: HomeScreen(),
-                  tabletBody: HomeWebScreen(),
-                  desktopBody: HomeWebScreen(),
-                ),
-              );
-
             case '/detail':
               final articleId = settings.arguments as int;
               return MaterialPageRoute(
@@ -66,7 +83,6 @@ class MyApp extends StatelessWidget {
                   desktopBody: DetailWebTechPage(articleId: articleId),
                 ),
               );
-
 
             case '/trending':
             case '/world':
@@ -132,15 +148,6 @@ class MyApp extends StatelessWidget {
                 ),
               );
 
-            case '/contact':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: ContactUsPage(),
-                  tabletBody: ContactUsPage(),
-                  desktopBody: ContactUsPage(),
-                ),
-              );
-
             case '/travel':
               return MaterialPageRoute(
                 builder: (_) => ResponsiveLayout(
@@ -159,23 +166,6 @@ class MyApp extends StatelessWidget {
                 ),
               );
 
-            case '/copyright':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: CopyrightScreen(),
-                  tabletBody: CopyrightScreen(),
-                  desktopBody: CopyrightScreen(),
-                ),
-              );
-
-            case '/privacy':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: PrivacyScreen(),
-                  tabletBody: PrivacyScreen(),
-                  desktopBody: PrivacyScreen(),
-                ),
-              );
             default:
               return MaterialPageRoute(
                 builder: (_) => Scaffold(
