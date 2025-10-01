@@ -148,7 +148,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
         children: [
           // Left side: Logo/Title
           const Text(
-            'CRESCENDO',
+            'CRESCENDO NEWS',
             style: TextStyle(
               color: Colors.black, // 👈 black text
               fontSize: 30,
