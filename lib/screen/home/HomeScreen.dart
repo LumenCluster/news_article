@@ -106,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   "CRESCENDO NEWS",
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: 20,
                     fontWeight: FontWeight.bold,
                     fontFamily: "OrelegaOne",
                   ),
