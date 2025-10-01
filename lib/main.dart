@@ -71,7 +71,7 @@ class MyApp extends StatelessWidget {
             desktopBody: CopyrightScreen(),
           ),
         },
-        // ✅ Keep dynamic route handling for pages that need arguments
+
         onGenerateRoute: (settings) {
           switch (settings.name) {
             case '/detail':

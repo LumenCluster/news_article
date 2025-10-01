@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../Footer.dart';
 import '../../model/technology.dart'; // Your Technology model
 import '../../repository/TechnologyRepository.dart'; // Your Technology repo
 import '../detail/detailWebScreen.dart';
@@ -72,7 +73,7 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
                     ),
                     _buildTechArticles(),
                     const SizedBox(height: 24),
-                    _buildFooter(context),
+                    Footer()
                   ],
                 ),
               ),

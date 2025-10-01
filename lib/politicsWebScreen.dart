@@ -5,7 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../model/politics.dart'; // ← your Politics model
+import '../../model/politics.dart';
+import 'Footer.dart'; // ← your Politics model
 
 class PoliticsWebScreen extends StatefulWidget {
   const PoliticsWebScreen({super.key});
@@ -70,7 +71,7 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                     ),
                     _buildPoliticsArticles(),
                     const SizedBox(height: 24),
-                    _buildFooter(context),
+                    Footer()
                   ],
                 ),
               ),

@@ -4,6 +4,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../Footer.dart';
+
 class ContactUsPage extends StatefulWidget {
   const ContactUsPage({super.key});
 
@@ -265,7 +267,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
                 ),
 
                 const SizedBox(height: 160), // space before footer
-                _buildFooter(context),
+                Footer()
               ],
             ),
           ],

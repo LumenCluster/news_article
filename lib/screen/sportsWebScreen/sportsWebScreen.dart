@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../Footer.dart';
 import '../../model/SportsModel.dart';
 import '../detail/detailWebScreen.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -73,7 +74,7 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                     ),
                     _buildSportsArticles(),
                     const SizedBox(height: 24),
-                    _buildFooter(context),
+                    Footer()
                   ],
                 ),
               ),

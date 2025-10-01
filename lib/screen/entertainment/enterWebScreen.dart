@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../Footer.dart';
 import '../../model/entertainment.dart';
 import '../detail/detailWebScreen.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -77,7 +78,7 @@ class _EntertainmentScreenState extends State<EntertainmentWebScreen> {
                     ),
                     _buildEntertainmentArticles(),
                     const SizedBox(height: 24),
-                    _buildFooter(context, _navigateToTab), // 👈 pass callback here(context),
+                    Footer()
                   ],
                 ),
               ),

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../Footer.dart';
 import '../../model/english.dart';
 import '../detail/detailScreen.dart';
 import '../detail/detailWebScreen.dart';
@@ -72,7 +73,7 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
                     ),
                     _buildEnglishArticles(),
                     const SizedBox(height: 24),
-                    _buildFooter(context),
+                    Footer()
                   ],
                 ),
               ),

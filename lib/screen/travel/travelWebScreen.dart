@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../Footer.dart';
 import '../../model/travel.dart';
 import '../detail/detailWebScreen.dart';
 
@@ -92,7 +93,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                     ),
                     _buildTravelArticles(),
                     const SizedBox(height: 24),
-                    _buildFooter(context),
+                    Footer()
                   ],
                 ),
               ),

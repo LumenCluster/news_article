@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../Footer.dart';
 import '../../model/trending.dart';
 import '../../repository/trending_news_repository.dart';
 import '../detail/detailWebScreen.dart';
@@ -75,7 +76,7 @@ class _WorldScreenState extends State<WorldScreen> {
 
                     _buildWorldArticles(),
                     const SizedBox(height: 24),
-                    if (_worldNewsLoaded) _buildFooter(context),
+                    Footer()
                   ],
                 ),
               ),
