@@ -248,9 +248,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const Text(
-                  'CRESCENDO',
+                  'CRESCENDO NEWS',
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: 20,
                     fontWeight: FontWeight.bold,
                     fontFamily: "OrelegaOne",
                     letterSpacing: 1.5,
