@@ -43,7 +43,7 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.white, Colors.white], // ✅ Economy theme
+                    colors: [Colors.white, Colors.white],
                     stops: [0.22, 0.22],
                   ),
                 ),
@@ -59,7 +59,7 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                           Text(
                             'Politics News',
                             style: TextStyle(
-                              color: Colors.black, // ✅ Black like Economy
+                              color: Colors.black,
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
@@ -277,7 +277,7 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'CRESCENDO',
+                        'CRESCENDO NEWS',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 24,
@@ -303,7 +303,7 @@ class _PoliticsScreenState extends State<PoliticsWebScreen> {
                                 onTap: () =>
                                     Navigator.pushNamed(context, '/copyright'),
                                 child: const Text(
-                                  'Copyright © 2025 - crescendo',
+                                  'Copyright © 2025 - crescendo news',
                                   style: TextStyle(
                                     color: Colors.white70,
                                     fontSize: 12,

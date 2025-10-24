@@ -19,7 +19,7 @@
     </queries>
 
     <application
-        android:label="Crescendo"
+        android:label="Crescendo News"
         android:icon="@mipmap/ic_launcher">
 
         <activity

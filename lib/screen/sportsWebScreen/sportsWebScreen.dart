@@ -285,7 +285,7 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'CRESCENDO',
+                        'CRESCENDO NEWS',
                         style: TextStyle(
                           color: AppColors.textFooter,
                           fontSize: 24,
@@ -310,7 +310,7 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                               InkWell(
                                 onTap: () => _navigateSmooth('/copyright'),
                                 child: const Text(
-                                  'Copyright © 2025 - crescendo | The Crescendo News app is the official mobile application of Crescendo News',
+                                  'Copyright © 2025 - crescendo news | The Crescendo News app is the official mobile application of Crescendo News',
                                   style: TextStyle(
                                     color: AppColors.textFooterMuted,
                                     fontSize: 11,

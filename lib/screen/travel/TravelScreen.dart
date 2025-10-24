@@ -54,71 +54,75 @@ class _TravelScreenState extends State<TravelScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: SvgPicture.asset(
-                      'assets/images/back.svg',
-                      width: 24,
-                      height: 24,
-                      color: Colors.black87,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      icon: SvgPicture.asset(
+                        'assets/images/back.svg',
+                        width: 24,
+                        height: 24,
+                        color: Colors.black87,
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
                     ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 16.0),
-                      child: Container(
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF6F5F8),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(Icons.search, color: Colors.grey),
-                            ),
-                            Expanded(
-                              child: TextField(
-                                controller: _searchController,
-                                decoration: const InputDecoration(
-                                  hintText: 'topic, place, or author',
-                                  hintStyle: TextStyle(color: Colors.grey, fontSize: 16),
-                                  border: InputBorder.none,
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 16.0),
+                        child: Container(
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF6F5F8),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 10),
+                                child: Icon(Icons.search, color: Colors.grey),
+                              ),
+                              Expanded(
+                                child: TextField(
+                                  controller: _searchController,
+                                  decoration: const InputDecoration(
+                                    hintText: 'topic, place, or author',
+                                    hintStyle: TextStyle(
+                                        color: Colors.grey, fontSize: 16),
+                                    border: InputBorder.none,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8.0),
-                child: Text(
-                  'Editorial Articles',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 10),
-              Expanded(
-                child: FutureBuilder<List<Travel>>(
+                const SizedBox(height: 20),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Text(
+                    'Editorial Articles',
+                    style:
+                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FutureBuilder<List<Travel>>(
                   future: _travelFuture,
                   builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
+                    if (snapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      return const Center(
+                          child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
                       return Center(
                         child: Text(
@@ -127,14 +131,15 @@ class _TravelScreenState extends State<TravelScreen> {
                         ),
                       );
                     } else if (_filteredArticles.isEmpty) {
-                      return const Center(child: Text('No matching articles found.'));
+                      return const Center(
+                          child: Text('No matching articles found.'));
                     } else {
                       return TravelList(articles: _filteredArticles);
                     }
                   },
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -160,14 +165,16 @@ class TravelList extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id),
+                builder: (context) =>
+                    DetailTechPage(articleId: article.id),
               ),
             );
           },
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0, vertical: 8.0),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -183,13 +190,16 @@ class TravelList extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               const Padding(
-                                padding: EdgeInsets.only(right: 4.0),
-                                child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                                padding:
+                                EdgeInsets.only(right: 4.0),
+                                child: Icon(Icons.circle,
+                                    size: 6, color: Colors.grey),
                               ),
                               Text(
                                 article.name,
@@ -197,7 +207,8 @@ class TravelList extends StatelessWidget {
                                   fontSize: 10,
                                   color: Colors.grey,
                                   fontWeight: FontWeight.w500,
-                                  fontFamily: "Bricolage_Grotesque",
+                                  fontFamily:
+                                  "Bricolage_Grotesque",
                                 ),
                               ),
                             ],
@@ -208,7 +219,8 @@ class TravelList extends StatelessWidget {
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
-                              fontFamily: "Bricolage_Grotesque",
+                              fontFamily:
+                              "Bricolage_Grotesque",
                               decoration: TextDecoration.underline,
                             ),
                             maxLines: 2,
@@ -222,16 +234,20 @@ class TravelList extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 10,
                                   color: Colors.grey,
-                                  fontFamily: "Bricolage_Grotesque",
+                                  fontFamily:
+                                  "Bricolage_Grotesque",
                                 ),
                               ),
                               const Spacer(),
                               Text(
-                                _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                                _formatDate(DateTime
+                                    .fromMillisecondsSinceEpoch(
+                                    article.createdAt)),
                                 style: const TextStyle(
                                   fontSize: 10,
                                   color: Colors.grey,
-                                  fontFamily: "Bricolage_Grotesque",
+                                  fontFamily:
+                                  "Bricolage_Grotesque",
                                 ),
                               ),
                             ],
@@ -242,7 +258,11 @@ class TravelList extends StatelessWidget {
                   ],
                 ),
               ),
-              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+              const Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 16,
+                  endIndent: 16),
             ],
           ),
         );
@@ -256,8 +276,18 @@ class TravelList extends StatelessWidget {
 
   static String _monthName(int month) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
     ];
     return months[month - 1];
   }

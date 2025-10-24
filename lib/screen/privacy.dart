@@ -58,14 +58,14 @@ class PrivacyScreen extends StatelessWidget {
                                     Expanded(
                                       flex: 2,
                                       child: Text(
-                                        "At Crescendo, your privacy is our priority. We are committed to safeguarding "
+                                        "At Crescendo News, your privacy is our priority. We are committed to safeguarding "
                                             "the personal information you share with us while using our news app. Our "
                                             "Privacy Policy outlines how we collect, use, and protect your data to enhance "
                                             "your experience. We may collect non-identifiable information such as your "
                                             "device type, preferences, and app usage to improve our services. If you "
                                             "choose to sign up for notifications or personalized features, any personal "
                                             "details provided, such as your name or email, will be securely stored. We never "
-                                            "share your data with third parties without your consent. Crescendo employs "
+                                            "share your data with third parties without your consent. Crescendo News employs "
                                             "advanced security measures to protect your data and ensures full "
                                             "compliance with global privacy regulations. By using our app, you agree to this "
                                             "policy and trust us to deliver news responsibly while respecting your privacy. "
@@ -100,13 +100,13 @@ class PrivacyScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 60),
                                 const Text(
-                                  'Crescendo employs advanced security measures to protect your data and ensures full '
+                                  'Crescendo News employs advanced security measures to protect your data and ensures full '
                                       'compliance with global privacy regulations. By using our app, you agree to this policy '
                                       'and trust us to deliver news responsibly while respecting your privacy. '
                                       'We are committed to maintaining transparency in how your information is collected and used. '
                                       'Our practices are regularly reviewed and updated to align with evolving legal requirements and industry standards. '
                                       'You can access and control your personal data at any time through your account settings. '
-                                      'At Crescendo, we believe in building a trustworthy relationship with our users, grounded in integrity and accountability.',
+                                      'At Crescendo news, we believe in building a trustworthy relationship with our users, grounded in integrity and accountability.',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: Colors.black54,
@@ -163,7 +163,7 @@ class PrivacyScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'CRESCENDO',
+                        'CRESCENDO NEWS',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 24,
@@ -189,7 +189,7 @@ class PrivacyScreen extends StatelessWidget {
                                 onTap: () =>
                                     Navigator.pushNamed(context, '/copyright'),
                                 child: const Text(
-                                  'Copyright © 2025 - crescendo | The Crescendo News app is the official mobile application of Crescendo News',
+                                  'Copyright © 2025 - crescendo news| The Crescendo News app is the official mobile application of Crescendo News',
                                   style: TextStyle(
                                     color: Colors.white70,
                                     fontSize: 11,

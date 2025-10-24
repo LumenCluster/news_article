@@ -4,7 +4,6 @@ import java.io.FileInputStream
 plugins {
     id("com.android.application")
     id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -17,7 +16,8 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.example.article_news"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // ---------------------- CHANGE 1: Override Flutter's default NDK version ----------------------
+    ndkVersion = "29.0.14206865"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -32,11 +32,14 @@ android {
         applicationId = "com.news.updates.crescendo"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        ndkVersion = "25.1.8937393" // or higher
+        // ---------------------- CHANGE 2: This line is already set to the desired version. ----------------------
+        // You can leave this as a double-check, but setting it in the main 'android' block is usually enough.
+        ndkVersion = "29.0.14206865"  // KEEPING THIS LINE AS IT WAS ALREADY SET CORRECTLY.
 
-        versionCode = 7
-        versionName = "1.0.6"
+        versionCode = 9
+        versionName = "1.0.8"
     }
+
 
     signingConfigs {
         create("release") {

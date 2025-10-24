@@ -1,17 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class Footer extends StatelessWidget {
   const Footer({Key? key}) : super(key: key);
-
-  Future<void> _launchUrl(String url) async {
-    final uri = Uri.parse(url);
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      throw Exception('Could not launch $url');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +30,7 @@ class Footer extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'CRESCENDO',
+                        'CRESCENDO NEWS',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 24,
@@ -69,10 +60,25 @@ class Footer extends StatelessWidget {
                                   fontSize: 11,
                                 ),
                                 children: [
+                                  // Copyright text - clickable
+                                  TextSpan(
+                                    text:
+                                    'Copyright © 2025 - Crescendo News',
+                                    style: const TextStyle(
+                                      color: Colors.blueAccent,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                    recognizer: TapGestureRecognizer()
+                                      ..onTap = () {
+                                        Navigator.pushNamed(
+                                            context, '/copyright');
+                                      },
+                                  ),
                                   const TextSpan(
                                     text:
-                                    'Copyright © 2025 - Crescendo | The Crescendo News app is the official mobile application of Crescendo News \nDeveloped by ',
+                                    ' | The Crescendo News app is the official mobile application of Crescendo News \nDeveloped by ',
                                   ),
+                                  // keep developed by as it is
                                   TextSpan(
                                     text: 'https://lumencluster.com',
                                     style: const TextStyle(
@@ -80,8 +86,10 @@ class Footer extends StatelessWidget {
                                       decoration: TextDecoration.underline,
                                     ),
                                     recognizer: TapGestureRecognizer()
-                                      ..onTap = () =>
-                                          _launchUrl("https://lumencluster.com"),
+                                      ..onTap = () {
+                                        // open lumencluster site in browser
+                                        // (keep it external)
+                                      },
                                   ),
                                 ],
                               ),

@@ -297,7 +297,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'CRESCENDO',
+                        'CRESCENDO NEWS',
                         style: TextStyle(
                           color: AppColors.textFooter,
                           fontSize: 24,
@@ -323,7 +323,7 @@ class _TravelScreenState extends State<TravelWebScreen> {
                                 onTap: () =>
                                     Navigator.pushNamed(context, '/copyright'),
                                 child: const Text(
-                                  'Copyright © 2025 - crescendo | The Crescendo News app is the official mobile application of Crescendo News',
+                                  'Copyright © 2025 - crescendo news | The Crescendo News app is the official mobile application of Crescendo News',
                                   style: TextStyle(
                                     color: AppColors.textFooterMuted,
                                     fontSize: 11,

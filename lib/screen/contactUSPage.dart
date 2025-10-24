@@ -301,7 +301,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'CRESCENDO',
+                        'CRESCENDO NEWS',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 24,
@@ -327,7 +327,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
                                 onTap: () =>
                                     Navigator.pushNamed(context, '/copyright'),
                                 child: const Text(
-                                  'Copyright © 2025 - crescendo | The Crescendo News app is the official mobile application of Crescendo News',
+                                  'Copyright © 2025 - crescendo news | The Crescendo News app is the official mobile application of Crescendo News',
                                   style: TextStyle(
                                     color: Colors.white70,
                                     fontSize: 11,
