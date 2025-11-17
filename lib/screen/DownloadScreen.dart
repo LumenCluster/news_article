@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:provider/provider.dart';
 import '../../model/detail_technology.dart';
+import '../provider/TextSizeProvider.dart';
 import '../DownloadHelper.dart';
 import 'OfflineArticleDetailScreen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -29,10 +31,12 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textSize = context.watch<TextSizeProvider>().textSize;
+
     return Scaffold(
       backgroundColor: Colors.white,
 
-      body: SafeArea( // 🚀 FIX: No more overlap with status bar
+      body: SafeArea(
         child: FutureBuilder<List<DetailTech>>(
           future: _futureDownloads,
           builder: (context, snapshot) {
@@ -40,7 +44,12 @@ class _DownloadScreenState extends State<DownloadScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             if (!snapshot.hasData || snapshot.data!.isEmpty) {
-              return const Center(child: Text("No downloaded articles yet."));
+              return Center(
+                child: Text(
+                  "No downloaded articles yet.",
+                  style: TextStyle(fontSize: textSize),
+                ),
+              );
             }
 
             final downloads = snapshot.data!;
@@ -63,6 +72,8 @@ class _DownloadScreenState extends State<DownloadScreen> {
                           Navigator.pop(context);
                         },
                       ),
+
+                      // Search Bar
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.only(right: 16.0),
@@ -73,8 +84,8 @@ class _DownloadScreenState extends State<DownloadScreen> {
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Row(
-                              children: const [
-                                Padding(
+                              children: [
+                                const Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 10),
                                   child: Icon(Icons.search, color: Colors.grey),
                                 ),
@@ -84,10 +95,11 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                       hintText: 'topic, media, or journalist',
                                       hintStyle: TextStyle(
                                         color: Colors.grey,
-                                        fontSize: 16,
+                                        fontSize: textSize,
                                       ),
                                       border: InputBorder.none,
                                     ),
+                                    style: TextStyle(fontSize: textSize),
                                   ),
                                 ),
                               ],
@@ -100,25 +112,25 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
                   const SizedBox(height: 20),
 
-                  // 📌 SECTION TITLE
-                  const Text(
+                  // SECTION TITLE
+                  Text(
                     "Download Articles",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 17,
+                      fontSize: textSize + 2,
                     ),
                   ),
 
                   const SizedBox(height: 15),
 
-                  // 📄 LIST OF DOWNLOADED ARTICLES
+                  // DOWNLOADED ARTICLES LIST
                   ...downloads.map((article) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 18),
                       child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center, // 🚀 Delete icon centered vertically
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          // 🖼 IMAGE
+                          // IMAGE
                           ClipRRect(
                             borderRadius: BorderRadius.circular(10),
                             child: CachedNetworkImage(
@@ -132,7 +144,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
                           const SizedBox(width: 12),
 
-                          // 📚 TEXT CONTENT
+                          // TEXT CONTENT
                           Expanded(
                             child: InkWell(
                               onTap: () {
@@ -147,52 +159,55 @@ class _DownloadScreenState extends State<DownloadScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  // Category Label
+                                  Text(
                                     "• Politics",
                                     style: TextStyle(
                                       color: Colors.grey,
-                                      fontSize: 11,
+                                      fontSize: textSize - 3,
                                     ),
                                   ),
 
                                   const SizedBox(height: 3),
 
+                                  // Title
                                   Text(
                                     article.title,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 14,
+                                      fontSize: textSize + 1,
                                     ),
                                   ),
 
                                   const SizedBox(height: 4),
 
-                                  // AUTHOR + DATE + OFFLINE READING (Right-aligned)
                                   Row(
                                     children: [
+                                      // Author + Date
                                       Flexible(
                                         child: Text(
                                           "By ${article.author} • Mar 4, 2025",
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: Colors.grey,
-                                            fontSize: 11,
+                                            fontSize: textSize - 2,
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
 
-                                      Spacer(), // 🚀 Pushes offline reading to right end
+                                      const Spacer(),
 
+                                      // Offline Indicator
                                       const Icon(Icons.check_circle,
                                           size: 12, color: Colors.green),
                                       const SizedBox(width: 3),
-                                      const Text(
+                                      Text(
                                         "Offline reading",
                                         style: TextStyle(
                                           color: Colors.green,
-                                          fontSize: 11,
+                                          fontSize: textSize - 2,
                                         ),
                                       ),
                                     ],
@@ -204,9 +219,9 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
                           const SizedBox(width: 10),
 
-                          // 🗑 DELETE ICON — centered vertically
+                          // DELETE BUTTON
                           SizedBox(
-                            height: 60, // same height as image
+                            height: 60,
                             child: Center(
                               child: InkWell(
                                 onTap: () async {
@@ -214,15 +229,14 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                   _refresh();
                                 },
                                 child: SvgPicture.asset(
-                                  'assets/images/delete.svg',   // <-- your SVG path
+                                  'assets/images/delete.svg',
                                   width: 18,
                                   height: 18,
-                                  color: Colors.red,           // optional (if you want color override)
+                                  color: Colors.red,
                                 ),
                               ),
                             ),
                           )
-
                         ],
                       ),
                     );

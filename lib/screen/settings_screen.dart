@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
+
+import '../provider/TextSizeProvider.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -10,23 +13,21 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool darkMode = false;
-  double textSize = 16;
   bool breakingNews = false;
   bool personalizedAlerts = false;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xffF5F5F5),
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: const Text(
+        title: Text(
           "Settings",
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
+          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
         leading: const BackButton(color: Colors.black),
       ),
@@ -38,13 +39,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
 
             // ----------- APPEARANCE -----------
-            const Text(
+            Text(
               "Appearance",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
 
-            // Dark Mode Toggle
             _settingTile(
               title: "Dark Mode",
               trailing: Switch(
@@ -52,17 +52,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onChanged: (v) => setState(() => darkMode = v),
               ),
             ),
+
             const SizedBox(height: 10),
 
-            // Text Size
             _textSizeCard(),
 
             const SizedBox(height: 20),
 
             // ----------- OFFLINE DATA -----------
-            const Text(
+            Text(
               "Offline Data",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
 
@@ -71,9 +71,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 20),
 
             // ----------- NOTIFICATIONS ----------
-            const Text(
+            Text(
               "Notifications",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
 
@@ -99,10 +99,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             const SizedBox(height: 20),
 
-            // ----------- SUPPORT & LEGAL ----------
-            const Text(
+            // ----------- SUPPORT ----------
+            Text(
               "Support And Legal",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
 
@@ -122,9 +122,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Text("App Version"),
-                  Text("1.0"),
+                children: [
+                  Text("App Version", style: textTheme.bodyMedium),
+                  Text("1.0", style: textTheme.bodyMedium),
                 ],
               ),
             ),
@@ -143,11 +143,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     String? subtitle,
     required Widget trailing,
   }) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade300),
       ),
       child: Row(
         children: [
@@ -156,15 +159,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                    style: textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w500)),
                 if (subtitle != null)
                   Text(
                     subtitle!,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
+                    style: textTheme.bodySmall?.copyWith(color: Colors.grey),
                   )
               ],
             ),
@@ -175,32 +175,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  // TEXT SIZE CARD
+  // TEXT SIZE CARD — (NO CHANGE NEEDED)
   Widget _textSizeCard() {
+    final provider = Provider.of<TextSizeProvider>(context);
+    double textSize = provider.textSize;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade300),
       ),
       child: Column(
         children: [
           Row(
             children: const [
-              Text("A", style: TextStyle(fontSize: 14)),
+              Text("A", style: TextStyle(fontSize: 12)),
               Spacer(),
-              Text("A", style: TextStyle(fontSize: 24)),
+              Text("A", style: TextStyle(fontSize: 20)),
             ],
           ),
           Slider(
             value: textSize,
             min: 12,
             max: 28,
-            onChanged: (v) => setState(() => textSize = v),
+            onChanged: (v) => provider.updateSize(v),
           ),
           Text(
             "Current Size : ${textSize.toInt()}px",
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
+            style: const TextStyle(fontSize: 11, color: Colors.grey),
           ),
         ],
       ),
@@ -209,45 +213,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // OFFLINE DATA CARD
   Widget _offlineDataCard() {
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade300),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Storage Used",
-            style: TextStyle(fontSize: 14, color: Colors.grey),
-          ),
+          Text("Storage Used",
+              style: textTheme.bodySmall?.copyWith(color: Colors.grey)),
 
           const SizedBox(height: 8),
 
-          // STORAGE PROGRESS
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              Expanded(
+            children: [
+              const Expanded(
                 child: LinearProgressIndicator(
                   value: 0.3,
                   minHeight: 6,
                 ),
               ),
-              SizedBox(width: 8),
-              Text("0.30 / 5.0GB"),
+              const SizedBox(width: 8),
+              Text("0.30 / 5.0GB", style: textTheme.bodyMedium),
             ],
           ),
 
           const SizedBox(height: 16),
 
-          // CLEAR DOWNLOADS BUTTON
           Container(
-            height: 42,
+            height: 40,
             decoration: BoxDecoration(
-              color: Colors.red.shade400,
+              color: const Color(0xFFEC4848),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Center(
@@ -256,14 +259,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   SvgPicture.asset(
                     "assets/icons/delete.svg",
-                    width: 18,
-                    height: 18,
+                    width: 16,
+                    height: 16,
                     color: Colors.white,
                   ),
-                  const SizedBox(width: 8),
-                  const Text(
+                  const SizedBox(width: 6),
+                  Text(
                     "Clear Stored Data",
-                    style: TextStyle(
+                    style: textTheme.bodyMedium?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
                     ),
@@ -279,18 +282,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // BASIC LIST ITEM
   Widget _listTile(String text) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade300),
       ),
       child: Row(
         children: [
-          Text(text, style: const TextStyle(fontSize: 15)),
+          Text(text, style: textTheme.bodyMedium),
           const Spacer(),
-          const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
+          const Icon(Icons.arrow_forward_ios, size: 12, color: Colors.grey),
         ],
       ),
     );

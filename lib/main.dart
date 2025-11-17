@@ -30,6 +30,7 @@ import 'package:article_news/screen/bookmark.dart';
 import 'package:article_news/ResponsiveLayout.dart';
 
 import '../provider/bookmark_provider.dart';
+import 'provider/TextSizeProvider.dart'; // ADD THIS
 
 void main() {
   runApp(MyApp());
@@ -38,148 +39,170 @@ void main() {
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => BookmarkProvider(),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        initialRoute: '/',
-        routes: {
-          '/': (context) => SplashScreen(),
-          '/home': (context) => ResponsiveLayout(
-            mobileBody: HomeScreen(),
-            tabletBody: HomeWebScreen(),
-            desktopBody: HomeWebScreen(),
-          ),
-          '/contact': (context) => ResponsiveLayout(
-            mobileBody: ContactUsPage(),
-            tabletBody: ContactUsPage(),
-            desktopBody: ContactUsPage(),
-          ),
-          '/support': (context) => ResponsiveLayout(
-            mobileBody: ContactUsPage(),
-            tabletBody: ContactUsPage(),
-            desktopBody: ContactUsPage(),
-          ),
-          '/privacy': (context) => ResponsiveLayout(
-            mobileBody: PrivacyScreen(),
-            tabletBody: PrivacyScreen(),
-            desktopBody: PrivacyScreen(),
-          ),
-          '/copyright': (context) => ResponsiveLayout(
-            mobileBody: CopyrightScreen(),
-            tabletBody: CopyrightScreen(),
-            desktopBody: CopyrightScreen(),
-          ),
-        },
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => BookmarkProvider()),
+        ChangeNotifierProvider(create: (_) => TextSizeProvider()), // ADD THIS
+      ],
+      child: Consumer<TextSizeProvider>(
+        builder: (context, textSizeProvider, child) {
+          final textSize = textSizeProvider.textSize;
 
-        onGenerateRoute: (settings) {
-          switch (settings.name) {
-            case '/detail':
-              final articleId = settings.arguments as int;
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: DetailTechPage(articleId: articleId),
-                  tabletBody: DetailWebTechPage(articleId: articleId),
-                  desktopBody: DetailWebTechPage(articleId: articleId),
-                ),
-              );
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
 
-            case '/trending':
-            case '/world':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: TrendingScreen(),
-                  tabletBody: WorldScreen(),
-                  desktopBody: WorldScreen(),
-                ),
-              );
+            // APPLY GLOBAL TEXT SIZE HERE
+            theme: ThemeData(
+              textTheme: TextTheme(
+                bodyLarge: TextStyle(fontSize: textSize + 2),
+                bodyMedium: TextStyle(fontSize: textSize),
+                bodySmall: TextStyle(fontSize: textSize - 2),
+                titleLarge: TextStyle(fontSize: textSize + 4),
+                titleMedium: TextStyle(fontSize: textSize + 2),
+              ),
+            ),
 
-            case '/saved':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: BookmarkPage(),
-                  tabletBody: BookmarkPage(),
-                  desktopBody: BookmarkPage(),
-                ),
-              );
-            case '/download':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: DownloadScreen(),
-                  tabletBody: BookmarkPage(),
-                  desktopBody: BookmarkPage(),
-                ),
-              );
-            case '/sports':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: SportsScreen(),
-                  tabletBody: SportsWebScreen(),
-                  desktopBody: SportsWebScreen(),
-                ),
-              );
+            // ROUTES BELOW
+            initialRoute: '/',
+            routes: {
+              '/': (context) => SplashScreen(),
+              '/home': (context) => ResponsiveLayout(
+                mobileBody: HomeScreen(),
+                tabletBody: HomeWebScreen(),
+                desktopBody: HomeWebScreen(),
+              ),
+              '/contact': (context) => ResponsiveLayout(
+                mobileBody: ContactUsPage(),
+                tabletBody: ContactUsPage(),
+                desktopBody: ContactUsPage(),
+              ),
+              '/support': (context) => ResponsiveLayout(
+                mobileBody: ContactUsPage(),
+                tabletBody: ContactUsPage(),
+                desktopBody: ContactUsPage(),
+              ),
+              '/privacy': (context) => ResponsiveLayout(
+                mobileBody: PrivacyScreen(),
+                tabletBody: PrivacyScreen(),
+                desktopBody: PrivacyScreen(),
+              ),
+              '/copyright': (context) => ResponsiveLayout(
+                mobileBody: CopyrightScreen(),
+                tabletBody: CopyrightScreen(),
+                desktopBody: CopyrightScreen(),
+              ),
+            },
 
-            case '/politics':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: PoliticsScreen(),
-                  tabletBody: PoliticsWebScreen(),
-                  desktopBody: PoliticsWebScreen(),
-                ),
-              );
+            onGenerateRoute: (settings) {
+              switch (settings.name) {
+                case '/detail':
+                  final articleId = settings.arguments as int;
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: DetailTechPage(articleId: articleId),
+                      tabletBody: DetailWebTechPage(articleId: articleId),
+                      desktopBody: DetailWebTechPage(articleId: articleId),
+                    ),
+                  );
 
-            case '/entertainment':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: EntertainmentScreen(),
-                  tabletBody: EntertainmentWebScreen(),
-                  desktopBody: EntertainmentWebScreen(),
-                ),
-              );
+                case '/trending':
+                case '/world':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: TrendingScreen(),
+                      tabletBody: WorldScreen(),
+                      desktopBody: WorldScreen(),
+                    ),
+                  );
 
-            case '/economy':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: EconomyScreen(),
-                  tabletBody: EconomyWebScreen(),
-                  desktopBody: EconomyWebScreen(),
-                ),
-              );
+                case '/saved':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: BookmarkPage(),
+                      tabletBody: BookmarkPage(),
+                      desktopBody: BookmarkPage(),
+                    ),
+                  );
+                case '/download':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: DownloadScreen(),
+                      tabletBody: BookmarkPage(),
+                      desktopBody: BookmarkPage(),
+                    ),
+                  );
+                case '/sports':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: SportsScreen(),
+                      tabletBody: SportsWebScreen(),
+                      desktopBody: SportsWebScreen(),
+                    ),
+                  );
 
-            case '/science':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: TechnologyScreen(),
-                  tabletBody: TechnologyWebScreen(),
-                  desktopBody: TechnologyWebScreen(),
-                ),
-              );
+                case '/politics':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: PoliticsScreen(),
+                      tabletBody: PoliticsWebScreen(),
+                      desktopBody: PoliticsWebScreen(),
+                    ),
+                  );
 
-            case '/travel':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: TravelScreen(),
-                  tabletBody: TravelWebScreen(),
-                  desktopBody: TravelWebScreen(),
-                ),
-              );
+                case '/entertainment':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: EntertainmentScreen(),
+                      tabletBody: EntertainmentWebScreen(),
+                      desktopBody: EntertainmentWebScreen(),
+                    ),
+                  );
 
-            case '/english':
-              return MaterialPageRoute(
-                builder: (_) => ResponsiveLayout(
-                  mobileBody: EnglishScreen(),
-                  tabletBody: EnglishWebScreen(),
-                  desktopBody: EnglishWebScreen(),
-                ),
-              );
+                case '/economy':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: EconomyScreen(),
+                      tabletBody: EconomyWebScreen(),
+                      desktopBody: EconomyWebScreen(),
+                    ),
+                  );
 
-            default:
-              return MaterialPageRoute(
-                builder: (_) => Scaffold(
-                  body: Center(child: Text("Page not found")),
-                ),
-              );
-          }
+                case '/science':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: TechnologyScreen(),
+                      tabletBody: TechnologyWebScreen(),
+                      desktopBody: TechnologyWebScreen(),
+                    ),
+                  );
+
+                case '/travel':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: TravelScreen(),
+                      tabletBody: TravelWebScreen(),
+                      desktopBody: TravelWebScreen(),
+                    ),
+                  );
+
+                case '/english':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: EnglishScreen(),
+                      tabletBody: EnglishWebScreen(),
+                      desktopBody: EnglishWebScreen(),
+                    ),
+                  );
+
+                default:
+                  return MaterialPageRoute(
+                    builder: (_) => Scaffold(
+                      body: Center(child: Text("Page not found")),
+                    ),
+                  );
+              }
+            },
+          );
         },
       ),
     );

@@ -17,6 +17,7 @@ import '../../model/politics.dart';
 import '../../repository/SportsRepository.dart';
 import '../../repository/politics_repository.dart';
 import '../DownloadScreen.dart';
+import '../settings_screen.dart';
 import '../world/TrendingScreen.dart';
 import '../bookmark.dart';
 import '../detail/detailScreen.dart';
@@ -77,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _buildHomePageContent(context),
       SearchPage(),
       DownloadScreen(),
-      BookmarkPage(),
+      SettingsScreen(),
     ];
   }
 
