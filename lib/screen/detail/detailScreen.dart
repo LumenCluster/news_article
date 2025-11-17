@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/gestures.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../DownloadHelper.dart';
 import '../../model/detail_technology.dart';
 import '../../repository/detail_technology_repository.dart';
 import '../../provider/bookmark_provider.dart';
@@ -199,6 +200,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // --- Header Row ---
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                       child: Row(
@@ -210,6 +212,24 @@ class _DetailTechPageState extends State<DetailTechPage> {
                           ),
                           Row(
                             children: [
+                              // Download Button (from assets)
+// Download Button (from assets)
+                              GestureDetector(
+                                onTap: () async {
+                                  await DownloadHelper.saveArticle(article);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Article saved for offline reading!')),
+                                  );
+                                },
+                                child: SvgPicture.asset(
+                                  'assets/images/down.svg',
+                                  width: 32,
+                                  height: 32,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+
+                              // Bookmark Button (from assets)
                               GestureDetector(
                                 onTap: () {
                                   context.read<BookmarkProvider>().toggleBookmark(article);
@@ -224,13 +244,14 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                   );
                                 },
                                 child: SvgPicture.asset(
-                                  'assets/images/mark.svg',
-                                  width: 36,
-                                  height: 36,
-                                  color: isBookmarked ? Colors.orange : null,
+                                  'assets/images/book.svg', // <-- your custom image
+                                  width: 32,
+                                  height: 32,
                                 ),
                               ),
                               const SizedBox(width: 8),
+
+                              // Share Button
                               GestureDetector(
                                 onTap: () {
                                   Share.share(
@@ -239,17 +260,17 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                 },
                                 child: SvgPicture.asset(
                                   'assets/images/share.svg',
-                                  width: 36,
-                                  height: 36,
+                                  width: 32,
+                                  height: 32,
                                 ),
                               ),
-
                             ],
                           ),
                         ],
                       ),
                     ),
 
+                    // --- Title ---
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                       child: Text(
@@ -262,6 +283,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
                       ),
                     ),
 
+                    // --- Image ---
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: ClipRRect(
@@ -279,6 +301,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
 
                     const SizedBox(height: 12),
 
+                    // --- Author and Read Button ---
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Column(
@@ -348,11 +371,10 @@ class _DetailTechPageState extends State<DetailTechPage> {
 
                     const SizedBox(height: 20),
 
+                    // --- Description / Content ---
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Center(
-                        child: _buildLinkifiedText(article.content),
-                      ),
+                      child: _buildLinkifiedText(article.content),
                     ),
 
                     const SizedBox(height: 40),
@@ -375,6 +397,13 @@ class _DetailTechPageState extends State<DetailTechPage> {
   }
 
   Widget _buildLinkifiedText(String text) {
+    if (text.trim().isEmpty) {
+      return const Text(
+        "No description available.",
+        style: TextStyle(color: Colors.grey, fontSize: 16),
+      );
+    }
+
     final elements = linkify(
       text,
       options: const LinkifyOptions(humanize: true),

@@ -16,6 +16,7 @@ import '../../model/latest.dart';
 import '../../model/politics.dart';
 import '../../repository/SportsRepository.dart';
 import '../../repository/politics_repository.dart';
+import '../DownloadScreen.dart';
 import '../world/TrendingScreen.dart';
 import '../bookmark.dart';
 import '../detail/detailScreen.dart';
@@ -75,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _pages = [
       _buildHomePageContent(context),
       SearchPage(),
-      TrendingScreen(),
+      DownloadScreen(),
       BookmarkPage(),
     ];
   }
@@ -194,7 +195,12 @@ class _HomeScreenState extends State<HomeScreen> {
           children: _pages,
         ),
         bottomNavigationBar: Padding(
-          padding: const EdgeInsets.only(bottom: 16),
+          // Use 'bottom' from MediaQuery to account for system navigation bar (safe area)
+          // We add an extra 16.0 for a visual gap, plus the system's bottom padding.
+          // Using context here assumes this widget is inside a Scaffold.
+          padding: EdgeInsets.only(
+            bottom: 16.0 + MediaQuery.of(context).padding.bottom,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -219,8 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-        ),
-      ),
+        ),      ),
     );
   }
 
@@ -418,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 32),
 
                 // Drawer items manually placed with same vertical distance
-                _buildDrawerItem(context, 'assets/images/trend.svg', 'Trending Article', () {
+                _buildDrawerItem(context, 'assets/images/trend.svg', 'Download Article', () {
                   Navigator.pushNamed(context, '/trending');
                 }),
                 const SizedBox(height: 20),

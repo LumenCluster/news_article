@@ -1,4 +1,5 @@
 import 'package:article_news/screen/CopyrightScreen.dart';
+import 'package:article_news/screen/DownloadScreen.dart';
 import 'package:article_news/screen/contactUSPage.dart';
 import 'package:article_news/screen/detail/detailScreen.dart';
 import 'package:article_news/screen/detail/detailWebScreen.dart';
@@ -42,7 +43,6 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         initialRoute: '/',
-        // ✅ Explicit routes for static pages (important for Flutter Web)
         routes: {
           '/': (context) => SplashScreen(),
           '/home': (context) => ResponsiveLayout(
@@ -102,7 +102,14 @@ class MyApp extends StatelessWidget {
                   desktopBody: BookmarkPage(),
                 ),
               );
-
+            case '/download':
+              return MaterialPageRoute(
+                builder: (_) => ResponsiveLayout(
+                  mobileBody: DownloadScreen(),
+                  tabletBody: BookmarkPage(),
+                  desktopBody: BookmarkPage(),
+                ),
+              );
             case '/sports':
               return MaterialPageRoute(
                 builder: (_) => ResponsiveLayout(
