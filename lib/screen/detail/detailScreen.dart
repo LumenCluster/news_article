@@ -9,11 +9,12 @@ import 'package:linkify/linkify.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/gestures.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../DownloadHelper.dart';
 import '../../model/detail_technology.dart';
+import '../../provider/ThemeProvider.dart';
 import '../../repository/detail_technology_repository.dart';
 import '../../provider/bookmark_provider.dart';
+import '../../provider/TextSizeProvider.dart';
 
 class DetailTechPage extends StatefulWidget {
   final int articleId;
@@ -42,7 +43,6 @@ class _DetailTechPageState extends State<DetailTechPage> {
 
   Future<void> _initTts() async {
     flutterTts = FlutterTts();
-
     await flutterTts.setLanguage("en-US");
     await flutterTts.setSpeechRate(0.5);
     await flutterTts.setPitch(1.0);
@@ -162,8 +162,19 @@ class _DetailTechPageState extends State<DetailTechPage> {
 
   @override
   Widget build(BuildContext context) {
+    final textSize = Provider.of<TextSizeProvider>(context).textSize;
+    // Access ThemeProvider
+    final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
+
+    // Define Dynamic Colors
+    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final Color textColor = isDark ? Colors.white : Colors.black;
+    final Color contentTextColor = isDark ? Colors.white70 : Colors.black87;
+    final Color iconColor = isDark ? Colors.white : Colors.black;
+    final Color subTextColor = isDark ? Colors.grey[400]! : Colors.grey;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // Dynamic BG
       body: FutureBuilder<DetailTech>(
         future: _futureArticle,
         builder: (context, snapshot) {
@@ -174,13 +185,16 @@ class _DetailTechPageState extends State<DetailTechPage> {
               onRefresh: _refresh,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                children: const [
-                  SizedBox(height: 200),
+                children: [
+                  const SizedBox(height: 200),
                   Center(
                     child: Text(
                       'Failed to load. Pull down to retry.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 16),
+                      style: TextStyle(
+                        fontSize: textSize,
+                        color: contentTextColor, // Dynamic Text Color
+                      ),
                     ),
                   ),
                 ],
@@ -207,13 +221,16 @@ class _DetailTechPageState extends State<DetailTechPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           IconButton(
-                            icon: SvgPicture.asset('assets/images/back.svg', width: 24, height: 24),
+                            icon: SvgPicture.asset(
+                              'assets/images/back.svg',
+                              width: 24,
+                              height: 24,
+                              color: iconColor, // Dynamic Icon Color
+                            ),
                             onPressed: () => Navigator.pop(context),
                           ),
                           Row(
                             children: [
-                              // Download Button (from assets)
-// Download Button (from assets)
                               GestureDetector(
                                 onTap: () async {
                                   await DownloadHelper.saveArticle(article);
@@ -225,33 +242,29 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                   'assets/images/down.svg',
                                   width: 32,
                                   height: 32,
+                                  color: iconColor, // Dynamic Icon Color
                                 ),
                               ),
                               const SizedBox(width: 8),
-
-                              // Bookmark Button (from assets)
                               GestureDetector(
                                 onTap: () {
                                   context.read<BookmarkProvider>().toggleBookmark(article);
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        isBookmarked
-                                            ? 'Removed from bookmarks'
-                                            : 'Added to bookmarks',
+                                        isBookmarked ? 'Removed from bookmarks' : 'Added to bookmarks',
                                       ),
                                     ),
                                   );
                                 },
                                 child: SvgPicture.asset(
-                                  'assets/images/book.svg', // <-- your custom image
+                                  'assets/images/book.svg',
                                   width: 32,
                                   height: 32,
+                                  color: iconColor, // Dynamic Icon Color
                                 ),
                               ),
                               const SizedBox(width: 8),
-
-                              // Share Button
                               GestureDetector(
                                 onTap: () {
                                   Share.share(
@@ -262,6 +275,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                   'assets/images/share.svg',
                                   width: 32,
                                   height: 32,
+                                  color: iconColor, // Dynamic Icon Color
                                 ),
                               ),
                             ],
@@ -275,10 +289,11 @@ class _DetailTechPageState extends State<DetailTechPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                       child: Text(
                         article.title,
-                        style: const TextStyle(
-                          fontSize: 20,
+                        style: TextStyle(
+                          fontSize: textSize + 4,
                           fontWeight: FontWeight.bold,
                           height: 1.4,
+                          color: textColor, // Dynamic Text Color
                         ),
                       ),
                     ),
@@ -294,7 +309,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
                           width: double.infinity,
                           fit: BoxFit.cover,
                           errorWidget: (context, url, error) =>
-                          const Icon(Icons.broken_image, size: 100),
+                              Icon(Icons.broken_image, size: 100, color: subTextColor),
                         ),
                       ),
                     ),
@@ -314,26 +329,24 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                 children: [
                                   Text(
                                     "By ${article.author}",
-                                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                    style: TextStyle(color: subTextColor, fontSize: textSize - 4),
                                   ),
                                   const SizedBox(width: 6),
-                                  const Text("•", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                                  Text("•", style: TextStyle(color: subTextColor, fontSize: textSize - 4)),
                                   const SizedBox(width: 6),
                                   Text(
                                     _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                    style: TextStyle(color: subTextColor, fontSize: textSize - 4),
                                   ),
                                 ],
                               ),
-                              const Text(
+                              Text(
                                 '10 min read',
-                                style: TextStyle(color: Colors.grey, fontSize: 12),
+                                style: TextStyle(color: subTextColor, fontSize: textSize - 4),
                               ),
                             ],
                           ),
-
                           const SizedBox(height: 12),
-
                           Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
@@ -345,17 +358,18 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                   isPlaying
                                       ? (isPaused ? Icons.play_arrow : Icons.pause)
                                       : Icons.volume_up,
-                                  size: 16,
+                                  size: textSize - 4,
                                 ),
                                 label: Text(
                                   isPlaying
                                       ? (isPaused ? "Resume" : "Pause")
                                       : (_currentIndex > 0 ? "Resume Reading" : "Read Aloud"),
-                                  style: const TextStyle(fontSize: 11),
+                                  style: TextStyle(fontSize: textSize - 6),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.black,
-                                  foregroundColor: Colors.white,
+                                  // In Dark Mode, flip button colors to stand out
+                                  backgroundColor: isDark ? Colors.white : Colors.black,
+                                  foregroundColor: isDark ? Colors.black : Colors.white,
                                   elevation: 4,
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                   shape: RoundedRectangleBorder(
@@ -371,10 +385,10 @@ class _DetailTechPageState extends State<DetailTechPage> {
 
                     const SizedBox(height: 20),
 
-                    // --- Description / Content ---
+                    // --- Content ---
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _buildLinkifiedText(article.content),
+                      child: _buildLinkifiedText(article.content, textSize, contentTextColor),
                     ),
 
                     const SizedBox(height: 40),
@@ -396,11 +410,11 @@ class _DetailTechPageState extends State<DetailTechPage> {
     return "${months[date.month - 1]} ${date.day}, ${date.year}";
   }
 
-  Widget _buildLinkifiedText(String text) {
+  Widget _buildLinkifiedText(String text, double textSize, Color textColor) {
     if (text.trim().isEmpty) {
-      return const Text(
+      return Text(
         "No description available.",
-        style: TextStyle(color: Colors.grey, fontSize: 16),
+        style: TextStyle(color: Colors.grey, fontSize: textSize),
       );
     }
 
@@ -415,9 +429,9 @@ class _DetailTechPageState extends State<DetailTechPage> {
           if (element is LinkableElement) {
             return TextSpan(
               text: element.text,
-              style: const TextStyle(
-                color: Colors.blue,
-                fontSize: 16,
+              style: TextStyle(
+                color: Colors.blue, // Links stay blue
+                fontSize: textSize,
                 fontFamily: 'Georgia',
                 height: 1.5,
                 decoration: TextDecoration.underline,
@@ -433,9 +447,9 @@ class _DetailTechPageState extends State<DetailTechPage> {
           } else {
             return TextSpan(
               text: element.text,
-              style: const TextStyle(
-                color: Colors.black87,
-                fontSize: 16,
+              style: TextStyle(
+                color: textColor, // Dynamic Text Color
+                fontSize: textSize,
                 fontFamily: 'Georgia',
                 height: 1.5,
               ),

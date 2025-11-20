@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 
 import '../../model/travel.dart';
+import '../../provider/ThemeProvider.dart';
 import '../../repository/travel_repository.dart';
 import '../detail/detailScreen.dart';
+import '../../provider/TextSizeProvider.dart';
 
 class TravelScreen extends StatefulWidget {
   const TravelScreen({Key? key}) : super(key: key);
@@ -51,8 +54,28 @@ class _TravelScreenState extends State<TravelScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textProvider = Provider.of<TextSizeProvider>(context);
+    // Access ThemeProvider
+    final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
+
+    // Define Dynamic Colors
+    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final Color textColor = isDark ? Colors.white : Colors.black;
+    final Color iconColor = isDark ? Colors.white : Colors.black87;
+    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
+
+
+    // Wrap FutureBuilder in a sized box if it's not within an Expanded widget inside a Column/Flex
+    // Since the original code used SingleChildScrollView wrapping the whole body,
+    // we need to give the ListView a specific size when using FutureBuilder.
+    // However, given the list structure, ListView.separated inside FutureBuilder is better managed
+    // by making sure the parent uses the full available height if needed.
+    // Since the ListView is nested inside a SingleChildScrollView, we must ensure the ListView uses shrinkWrap: true
+    // and remove shrinkWrap: false from TravelList's build method.
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // Dynamic BG
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -60,6 +83,7 @@ class _TravelScreenState extends State<TravelScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Search bar
                 Row(
                   children: [
                     IconButton(
@@ -67,11 +91,9 @@ class _TravelScreenState extends State<TravelScreen> {
                         'assets/images/back.svg',
                         width: 24,
                         height: 24,
-                        color: Colors.black87,
+                        color: iconColor, // Dynamic Icon Color
                       ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
+                      onPressed: () => Navigator.pop(context),
                     ),
                     Expanded(
                       child: Padding(
@@ -79,22 +101,28 @@ class _TravelScreenState extends State<TravelScreen> {
                         child: Container(
                           height: 50,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF6F5F8),
+                            color: searchBarBg, // Dynamic Search BG
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
                             children: [
-                              const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 10),
-                                child: Icon(Icons.search, color: Colors.grey),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
                               ),
                               Expanded(
                                 child: TextField(
                                   controller: _searchController,
-                                  decoration: const InputDecoration(
+                                  style: TextStyle(
+                                    fontSize: textProvider.textSize,
+                                    color: textColor, // Input text color
+                                  ),
+                                  decoration: InputDecoration(
                                     hintText: 'topic, place, or author',
                                     hintStyle: TextStyle(
-                                        color: Colors.grey, fontSize: 16),
+                                      color: searchHintColor, // Dynamic Hint Color
+                                      fontSize: textProvider.textSize,
+                                    ),
                                     border: InputBorder.none,
                                   ),
                                 ),
@@ -107,34 +135,53 @@ class _TravelScreenState extends State<TravelScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.0),
+
+                // Section title
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: Text(
-                    'Editorial Articles',
-                    style:
-                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    'Travel Articles',
+                    style: TextStyle(
+                      fontSize: textProvider.textSize + 2,
+                      fontWeight: FontWeight.bold,
+                      color: textColor, // Dynamic Title Color
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
+
+                // Articles list
                 FutureBuilder<List<Travel>>(
                   future: _travelFuture,
                   builder: (context, snapshot) {
-                    if (snapshot.connectionState ==
-                        ConnectionState.waiting) {
-                      return const Center(
-                          child: CircularProgressIndicator());
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
                       return Center(
                         child: Text(
                           'Error loading articles: ${snapshot.error}',
-                          style: const TextStyle(color: Colors.red),
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: textProvider.textSize,
+                          ),
                         ),
                       );
                     } else if (_filteredArticles.isEmpty) {
-                      return const Center(
-                          child: Text('No matching articles found.'));
+                      return Center(
+                        child: Text(
+                          'No matching articles found.',
+                          style: TextStyle(
+                            fontSize: textProvider.textSize,
+                            color: textColor, // Dynamic text
+                          ),
+                        ),
+                      );
                     } else {
-                      return TravelList(articles: _filteredArticles);
+                      return TravelList(
+                        articles: _filteredArticles,
+                        textSize: textProvider.textSize,
+                        isDarkMode: isDark, // Pass dark mode state
+                      );
                     }
                   },
                 ),
@@ -149,15 +196,34 @@ class _TravelScreenState extends State<TravelScreen> {
 
 class TravelList extends StatelessWidget {
   final List<Travel> articles;
+  final double textSize;
+  final bool isDarkMode; // Add this parameter
 
-  const TravelList({Key? key, required this.articles}) : super(key: key);
+  const TravelList({
+    Key? key,
+    required this.articles,
+    required this.textSize,
+    required this.isDarkMode,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
+    // Define Dynamic Colors for the list items
+    final Color titleColor = isDarkMode ? Colors.white : Colors.black;
+    final Color subTextColor = isDarkMode ? Colors.grey[400]! : Colors.grey;
+    final Color dividerColor = isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
+
+    return ListView.separated(
+      physics: const NeverScrollableScrollPhysics(), // Prevent nested scrolling issues
+      shrinkWrap: true, // Crucial when inside a SingleChildScrollView
       itemCount: articles.length,
+      separatorBuilder: (_, __) => Divider(
+        height: 1,
+        thickness: 1,
+        indent: 16,
+        endIndent: 16,
+        color: dividerColor, // Dynamic Divider Color
+      ),
       itemBuilder: (context, index) {
         final article = articles[index];
         return GestureDetector(
@@ -165,129 +231,107 @@ class TravelList extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) =>
-                    DetailTechPage(articleId: article.id),
+                builder: (_) => DetailTechPage(articleId: article.id),
               ),
             );
           },
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16.0, vertical: 8.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        article.imageUrl,
-                        width: 90,
-                        height: 90,
-                        fit: BoxFit.cover,
-                      ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            child: Row(
+              // Change to center to vertically align the image and text block
+              crossAxisAlignment: CrossAxisAlignment.center, // <--- CHANGE FOR VERTICAL ALIGNMENT
+              children: [
+                // Article image
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    article.imageUrl,
+                    width: 90,
+                    height: 90,
+                    fit: BoxFit.cover,
+                    // Basic error handling for Image.network
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 90,
+                      height: 90,
+                      color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade300,
+                      child: Center(child: Icon(Icons.broken_image, size: 40, color: subTextColor)),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Flexible text
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Category
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              const Padding(
-                                padding:
-                                EdgeInsets.only(right: 4.0),
-                                child: Icon(Icons.circle,
-                                    size: 6, color: Colors.grey),
+                          Icon(Icons.circle, size: 6, color: subTextColor), // Dynamic Dot Color
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              article.name,
+                              style: TextStyle(
+                                fontSize: textSize - 4,
+                                color: subTextColor, // Dynamic Subtext Color
+                                fontWeight: FontWeight.w500,
                               ),
-                              Text(
-                                article.name,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily:
-                                  "Bricolage_Grotesque",
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            article.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              fontFamily:
-                              "Bricolage_Grotesque",
-                              decoration: TextDecoration.underline,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Text(
-                                'By ${article.author}',
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.grey,
-                                  fontFamily:
-                                  "Bricolage_Grotesque",
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                _formatDate(DateTime
-                                    .fromMillisecondsSinceEpoch(
-                                    article.createdAt)),
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.grey,
-                                  fontFamily:
-                                  "Bricolage_Grotesque",
-                                ),
-                              ),
-                            ],
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      // Title
+                      Text(
+                        article.title,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: textSize,
+                          decoration: TextDecoration.underline,
+                          color: titleColor, // Dynamic Title Color
+                        ),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      // Author & Date
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'By ${article.author}',
+                              style: TextStyle(fontSize: textSize - 2, color: subTextColor), // Dynamic Subtext Color
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Text(
+                            _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                            style: TextStyle(fontSize: textSize - 2, color: subTextColor), // Dynamic Subtext Color
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: 16,
-                  endIndent: 16),
-            ],
+              ],
+            ),
           ),
         );
       },
     );
   }
 
-  static String _formatDate(DateTime date) {
-    return "${_monthName(date.month)} ${date.day}, ${date.year}";
-  }
+  static String _formatDate(DateTime date) =>
+      "${_monthName(date.month)} ${date.day}, ${date.year}";
 
   static String _monthName(int month) {
     const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December'
+      'January','February','March','April','May','June',
+      'July','August','September','October','November','December'
     ];
     return months[month - 1];
   }

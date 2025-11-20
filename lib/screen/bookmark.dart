@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
+import '../provider/ThemeProvider.dart';
 import '../provider/bookmark_provider.dart';
+import '../provider/TextSizeProvider.dart'; // Import global text size provider
 import '../model/detail_technology.dart';
 import 'home/HomeScreen.dart';
 import 'detail/detailScreen.dart';
@@ -23,8 +25,20 @@ class _BookmarkPageState extends State<BookmarkPage> {
         .where((article) => article.title.toLowerCase().contains(_searchQuery.toLowerCase()))
         .toList();
 
+    final textProvider = Provider.of<TextSizeProvider>(context);
+    final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
+
+    // Define Dynamic Colors
+    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final Color textColor = isDark ? Colors.white : Colors.black;
+    final Color iconColor = isDark ? Colors.white : Colors.black87;
+    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
+    final Color subTextColor = isDark ? Colors.grey[400]! : Colors.grey;
+    final Color dividerColor = isDark ? Colors.grey[800]! : Colors.grey;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // Dynamic BG
       body: SafeArea(
         child: Column(
           children: [
@@ -38,12 +52,12 @@ class _BookmarkPageState extends State<BookmarkPage> {
                       'assets/images/back.svg',
                       width: 24,
                       height: 24,
-                      color: Colors.black87,
+                      color: iconColor, // Dynamic Icon Color
                     ),
                     onPressed: () {
                       Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(builder: (context) => HomeScreen()), // Replace with your home screen widget
+                        MaterialPageRoute(builder: (context) => HomeScreen()),
                             (route) => false,
                       );
                     },
@@ -54,14 +68,14 @@ class _BookmarkPageState extends State<BookmarkPage> {
                       child: Container(
                         height: 50,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6F5F8),
+                          color: searchBarBg, // Dynamic Search BG
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(Icons.search, color: Colors.grey),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
                             ),
                             Expanded(
                               child: TextField(
@@ -70,11 +84,12 @@ class _BookmarkPageState extends State<BookmarkPage> {
                                     _searchQuery = value;
                                   });
                                 },
-                                decoration: const InputDecoration(
+                                style: TextStyle(color: textColor), // Input text color
+                                decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
                                   hintStyle: TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 16,
+                                    color: searchHintColor, // Dynamic Hint Color
+                                    fontSize: 16, // Assuming 16 is the standard size for the text field
                                   ),
                                   border: InputBorder.none,
                                 ),
@@ -90,20 +105,38 @@ class _BookmarkPageState extends State<BookmarkPage> {
             ),
 
             // Heading
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Bookmark Articles',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: textProvider.textSize + 4,
+                    fontWeight: FontWeight.bold,
+                    color: textColor, // Dynamic Heading Color
+                  ),
                 ),
               ),
             ),
 
             // List
             Expanded(
-              child: ListView.builder(
+              child: filteredArticles.isEmpty && _searchQuery.isEmpty
+                  ? Center(
+                child: Text(
+                  'No articles saved yet.',
+                  style: TextStyle(fontSize: textProvider.textSize, color: subTextColor),
+                ),
+              )
+                  : filteredArticles.isEmpty && _searchQuery.isNotEmpty
+                  ? Center(
+                child: Text(
+                  'No matching articles found.',
+                  style: TextStyle(fontSize: textProvider.textSize, color: subTextColor),
+                ),
+              )
+                  : ListView.builder(
                 itemCount: filteredArticles.length,
                 itemBuilder: (context, index) {
                   final article = filteredArticles[index];
@@ -121,7 +154,8 @@ class _BookmarkPageState extends State<BookmarkPage> {
                       child: Column(
                         children: [
                           Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            // Ensure vertical centering
+                            crossAxisAlignment: CrossAxisAlignment.center, // <--- CHANGE FOR VERTICAL ALIGNMENT
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
@@ -130,7 +164,12 @@ class _BookmarkPageState extends State<BookmarkPage> {
                                   height: 75,
                                   width: 75,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+                                  errorBuilder: (_, __, ___) => Container(
+                                    height: 75,
+                                    width: 75,
+                                    color: isDark ? Colors.grey.shade800 : Colors.grey.shade200,
+                                    child: Icon(Icons.broken_image, color: subTextColor),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -140,9 +179,9 @@ class _BookmarkPageState extends State<BookmarkPage> {
                                   children: [
                                     Text(
                                       article.name,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        color: Colors.grey,
+                                      style: TextStyle(
+                                        fontSize: textProvider.textSize - 4,
+                                        color: subTextColor, // Dynamic Subtext Color
                                         fontFamily: "Bricolage_Grotesque",
                                       ),
                                     ),
@@ -154,10 +193,12 @@ class _BookmarkPageState extends State<BookmarkPage> {
                                             article.title,
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontSize: 14,
+                                            style: TextStyle(
+                                              fontSize: textProvider.textSize,
                                               fontWeight: FontWeight.bold,
                                               decoration: TextDecoration.underline,
+                                              decorationColor: textColor, // Dynamic Underline Color
+                                              color: textColor, // Dynamic Title Color
                                               fontFamily: "Bricolage_Grotesque",
                                             ),
                                           ),
@@ -169,12 +210,17 @@ class _BookmarkPageState extends State<BookmarkPage> {
                                       children: [
                                         Text(
                                           'By ${article.author}',
-                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                          style: TextStyle(
+                                              fontSize: textProvider.textSize - 2,
+                                              color: subTextColor), // Dynamic Subtext Color
                                         ),
                                         const Spacer(),
                                         Text(
-                                          _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                          _formatDate(DateTime.fromMillisecondsSinceEpoch(
+                                              article.createdAt)),
+                                          style: TextStyle(
+                                              fontSize: textProvider.textSize - 2,
+                                              color: subTextColor), // Dynamic Subtext Color
                                         ),
                                       ],
                                     ),
@@ -186,10 +232,11 @@ class _BookmarkPageState extends State<BookmarkPage> {
                                 'assets/images/saved.svg',
                                 height: 24,
                                 width: 24,
+                                colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn), // Dynamic Icon Color
                               ),
                             ],
                           ),
-                          const Divider(thickness: 1, color: Colors.grey),
+                          Divider(thickness: 1, color: dividerColor), // Dynamic Divider Color
                         ],
                       ),
                     ),

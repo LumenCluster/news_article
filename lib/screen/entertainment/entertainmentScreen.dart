@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 
 import '../../model/entertainment.dart';
+import '../../provider/ThemeProvider.dart';
 import '../../repository/entertainment_repository.dart';
 import '../detail/detailScreen.dart';
+import '../../provider/TextSizeProvider.dart';
 
 class EntertainmentScreen extends StatefulWidget {
   const EntertainmentScreen({Key? key}) : super(key: key);
@@ -51,15 +54,26 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textProvider = Provider.of<TextSizeProvider>(context);
+    // Access ThemeProvider
+    final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
+
+    // Define Dynamic Colors
+    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final Color textColor = isDark ? Colors.white : Colors.black;
+    final Color iconColor = isDark ? Colors.white : Colors.black87;
+    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // Dynamic BG
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(10.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top Bar
+              // Top Bar / Search
               Row(
                 children: [
                   IconButton(
@@ -67,7 +81,7 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
                       'assets/images/back.svg',
                       width: 24,
                       height: 24,
-                      color: Colors.black87,
+                      color: iconColor, // Dynamic Icon Color
                     ),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -77,23 +91,27 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
                       child: Container(
                         height: 50,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6F5F8),
+                          color: searchBarBg, // Dynamic Search BG
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(Icons.search, color: Colors.grey),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
                             ),
                             Expanded(
                               child: TextField(
                                 controller: _searchController,
-                                decoration: const InputDecoration(
+                                style: TextStyle(
+                                  fontSize: textProvider.textSize,
+                                  color: textColor, // Input text color
+                                ),
+                                decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
                                   hintStyle: TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 16,
+                                    color: searchHintColor, // Dynamic Hint Color
+                                    fontSize: textProvider.textSize,
                                   ),
                                   border: InputBorder.none,
                                 ),
@@ -107,18 +125,22 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8.0),
+
+              // Section Title
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: Text(
                   'Entertainment Articles',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: textProvider.textSize + 2,
                     fontWeight: FontWeight.bold,
+                    color: textColor, // Dynamic Title Color
                   ),
                 ),
               ),
               const SizedBox(height: 10),
-              // Articles List
+
+              // Article List
               Expanded(
                 child: FutureBuilder<List<Entertainment>>(
                   future: _entertainmentFuture,
@@ -129,13 +151,28 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
                       return Center(
                         child: Text(
                           'Error loading entertainment articles: ${snapshot.error}',
-                          style: const TextStyle(color: Colors.red),
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: textProvider.textSize,
+                          ),
                         ),
                       );
                     } else if (_filteredArticles.isEmpty) {
-                      return const Center(child: Text('No matching articles found.'));
+                      return Center(
+                        child: Text(
+                          'No matching articles found.',
+                          style: TextStyle(
+                            fontSize: textProvider.textSize,
+                            color: textColor, // Dynamic text
+                          ),
+                        ),
+                      );
                     } else {
-                      return EntertainmentList(articles: _filteredArticles);
+                      return EntertainmentList(
+                        articles: _filteredArticles,
+                        textSize: textProvider.textSize,
+                        isDarkMode: isDark, // Pass dark mode state
+                      );
                     }
                   },
                 ),
@@ -148,119 +185,154 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
   }
 }
 
+// ----------------------------
+// ARTICLE LIST
+// ----------------------------
 class EntertainmentList extends StatelessWidget {
   final List<Entertainment> articles;
+  final double textSize;
+  final bool isDarkMode;
 
-  const EntertainmentList({Key? key, required this.articles}) : super(key: key);
+  const EntertainmentList({
+    Key? key,
+    required this.articles,
+    required this.textSize,
+    required this.isDarkMode,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    final Color titleColor = isDarkMode ? Colors.white : Colors.black;
+    final Color subTextColor = isDarkMode ? Colors.grey[400]! : Colors.grey;
+    final Color dividerColor =
+    isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
+
+    return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      child: Column(
-        children: articles.map((article) {
-          return GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => DetailTechPage(articleId: article.id),
-                ),
-              );
-            },
-            child: Column(
+      shrinkWrap: true,
+      itemCount: articles.length,
+      separatorBuilder: (_, __) => Divider(
+        height: 1,
+        thickness: 1,
+        indent: 16,
+        endIndent: 16,
+        color: dividerColor,
+      ),
+      itemBuilder: (context, index) {
+        final article = articles[index];
+
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailTechPage(articleId: article.id),
+              ),
+            );
+          },
+          child: Padding(
+            padding:
+            const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center, // <-- FIXED
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.network(
-                          article.imageUrl,
-                          width: 90,
-                          height: 90,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Container(
-                            width: 90,
-                            height: 90,
-                            color: Colors.grey.shade200,
-                            child: const Icon(Icons.broken_image, size: 40, color: Colors.grey),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    article.imageUrl,
+                    width: 90,
+                    height: 90,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 90,
+                      height: 90,
+                      color: Colors.grey.shade200,
+                      child: Icon(Icons.broken_image,
+                          size: 40, color: subTextColor),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                // ⭐ FIX: Center the text column vertically
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.center, // <-- MAIN FIX
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Category Row
+                        Row(
                           children: [
-                            // Category name with dot
-                            Row(
-                              children: [
-                                const Padding(
-                                  padding: EdgeInsets.only(right: 4.0),
-                                  child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                            Icon(Icons.circle,
+                                size: 6, color: subTextColor),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                article.name,
+                                style: TextStyle(
+                                  fontSize: textSize - 4,
+                                  color: subTextColor,
+                                  fontWeight: FontWeight.w500,
                                 ),
-                                Text(
-                                  article.name,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            // Title
-                            Text(
-                              article.title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                fontFamily: "Bricolage_Grotesque",
-                                decoration: TextDecoration.underline,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 4),
-                            // Author and Date
-                            Row(
-                              children: [
-                                Text(
-                                  'By ${article.author}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                              ],
                             ),
                           ],
                         ),
-                      ),
-                    ],
+
+                        const SizedBox(height: 4),
+
+                        // Title
+                        Text(
+                          article.title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: textSize,
+                            decoration: TextDecoration.underline,
+                            color: titleColor,
+                          ),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+
+                        const SizedBox(height: 4),
+
+                        // Author & Date
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'By ${article.author}',
+                                style: TextStyle(
+                                  fontSize: textSize - 2,
+                                  color: subTextColor,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Text(
+                              _formatDate(DateTime.fromMillisecondsSinceEpoch(
+                                  article.createdAt)),
+                              style: TextStyle(
+                                fontSize: textSize - 2,
+                                color: subTextColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
               ],
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        );
+      },
     );
   }
 

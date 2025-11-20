@@ -3,6 +3,9 @@ import 'package:article_news/screen/travel/TravelScreen.dart';
 import 'package:article_news/screen/notification.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
+import '../provider/TextSizeProvider.dart'; // <-- global text size provider
+import '../provider/ThemeProvider.dart';
 
 import 'package:article_news/screen/English/englishScreen.dart';
 import 'package:article_news/screen/entertainment/entertainmentScreen.dart';
@@ -43,12 +46,6 @@ class CatagoryScreen extends StatelessWidget {
       'image': 'assets/images/technology.png',
       'screen': TechnologyScreen(),
     },
-    // {
-    //   'title': 'BUSINESS',
-    //   'subtitle': '70+ Articles',
-    //   'image': 'assets/images/business.png',
-    //   'screen': LatestScreen(),
-    // },
     {
       'title': 'EDITORIAL',
       'subtitle': '60+ Articles',
@@ -61,12 +58,6 @@ class CatagoryScreen extends StatelessWidget {
       'image': 'assets/images/economy.png',
       'screen': EconomyScreen(),
     },
-    // {
-    //   'title': 'SCIENCE',
-    //   'subtitle': '40+ Articles',
-    //   'image': 'assets/images/science.png',
-    //   'screen': EnglishScreen(),
-    // },
     {
       'title': 'WORLD',
       'subtitle': '120+ Articles',
@@ -77,8 +68,19 @@ class CatagoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textProvider = Provider.of<TextSizeProvider>(context);
+    final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
+
+    // Define Dynamic Colors
+    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final Color textColor = isDark ? Colors.white : Colors.black;
+    final Color iconColor = isDark ? Colors.white : Colors.black87;
+    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
+    final Color searchInputColor = isDark ? Colors.white : Colors.black;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // Dynamic BG
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(10.0),
@@ -93,7 +95,7 @@ class CatagoryScreen extends StatelessWidget {
                       'assets/images/back.svg',
                       width: 24,
                       height: 24,
-                      color: Colors.black87,
+                      color: iconColor, // Dynamic Icon Color
                     ),
                     onPressed: () {
                       Navigator.pop(context);
@@ -105,21 +107,22 @@ class CatagoryScreen extends StatelessWidget {
                       child: Container(
                         height: 50,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6F5F8),
+                          color: searchBarBg, // Dynamic Search BG
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
-                          children: const [
+                          children: [
                             Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(Icons.search, color: Colors.grey),
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
                             ),
                             Expanded(
                               child: TextField(
+                                style: TextStyle(color: searchInputColor), // Dynamic Input Text Color
                                 decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
                                   hintStyle: TextStyle(
-                                    color: Colors.grey,
+                                    color: searchHintColor, // Dynamic Hint Color
                                     fontSize: 16,
                                   ),
                                   border: InputBorder.none,
@@ -136,13 +139,14 @@ class CatagoryScreen extends StatelessWidget {
               const SizedBox(height: 20),
 
               // Title
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8.0),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: Text(
                   'Explore By Category',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: textProvider.textSize + 2, // global text size
                     fontWeight: FontWeight.bold,
+                    color: textColor, // Dynamic Title Color
                   ),
                 ),
               ),
@@ -158,11 +162,12 @@ class CatagoryScreen extends StatelessWidget {
                       crossAxisCount: 2,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
-                      childAspectRatio: 0.75, // Adjust for height
+                      childAspectRatio: 0.75,
                     ),
                     itemBuilder: (context, index) {
                       final category = categories[index];
                       return buildCategoryCard(
+                        context,
                         category['title'],
                         category['subtitle'],
                         category['image'],
@@ -174,6 +179,7 @@ class CatagoryScreen extends StatelessWidget {
                             ),
                           );
                         },
+                        textProvider.textSize, // pass global text size
                       );
                     },
                   ),
@@ -187,10 +193,12 @@ class CatagoryScreen extends StatelessWidget {
   }
 
   Widget buildCategoryCard(
+      BuildContext context,
       String title,
       String subtitle,
       String imagePath,
       VoidCallback onTap,
+      double textSize, // <-- global text size
       ) {
     return GestureDetector(
       onTap: onTap,
@@ -211,6 +219,7 @@ class CatagoryScreen extends StatelessWidget {
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
+                      // Dark overlay ensures text is visible in both themes
                       Colors.black.withOpacity(0.5),
                       Colors.transparent,
                     ],
@@ -219,23 +228,25 @@ class CatagoryScreen extends StatelessWidget {
               ),
             ),
             Align(
+              // The image is already centered vertically because the image is Positioned.fill
+              // and the text column is aligned to the center.
               alignment: Alignment.center,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: textSize,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white70,
-                      fontSize: 12,
+                      fontSize: textSize - 4,
                     ),
                   ),
                 ],

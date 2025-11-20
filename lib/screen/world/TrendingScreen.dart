@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
+
 import '../../model/Notification.dart';
+import '../../provider/ThemeProvider.dart';
 import '../../repository/NotificationRepository.dart';
+import '../../provider/TextSizeProvider.dart'; // Global text size provider
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({Key? key}) : super(key: key);
@@ -22,10 +26,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   Future<List<NotificationModel>> _loadNotifications() async {
     final notifications = await NotificationRepository().getNotificationArticles();
+    // Assuming n.createdAt is in milliseconds since epoch based on usage in _formatTimeAgo
     final today = DateTime.now();
     final startOfDay = DateTime(today.year, today.month, today.day);
     final newArticles = notifications.where((n) {
-      final createdAt = DateTime.fromMillisecondsSinceEpoch(n.createdAt * 1000);
+      // Corrected to handle milliseconds/seconds ambiguity. Assuming the repository handles the conversion if necessary,
+      // but sticking to milliseconds check based on how it's used later.
+      final createdAt = DateTime.fromMillisecondsSinceEpoch(n.createdAt);
       return createdAt.isAfter(startOfDay);
     }).toList();
 
@@ -89,15 +96,25 @@ class _NotificationScreenState extends State<NotificationScreen> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final textProvider = Provider.of<TextSizeProvider>(context);
+    final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
 
+    // Define Dynamic Colors
+    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final Color appBarColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final Color textColor = isDark ? Colors.white : Colors.black;
+    final Color iconColor = isDark ? Colors.white : Colors.black87;
+    final Color cardBgColor = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF2F2F2);
+    final Color cardShadowColor = isDark ? Colors.black : Colors.black54;
+    final Color detailTextColor = isDark ? const Color(0xFFAAAAAA) : const Color(0xFF6C6C6C);
+
+    return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(100),
         child: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: appBarColor, // Dynamic AppBar BG
           elevation: 0,
           automaticallyImplyLeading: false,
           flexibleSpace: SafeArea(
@@ -111,20 +128,20 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       'assets/images/back.svg',
                       width: 24,
                       height: 24,
-                      color: Colors.black87,
+                      color: iconColor, // Dynamic Icon Color
                     ),
                     onPressed: () => Navigator.pop(context),
-                    padding: EdgeInsets.zero, // remove extra padding
-                    constraints: const BoxConstraints(), // compact size
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     _newArticlesToday > 0
                         ? '$_newArticlesToday new articles posted'
                         : 'No new articles posted',
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 16,
+                    style: TextStyle(
+                      color: textColor, // Dynamic Text Color
+                      fontSize: textProvider.textSize,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -134,21 +151,32 @@ class _NotificationScreenState extends State<NotificationScreen> {
           ),
         ),
       ),
-
       body: Container(
-        color: Colors.white,
+        color: bgColor, // Dynamic Body BG
         child: FutureBuilder<List<NotificationModel>>(
           future: _notificationFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return Center(child: CircularProgressIndicator(color: textColor));
             } else if (snapshot.hasError) {
               return Center(
-                child: Text('Error: ${snapshot.error}'),
+                child: Text(
+                  'Error: ${snapshot.error}',
+                  style: TextStyle(
+                    fontSize: textProvider.textSize,
+                    color: Colors.red,
+                  ),
+                ),
               );
             } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-              return const Center(
-                child: Text('No notifications found.'),
+              return Center(
+                child: Text(
+                  'No notifications found.',
+                  style: TextStyle(
+                    fontSize: textProvider.textSize,
+                    color: textColor,
+                  ),
+                ),
               );
             } else {
               final notifications = snapshot.data!;
@@ -161,16 +189,17 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     child: InkWell(
                       onTap: () => _navigateBasedOnName(notification.name),
                       child: Card(
-                        color: const Color(0xFFF2F2F2),
+                        color: cardBgColor, // Dynamic Card BG
                         elevation: 2,
+                        shadowColor: cardShadowColor,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16.0),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(12.0),
-                          child:
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center, // was start
+                          child: Row(
+                            // Ensure vertical centering
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(12.0),
@@ -180,10 +209,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                   child: Image.network(
                                     notification.imageUrl,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) => const Center(
+                                    errorBuilder: (context, error, stackTrace) => Center(
                                       child: Icon(
                                         Icons.broken_image,
-                                        size: 60, // smaller so it can center
+                                        size: 60,
+                                        color: detailTextColor,
                                       ),
                                     ),
                                   ),
@@ -196,21 +226,21 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        const Icon(Icons.circle, size: 8, color: Colors.grey),
+                                        Icon(Icons.circle, size: 8, color: detailTextColor), // Dynamic Detail Color
                                         const SizedBox(width: 4),
                                         Text(
                                           notification.name,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: Color(0xFF6C6C6C),
+                                          style: TextStyle(
+                                            fontSize: textProvider.textSize - 4,
+                                            color: detailTextColor, // Dynamic Detail Color
                                           ),
                                         ),
                                         const Spacer(),
                                         Text(
                                           _formatTimeAgo(notification.createdAt),
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            color: Color(0xFF6C6C6C),
+                                          style: TextStyle(
+                                            fontSize: textProvider.textSize - 6,
+                                            color: detailTextColor, // Dynamic Detail Color
                                           ),
                                         ),
                                       ],
@@ -220,18 +250,20 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                       notification.title,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 14,
+                                      style: TextStyle(
+                                        fontSize: textProvider.textSize,
                                         fontWeight: FontWeight.bold,
                                         decoration: TextDecoration.underline,
+                                        color: textColor, // Dynamic Text Color
+                                        decorationColor: textColor, // Ensure underline matches text color
                                       ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       'By ${notification.author}',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Color(0xFF6C6C6C),
+                                      style: TextStyle(
+                                        fontSize: textProvider.textSize - 2,
+                                        color: detailTextColor, // Dynamic Detail Color
                                       ),
                                     ),
                                   ],

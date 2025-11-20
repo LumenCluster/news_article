@@ -1,29 +1,24 @@
-import 'package:article_news/model/entertainment.dart';
-import 'package:article_news/repository/entertainment_repository.dart';
-import 'package:article_news/screen/catagory_screen.dart';
-import 'package:article_news/screen/politicsScreen.dart';
-import 'package:article_news/screen/sportsWebScreen/sportsScreen.dart';
-import 'package:article_news/screen/technology/technologyScreen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 
-import '../model/SportsModel.dart';
-import '../model/latest.dart';
+import '../model/entertainment.dart';
 import '../model/politics.dart';
+import '../model/SportsModel.dart';
 import '../model/technology.dart';
+import '../provider/ThemeProvider.dart';
 import '../repository/LatestRepository.dart';
 import '../repository/SportsRepository.dart';
 import '../repository/TechnologyRepository.dart';
+import '../repository/entertainment_repository.dart';
 import '../repository/politics_repository.dart';
-import 'home/HomeScreen.dart';
-import 'detail/detailScreen.dart';
-
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-
+import '../screen/home/HomeScreen.dart';
+import '../screen/detail/detailScreen.dart';
+import '../screen/catagory_screen.dart';
+import '../screen/politicsScreen.dart';
+import '../screen/sportsWebScreen/sportsScreen.dart';
+import '../screen/technology/technologyScreen.dart';
+import '../provider/TextSizeProvider.dart';
 
 class SearchPage extends StatefulWidget {
   @override
@@ -64,7 +59,8 @@ class _SearchPageState extends State<SearchPage> {
     final results = _allArticles.where((article) {
       final title = (article as dynamic).title?.toLowerCase() ?? '';
       final author = (article as dynamic).author?.toLowerCase() ?? '';
-      return title.contains(query.toLowerCase()) || author.contains(query.toLowerCase());
+      return title.contains(query.toLowerCase()) ||
+          author.contains(query.toLowerCase());
     }).toList();
 
     setState(() {
@@ -84,8 +80,20 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
+    final textProvider = Provider.of<TextSizeProvider>(context);
+    final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
+
+    // Define Dynamic Colors
+    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final Color textColor = isDark ? Colors.white : Colors.black;
+    final Color iconColor = isDark ? Colors.white : Colors.black87;
+    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
+    final Color searchInputColor = isDark ? Colors.white : Colors.black;
+    final Color listTileBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // Dynamic BG
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(10.0),
@@ -99,7 +107,7 @@ class _SearchPageState extends State<SearchPage> {
                       'assets/images/back.svg',
                       width: 24,
                       height: 24,
-                      color: Colors.black87,
+                      color: iconColor, // Dynamic Icon Color
                     ),
                     onPressed: () {
                       Navigator.pushAndRemoveUntil(
@@ -115,21 +123,25 @@ class _SearchPageState extends State<SearchPage> {
                       child: Container(
                         height: 50,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6F5F8),
+                          color: searchBarBg, // Dynamic Search BG
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(Icons.search, color: Colors.grey),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
                             ),
                             Expanded(
                               child: TextField(
                                 controller: _searchController,
-                                decoration: const InputDecoration(
+                                style: TextStyle(fontSize: textProvider.textSize, color: searchInputColor), // Dynamic Input Color
+                                decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
-                                  hintStyle: TextStyle(color: Colors.grey, fontSize: 16),
+                                  hintStyle: TextStyle(
+                                    color: searchHintColor, // Dynamic Hint Color
+                                    fontSize: textProvider.textSize,
+                                  ),
                                   border: InputBorder.none,
                                 ),
                               ),
@@ -144,8 +156,8 @@ class _SearchPageState extends State<SearchPage> {
               const SizedBox(height: 20),
               Expanded(
                 child: _searchController.text.isNotEmpty
-                    ? _buildSearchResults()
-                    : _buildDefaultContent(),
+                    ? _buildSearchResults(textProvider, textColor, listTileBg) // Pass dynamic colors
+                    : _buildDefaultContent(textProvider, textColor, isDark), // Pass dynamic colors/state
               ),
             ],
           ),
@@ -154,50 +166,86 @@ class _SearchPageState extends State<SearchPage> {
     );
   }
 
-  Widget _buildSearchResults() {
+  Widget _buildSearchResults(TextSizeProvider textProvider, Color textColor, Color listTileBg) {
     return _searchResults.isEmpty
-        ? const Center(child: Text("No results found"))
+        ? Center(
+      child: Text(
+        "No results found",
+        style: TextStyle(fontSize: textProvider.textSize, color: textColor), // Dynamic Text Color
+      ),
+    )
         : ListView.builder(
       itemCount: _searchResults.length,
       itemBuilder: (context, index) {
         final article = _searchResults[index] as dynamic;
-        return ListTile(
-          leading: Image.network(article.imageUrl, width: 60, fit: BoxFit.cover),
-          title: Text(article.title ?? ''),
-          subtitle: Text(article.author ?? ''),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => DetailTechPage(articleId: article.id)),
-            );
-          },
+        return Container(
+          color: listTileBg, // Ensure ListTile is readable against BG
+          child: ListTile(
+            leading: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                article.imageUrl,
+                width: 60,
+                height: 60, // Added height for better centering
+                fit: BoxFit.cover,
+              ),
+            ),
+            title: Text(
+              article.title ?? '',
+              style: TextStyle(fontSize: textProvider.textSize, color: textColor), // Dynamic Text Color
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: Text(
+              article.author ?? '',
+              style: TextStyle(fontSize: textProvider.textSize - 2, color: textColor.withOpacity(0.7)), // Dynamic Subtext Color
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => DetailTechPage(articleId: article.id)),
+              );
+            },
+          ),
         );
       },
     );
   }
 
-  Widget _buildDefaultContent() {
+  Widget _buildDefaultContent(TextSizeProvider textProvider, Color textColor, bool isDark) {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CategorySelector(),
+          CategorySelector(globalTextSize: textProvider.textSize, isDarkMode: isDark), // Pass dark mode state
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Explore By Category',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Expanded(
+                  child: Text(
+                    'Explore By Category',
+                    style: TextStyle(
+                      fontSize: textProvider.textSize + 2,
+                      fontWeight: FontWeight.bold,
+                      color: textColor, // Dynamic Text Color
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => CatagoryScreen()));
+                    Navigator.push(
+                        context, MaterialPageRoute(builder: (_) => CatagoryScreen()));
                   },
-                  child: const Text(
+                  child: Text(
                     'View All',
-                    style: TextStyle(fontSize: 14, color: Colors.blue),
+                    style: TextStyle(
+                      fontSize: textProvider.textSize,
+                      color: Colors.blue, // Keep primary accent color for links
+                    ),
                   ),
                 ),
               ],
@@ -232,6 +280,7 @@ class _SearchPageState extends State<SearchPage> {
                         borderRadius: BorderRadius.circular(15),
                         gradient: LinearGradient(
                           colors: [
+                            // Keep dark gradient to ensure white text visibility
                             Colors.black.withOpacity(0.6),
                             Colors.transparent,
                           ],
@@ -243,18 +292,28 @@ class _SearchPageState extends State<SearchPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Text(
-                            category["title"]!,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                          Flexible(
+                            child: Text(
+                              category["title"]!,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: textProvider.textSize,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
-                            "100+ Articles",
-                            style: TextStyle(color: Colors.white70, fontSize: 12),
+                          Flexible(
+                            child: Text(
+                              "100+ Articles",
+                              style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: textProvider.textSize - 4),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                       ),
@@ -271,9 +330,14 @@ class _SearchPageState extends State<SearchPage> {
   }
 }
 
-
+// ---------------- Category Selector ----------------
 
 class CategorySelector extends StatefulWidget {
+  final double globalTextSize;
+  final bool isDarkMode; // Add this parameter
+
+  const CategorySelector({super.key, required this.globalTextSize, required this.isDarkMode});
+
   @override
   _CategorySelectorState createState() => _CategorySelectorState();
 }
@@ -300,87 +364,122 @@ class _CategorySelectorState extends State<CategorySelector> {
 
   @override
   Widget build(BuildContext context) {
+    // Dynamic Colors based on isDarkMode
+    final Color categoryBg = widget.isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color selectedTabBg = widget.isDarkMode ? const Color(0xFF333333) : Colors.white;
+    final Color unselectedTextColor = widget.isDarkMode ? Colors.grey[400]! : const Color(0xFF929290);
+    final Color selectedTextColor = widget.isDarkMode ? Colors.white : Colors.black87;
+    final Color sectionTitleColor = widget.isDarkMode ? Colors.white : Colors.black;
+    final Color indicatorColor = widget.isDarkMode ? Colors.white : Colors.black;
+
+
     return Column(
       children: [
-        Container(
-          height: 45,
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF6F5F8),
-            borderRadius: BorderRadius.circular(30),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: List.generate(categories.length, (index) {
-              final isSelected = selectedIndex == index;
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    selectedIndex = index;
-                  });
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: isSelected ? Colors.white : Colors.transparent,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    categories[index],
-                    style: TextStyle(
-                      color: isSelected ? Colors.black87 : const Color(0xFF929290),
-                      fontWeight: FontWeight.w500,
-                      fontFamily: "Bricolage_Grotesque",
+        // Category Tabs
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Container(
+            height: 55, // Increased slightly for larger text support
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: categoryBg, // Dynamic Category BG
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(categories.length, (index) {
+                final isSelected = selectedIndex == index;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      selectedIndex = index;
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isSelected ? selectedTabBg : Colors.transparent, // Dynamic Selected Tab BG
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Center(
+                      child: Text(
+                        categories[index],
+                        style: TextStyle(
+                          color: isSelected ? selectedTextColor : unselectedTextColor, // Dynamic Text Colors
+                          fontWeight: FontWeight.w500,
+                          fontSize: widget.globalTextSize,
+                        ),
+                      ),
                     ),
                   ),
+                );
+              }),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        // Section Title
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Trending Picks',
+                  style: TextStyle(
+                    fontSize: widget.globalTextSize + 2,
+                    fontWeight: FontWeight.bold,
+                    color: sectionTitleColor, // Dynamic Title Color
+                  ),
                 ),
-              );
-            }),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 16),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Trending Picks',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-        ),
-        const SizedBox(height: 16),
-
+        // Content
         if (selectedIndex == 0)
           FutureBuilder<List<Politics>>(
             future: _politicsFuture,
             builder: (context, snapshot) {
-              return buildBubbleLayout(snapshot);
+              return buildBubbleLayout(snapshot, indicatorColor, widget.isDarkMode);
             },
           ),
         if (selectedIndex == 1)
           FutureBuilder<List<Entertainment>>(
             future: _entertainmentFuture,
             builder: (context, snapshot) {
-              return buildBubbleLayout(snapshot);
+              return buildBubbleLayout(snapshot, indicatorColor, widget.isDarkMode);
             },
           ),
         if (selectedIndex == 2)
           FutureBuilder<List<Sports>>(
             future: _sportsFuture,
             builder: (context, snapshot) {
-              return buildBubbleLayout(snapshot);
+              return buildBubbleLayout(snapshot, indicatorColor, widget.isDarkMode);
             },
           ),
       ],
     );
   }
 
-  Widget buildBubbleLayout<T>(AsyncSnapshot<List<T>> snapshot) {
+  Widget buildBubbleLayout<T>(AsyncSnapshot<List<T>> snapshot, Color indicatorColor, bool isDark) {
     if (snapshot.connectionState == ConnectionState.waiting) {
-      return const Center(child: CircularProgressIndicator());
+      return SizedBox(
+          height: 300,
+          child: Center(
+            child: CircularProgressIndicator(color: indicatorColor),
+          ));
     } else if (snapshot.hasError) {
-      return Center(child: Text('Error: ${snapshot.error}', style: TextStyle(color: Colors.red)));
+      return Center(
+          child: Text('Error: ${snapshot.error}', style: const TextStyle(color: Colors.red)));
     } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-      return const Center(child: Text('No articles found.'));
+      return Center(
+          child: Text(
+              'No articles found.',
+              style: TextStyle(color: isDark ? Colors.white : Colors.black)
+          ));
     } else {
       return Center(
         child: TrendingBubbleLayout<T>(
@@ -388,6 +487,8 @@ class _CategorySelectorState extends State<CategorySelector> {
           getTitle: (item) => (item as dynamic).author,
           getImageUrl: (item) => (item as dynamic).imageUrl,
           getViews: (item) => formatViews((item as dynamic).views),
+          globalTextSize: widget.globalTextSize,
+          isDarkMode: isDark, // Pass dark mode state
           onTap: (item) {
             Navigator.push(
               context,
@@ -402,6 +503,7 @@ class _CategorySelectorState extends State<CategorySelector> {
   }
 }
 
+// ---------------- Trending Bubble Layout ----------------
 
 class TrendingBubbleLayout<T> extends StatelessWidget {
   final List<T> articles;
@@ -409,6 +511,8 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
   final String Function(T) getImageUrl;
   final String Function(T) getViews;
   final void Function(T)? onTap;
+  final double globalTextSize;
+  final bool isDarkMode; // Add this parameter
 
   const TrendingBubbleLayout({
     super.key,
@@ -416,6 +520,8 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
     required this.getTitle,
     required this.getImageUrl,
     required this.getViews,
+    required this.globalTextSize,
+    required this.isDarkMode, // Initialize dark mode
     this.onTap,
   });
 
@@ -432,47 +538,42 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
 
     final sizes = [155.0, 120.0, 120.0, 90.0, 70.0, 90.0];
 
-    // Ensure we have exactly 6 items (real + placeholders)
     final filledArticles = List.generate(6, (index) {
-      if (index < articles.length) {
-        return articles[index];
-      } else {
-        return null; // Placeholder
-      }
+      if (index < articles.length) return articles[index];
+      return null;
     });
 
-    return Center(
-      child: SizedBox(
-        width: double.infinity,
-        height: 300,
-        child: Stack(
-          children: List.generate(6, (index) {
-            final item = filledArticles[index];
-            final position = positions[index % positions.length];
-            final size = sizes[index % sizes.length];
+    return SizedBox(
+      width: double.infinity,
+      height: 300,
+      child: Stack(
+        clipBehavior: Clip.none, // Allow slight overlap checks
+        children: List.generate(6, (index) {
+          final item = filledArticles[index];
+          final position = positions[index % positions.length];
+          final size = sizes[index % sizes.length];
+          final isPlaceholder = item == null;
+          final title = isPlaceholder ? '' : getTitle(item);
+          final views = isPlaceholder ? '0' : getViews(item);
+          final imageUrl = isPlaceholder ? '' : getImageUrl(item);
 
-            final isPlaceholder = item == null;
-
-            final title = isPlaceholder ? '' : getTitle(item);
-            final views = isPlaceholder ? '0' : getViews(item);
-            final imageUrl = isPlaceholder ? '' : getImageUrl(item);
-
-            return Positioned(
-              left: position.dx,
-              top: position.dy,
-              child: GestureDetector(
-                onTap: isPlaceholder ? null : () => onTap?.call(item),
-                child: BubbleCircleItem(
-                  name: title,
-                  views: views,
-                  imageUrl: imageUrl,
-                  size: size,
-                  isPlaceholder: isPlaceholder,
-                ),
+          return Positioned(
+            left: position.dx,
+            top: position.dy,
+            child: GestureDetector(
+              onTap: isPlaceholder ? null : () => onTap?.call(item),
+              child: BubbleCircleItem(
+                name: title,
+                views: views,
+                imageUrl: imageUrl,
+                size: size,
+                isPlaceholder: isPlaceholder,
+                globalTextSize: globalTextSize,
+                isDarkMode: isDarkMode, // Pass dark mode state
               ),
-            );
-          }),
-        ),
+            ),
+          );
+        }),
       ),
     );
   }
@@ -484,6 +585,8 @@ class BubbleCircleItem extends StatelessWidget {
   final String imageUrl;
   final double size;
   final bool isPlaceholder;
+  final double globalTextSize;
+  final bool isDarkMode; // Add this parameter
 
   const BubbleCircleItem({
     super.key,
@@ -492,71 +595,97 @@ class BubbleCircleItem extends StatelessWidget {
     required this.imageUrl,
     required this.size,
     required this.isPlaceholder,
+    required this.globalTextSize,
+    required this.isDarkMode, // Initialize dark mode
   });
 
   @override
   Widget build(BuildContext context) {
-    final nameFontSize = size * 0.14;
-    final viewsFontSize = size * 0.1;
+    final nameFontSize = globalTextSize * 0.9;
+    final viewsFontSize = globalTextSize * 0.7;
+    // Dynamic Placeholder/Error Background Color
+    final placeholderColor = isDarkMode ? Colors.grey.shade800 : Colors.grey.shade200;
 
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
+        // Using condition for placeholder image
         image: DecorationImage(
           image: isPlaceholder || imageUrl.isEmpty
-              ? const AssetImage('assets/images/error.png')
+              ? AssetImage('assets/images/placeholder.png') // Use a proper placeholder image if available, or just a solid color if not
               : NetworkImage(imageUrl) as ImageProvider,
           fit: BoxFit.cover,
+          onError: (exception, stackTrace) => {}, // Handle network image error gracefully
         ),
+        color: (isPlaceholder || imageUrl.isEmpty) ? placeholderColor : null, // Set solid color if placeholder
       ),
       child: Stack(
         children: [
+          // If placeholder, show a centered broken image icon
+          if (isPlaceholder || imageUrl.isEmpty)
+            Center(
+              child: Icon(
+                  Icons.broken_image,
+                  size: size * 0.4,
+                  color: isDarkMode ? Colors.grey.shade600 : Colors.grey.shade500
+              ),
+            ),
+
+          // Gradient overlay for text legibility
           Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.center,
-                colors: [
-                  Colors.black.withOpacity(0.6),
-                  Colors.transparent,
-                ],
+                colors: [Colors.black.withOpacity(0.7), Colors.transparent],
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
+
+          // Text Content (Centered)
+          Center(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(8.0),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(
-                    name,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: nameFontSize,
-                      shadows: const [
-                        Shadow(color: Colors.black54, blurRadius: 2),
-                      ],
+                  const Spacer(),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        name,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: nameFontSize,
+                          shadows: const [Shadow(color: Colors.black54, blurRadius: 2)],
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                      ),
                     ),
-                    textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: size * 0.01),
-                  Text(
-                    '$views Views',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: viewsFontSize,
-                      shadows: const [
-                        Shadow(color: Colors.black54, blurRadius: 2),
-                      ],
+                  SizedBox(height: size * 0.02),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$views Views',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: viewsFontSize,
+                          shadows: const [Shadow(color: Colors.black54, blurRadius: 2)],
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                    textAlign: TextAlign.center,
                   ),
+                  SizedBox(height: size * 0.05),
                 ],
               ),
             ),
@@ -567,18 +696,8 @@ class BubbleCircleItem extends StatelessWidget {
   }
 }
 
-
-
-// Format views like: 1.2k, 3.4M etc.
 String formatViews(int views) {
-  if (views >= 1000000) {
-    return '${(views / 1000000).toStringAsFixed(1)}M';
-  } else if (views >= 1000) {
-    return '${(views / 1000).toStringAsFixed(1)}k';
-  }
+  if (views >= 1000000) return '${(views / 1000000).toStringAsFixed(1)}M';
+  if (views >= 1000) return '${(views / 1000).toStringAsFixed(1)}k';
   return views.toString();
 }
-
-
-
-

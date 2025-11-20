@@ -1,3 +1,4 @@
+import 'package:article_news/provider/ThemeProvider.dart';
 import 'package:article_news/screen/CopyrightScreen.dart';
 import 'package:article_news/screen/DownloadScreen.dart';
 import 'package:article_news/screen/contactUSPage.dart';
@@ -30,7 +31,7 @@ import 'package:article_news/screen/bookmark.dart';
 import 'package:article_news/ResponsiveLayout.dart';
 
 import '../provider/bookmark_provider.dart';
-import 'provider/TextSizeProvider.dart'; // ADD THIS
+import 'provider/TextSizeProvider.dart';
 
 void main() {
   runApp(MyApp());
@@ -42,23 +43,62 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => BookmarkProvider()),
-        ChangeNotifierProvider(create: (_) => TextSizeProvider()), // ADD THIS
+        ChangeNotifierProvider(create: (_) => TextSizeProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()), // <-- 2. ADD PROVIDER
       ],
-      child: Consumer<TextSizeProvider>(
-        builder: (context, textSizeProvider, child) {
+      // <-- 3. Use Consumer2 to listen to BOTH TextSize and Theme changes
+      child: Consumer2<TextSizeProvider, ThemeProvider>(
+        builder: (context, textSizeProvider, themeProvider, child) {
           final textSize = textSizeProvider.textSize;
+
+          // Define dynamic text theme based on slider
+          final dynamicTextTheme = TextTheme(
+            bodyLarge: TextStyle(fontSize: textSize + 2),
+            bodyMedium: TextStyle(fontSize: textSize),
+            bodySmall: TextStyle(fontSize: textSize - 2),
+            titleLarge: TextStyle(fontSize: textSize + 4),
+            titleMedium: TextStyle(fontSize: textSize + 2),
+          );
 
           return MaterialApp(
             debugShowCheckedModeBanner: false,
 
-            // APPLY GLOBAL TEXT SIZE HERE
+            // Bind the theme mode (Light/Dark/System)
+            themeMode: themeProvider.themeMode,
+
+            // 4. LIGHT THEME DEFINITION
             theme: ThemeData(
-              textTheme: TextTheme(
-                bodyLarge: TextStyle(fontSize: textSize + 2),
-                bodyMedium: TextStyle(fontSize: textSize),
-                bodySmall: TextStyle(fontSize: textSize - 2),
-                titleLarge: TextStyle(fontSize: textSize + 4),
-                titleMedium: TextStyle(fontSize: textSize + 2),
+              brightness: Brightness.light,
+              scaffoldBackgroundColor: Colors.white,
+              cardColor: Colors.white,
+              primaryColor: Colors.blue,
+              appBarTheme: const AppBarTheme(
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.black,
+                elevation: 0,
+              ),
+              textTheme: dynamicTextTheme.apply(
+                bodyColor: Colors.black,
+                displayColor: Colors.black,
+              ),
+            ),
+
+            // 5. DARK THEME DEFINITION
+            darkTheme: ThemeData(
+              brightness: Brightness.dark,
+              scaffoldBackgroundColor: const Color(0xFF121212), // Dark BG
+              cardColor: const Color(0xFF1E1E1E), // Dark Card
+              primaryColor: Colors.blue,
+              dividerColor: Colors.grey[800],
+              appBarTheme: const AppBarTheme(
+                backgroundColor: Color(0xFF121212),
+                foregroundColor: Colors.white,
+                elevation: 0,
+              ),
+              iconTheme: const IconThemeData(color: Colors.white),
+              textTheme: dynamicTextTheme.apply(
+                bodyColor: Colors.white, // White text in dark mode
+                displayColor: Colors.white,
               ),
             ),
 

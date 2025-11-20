@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
+
 import '../../model/SportsModel.dart';
+import '../../provider/ThemeProvider.dart';
 import '../../repository/SportsRepository.dart';
-import '../detail/detailScreen.dart';  // Assuming you have a sports detail screen
+import '../detail/detailScreen.dart';
+import '../../provider/TextSizeProvider.dart';
 
 class SportsScreen extends StatefulWidget {
   const SportsScreen({Key? key}) : super(key: key);
@@ -25,7 +29,7 @@ class _SportsScreenState extends State<SportsScreen> {
   }
 
   Future<List<Sports>> _fetchArticles() async {
-    final articles = await SportsRepository().getSports();  // Fetch sports data
+    final articles = await SportsRepository().getSports();
     _allArticles = articles;
     _filteredArticles = articles;
     return articles;
@@ -50,15 +54,26 @@ class _SportsScreenState extends State<SportsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textProvider = Provider.of<TextSizeProvider>(context);
+    // Access ThemeProvider
+    final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
+
+    // Define Dynamic Colors
+    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final Color textColor = isDark ? Colors.white : Colors.black;
+    final Color iconColor = isDark ? Colors.white : Colors.black87;
+    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // Dynamic BG
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(10.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top bar: back button + search field
+              // Top bar: back + search
               Row(
                 children: [
                   IconButton(
@@ -66,11 +81,9 @@ class _SportsScreenState extends State<SportsScreen> {
                       'assets/images/back.svg',
                       width: 24,
                       height: 24,
-                      color: Colors.black87,
+                      color: iconColor, // Dynamic Icon Color
                     ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => Navigator.pop(context),
                   ),
                   Expanded(
                     child: Padding(
@@ -78,23 +91,27 @@ class _SportsScreenState extends State<SportsScreen> {
                       child: Container(
                         height: 50,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6F5F8),
+                          color: searchBarBg, // Dynamic Search BG
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(Icons.search, color: Colors.grey),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
                             ),
                             Expanded(
                               child: TextField(
                                 controller: _searchController,
-                                decoration: const InputDecoration(
+                                style: TextStyle(
+                                  fontSize: textProvider.textSize,
+                                  color: textColor, // Input text color
+                                ),
+                                decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
                                   hintStyle: TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 16,
+                                    color: searchHintColor, // Dynamic Hint Color
+                                    fontSize: textProvider.textSize,
                                   ),
                                   border: InputBorder.none,
                                 ),
@@ -109,13 +126,15 @@ class _SportsScreenState extends State<SportsScreen> {
               ),
               const SizedBox(height: 20),
 
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8.0),
+              // Section Title
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: Text(
                   'Sports Articles',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: textProvider.textSize + 2,
                     fontWeight: FontWeight.bold,
+                    color: textColor, // Dynamic Title Color
                   ),
                 ),
               ),
@@ -132,13 +151,28 @@ class _SportsScreenState extends State<SportsScreen> {
                       return Center(
                         child: Text(
                           'Error loading sports articles: ${snapshot.error}',
-                          style: const TextStyle(color: Colors.red),
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: textProvider.textSize,
+                          ),
                         ),
                       );
                     } else if (_filteredArticles.isEmpty) {
-                      return const Center(child: Text('No matching sports articles found.'));
+                      return Center(
+                        child: Text(
+                          'No matching sports articles found.',
+                          style: TextStyle(
+                            fontSize: textProvider.textSize,
+                            color: textColor, // Dynamic text
+                          ),
+                        ),
+                      );
                     } else {
-                      return SportsList(articles: _filteredArticles);
+                      return SportsList(
+                        articles: _filteredArticles,
+                        textSize: textProvider.textSize,
+                        isDarkMode: isDark, // Pass dark mode state
+                      );
                     }
                   },
                 ),
@@ -153,118 +187,141 @@ class _SportsScreenState extends State<SportsScreen> {
 
 class SportsList extends StatelessWidget {
   final List<Sports> articles;
+  final double textSize;
+  final bool isDarkMode; // Add this parameter
 
-  const SportsList({Key? key, required this.articles}) : super(key: key);
+  const SportsList({
+    Key? key,
+    required this.articles,
+    required this.textSize,
+    required this.isDarkMode,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    // Define Dynamic Colors for the list items
+    final Color titleColor = isDarkMode ? Colors.white : Colors.black;
+    final Color subTextColor = isDarkMode ? Colors.grey[400]! : Colors.grey;
+    final Color dividerColor = isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
+
+    return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      child: Column(
-        children: articles.map((article) {
-          return GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => DetailTechPage(articleId: article.id), // Replace with SportsDetailPage if needed
-                ),
-              );
-            },
-            child: Column(
+      shrinkWrap: true,
+      itemCount: articles.length,
+      separatorBuilder: (_, __) => Divider(
+        height: 1,
+        thickness: 1,
+        indent: 16,
+        endIndent: 16,
+        color: dividerColor, // Dynamic Divider Color
+      ),
+      itemBuilder: (context, index) {
+        final article = articles[index];
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailTechPage(articleId: article.id),
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            child: Row(
+              // Change to center the image and text block vertically
+              crossAxisAlignment: CrossAxisAlignment.center, // <--- CHANGE FOR VERTICAL ALIGNMENT
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                // Image
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    article.imageUrl,
+                    width: 75,
+                    height: 75,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 75,
+                      height: 75,
+                      color: Colors.grey.shade200,
+                      child: Icon(Icons.broken_image, size: 36, color: subTextColor),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Text Column
+                Expanded(
+                  child: Column(
+                    // Change back to start for text alignment within the column
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.network(
-                          article.imageUrl,
-                          width: 75,
-                          height: 75,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Container(
-                            width: 75,
-                            height: 75,
-                            color: Colors.grey.shade200,
-                            child: const Icon(Icons.broken_image, size: 36, color: Colors.grey),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Padding(
-                                  padding: EdgeInsets.only(right: 4.0),
-                                  child: Icon(Icons.circle, size: 6, color: Colors.grey),
-                                ),
-                                Text(
-                                  article.name,
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.grey,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              article.title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                fontFamily: "Bricolage_Grotesque",
-                                decoration: TextDecoration.underline,
+                      // Category name with dot
+                      Row(
+                        children: [
+                          Icon(Icons.circle, size: 6, color: subTextColor), // Dynamic Dot Color
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              article.name,
+                              style: TextStyle(
+                                fontSize: textSize - 4,
+                                color: subTextColor, // Dynamic Subtext Color
+                                fontWeight: FontWeight.w500,
                               ),
-                              maxLines: 2,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Text(
-                                  'By ${article.author}',
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.grey,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  _formatDate(article.createdAt),
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.grey,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      // Title
+                      Text(
+                        article.title,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: textSize,
+                          decoration: TextDecoration.underline,
+                          color: titleColor, // Dynamic Title Color
                         ),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      // Author & Date
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'By ${article.author}',
+                              style: TextStyle(
+                                fontSize: textSize - 2,
+                                color: subTextColor, // Dynamic Subtext Color
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Text(
+                            _formatDate(article.createdAt),
+                            style: TextStyle(
+                              fontSize: textSize - 2,
+                              color: subTextColor, // Dynamic Subtext Color
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
               ],
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  // Helper function to format date as "March 4, 2025"
+  // Format date
   static String _formatDate(DateTime date) {
     return "${_monthName(date.month)} ${date.day}, ${date.year}";
   }

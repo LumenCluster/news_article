@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 import '../../model/detail_technology.dart';
 import '../provider/TextSizeProvider.dart';
+import '../provider/ThemeProvider.dart';
 import '../DownloadHelper.dart';
 import 'OfflineArticleDetailScreen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -32,22 +33,32 @@ class _DownloadScreenState extends State<DownloadScreen> {
   @override
   Widget build(BuildContext context) {
     final textSize = context.watch<TextSizeProvider>().textSize;
+    final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
+
+    // Define Dynamic Colors
+    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final Color textColor = isDark ? Colors.white : Colors.black;
+    final Color iconColor = isDark ? Colors.white : Colors.black87;
+    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
+    final Color subTextColor = isDark ? Colors.grey[500]! : Colors.grey;
+    final Color deleteIconColor = isDark ? Colors.red.shade300 : Colors.red;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // Dynamic BG
 
       body: SafeArea(
         child: FutureBuilder<List<DetailTech>>(
           future: _futureDownloads,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return Center(child: CircularProgressIndicator(color: textColor));
             }
             if (!snapshot.hasData || snapshot.data!.isEmpty) {
               return Center(
                 child: Text(
                   "No downloaded articles yet.",
-                  style: TextStyle(fontSize: textSize),
+                  style: TextStyle(fontSize: textSize, color: textColor), // Dynamic Text Color
                 ),
               );
             }
@@ -56,6 +67,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
             return RefreshIndicator(
               onRefresh: _refresh,
+              color: textColor, // Dynamic refresh indicator color
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 children: [
@@ -66,7 +78,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                           'assets/images/back.svg',
                           width: 24,
                           height: 24,
-                          color: Colors.black87,
+                          color: iconColor, // Dynamic Icon Color
                         ),
                         onPressed: () {
                           Navigator.pop(context);
@@ -80,26 +92,26 @@ class _DownloadScreenState extends State<DownloadScreen> {
                           child: Container(
                             height: 50,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF6F5F8),
+                              color: searchBarBg, // Dynamic Search BG
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Row(
                               children: [
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 10),
-                                  child: Icon(Icons.search, color: Colors.grey),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
                                 ),
                                 Expanded(
                                   child: TextField(
                                     decoration: InputDecoration(
                                       hintText: 'topic, media, or journalist',
                                       hintStyle: TextStyle(
-                                        color: Colors.grey,
+                                        color: searchHintColor, // Dynamic Hint Color
                                         fontSize: textSize,
                                       ),
                                       border: InputBorder.none,
                                     ),
-                                    style: TextStyle(fontSize: textSize),
+                                    style: TextStyle(fontSize: textSize, color: textColor), // Dynamic Input Color
                                   ),
                                 ),
                               ],
@@ -118,6 +130,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: textSize + 2,
+                      color: textColor, // Dynamic Title Color
                     ),
                   ),
 
@@ -128,7 +141,8 @@ class _DownloadScreenState extends State<DownloadScreen> {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 18),
                       child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                        // Crucial for vertical centering
+                        crossAxisAlignment: CrossAxisAlignment.center, // <--- IMPLEMENTED VERTICAL CENTER
                         children: [
                           // IMAGE
                           ClipRRect(
@@ -138,7 +152,12 @@ class _DownloadScreenState extends State<DownloadScreen> {
                               width: 60,
                               height: 60,
                               fit: BoxFit.cover,
-                              errorWidget: (_, __, ___) => const Icon(Icons.image),
+                              errorWidget: (_, __, ___) => Container(
+                                width: 60,
+                                height: 60,
+                                color: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
+                                child: Icon(Icons.broken_image, color: subTextColor),
+                              ),
                             ),
                           ),
 
@@ -161,9 +180,9 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                 children: [
                                   // Category Label
                                   Text(
-                                    "• Politics",
+                                    "• Politics", // This seems hardcoded; ideally should be dynamic
                                     style: TextStyle(
-                                      color: Colors.grey,
+                                      color: subTextColor, // Dynamic Subtext Color
                                       fontSize: textSize - 3,
                                     ),
                                   ),
@@ -178,6 +197,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: textSize + 1,
+                                      color: textColor, // Dynamic Title Color
                                     ),
                                   ),
 
@@ -188,9 +208,9 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                       // Author + Date
                                       Flexible(
                                         child: Text(
-                                          "By ${article.author} • Mar 4, 2025",
+                                          "By ${article.author} • Mar 4, 2025", // Date is hardcoded here
                                           style: TextStyle(
-                                            color: Colors.grey,
+                                            color: subTextColor, // Dynamic Subtext Color
                                             fontSize: textSize - 2,
                                           ),
                                           overflow: TextOverflow.ellipsis,
@@ -221,7 +241,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
                           // DELETE BUTTON
                           SizedBox(
-                            height: 60,
+                            height: 60, // Ensure the entire target area is tall
                             child: Center(
                               child: InkWell(
                                 onTap: () async {
@@ -232,7 +252,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                   'assets/images/delete.svg',
                                   width: 18,
                                   height: 18,
-                                  color: Colors.red,
+                                  colorFilter: ColorFilter.mode(deleteIconColor, BlendMode.srcIn), // Dynamic Icon Color
                                 ),
                               ),
                             ),
