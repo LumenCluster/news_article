@@ -1,17 +1,46 @@
-
-
 import '../model/latest.dart';
 import '../service/LatestService.dart';
+import '../service/NotifyService.dart';
 
 class LatestRepository {
   final LatestService _service = LatestService();
 
   Future<List<Latest>> getAllLatest() async {
-    return await _service.fetchLatest();
+    // Fetch data
+    final List<Latest> articles = await _service.fetchLatest();
+
+    if (articles.isNotEmpty) {
+      final latestArticle = articles.first;
+
+      await NotifyService.checkAndShowNotification(
+        category: latestArticle.name,            // Example: "TECHNOLOGY"
+        articleId: latestArticle.id,             // ✅ REQUIRED
+        title: latestArticle.title,
+        body: "New update in ${latestArticle.name}",
+      );
+    }
+
+    return articles;
   }
 
   Future<List<Latest>> getLatestByCategory(String categoryName) async {
     final latestItems = await _service.fetchLatest();
-    return latestItems.where((item) => item.name.toLowerCase() == categoryName.toLowerCase()).toList();
+
+    final filtered = latestItems
+        .where((item) => item.name.toLowerCase() == categoryName.toLowerCase())
+        .toList();
+
+    if (filtered.isNotEmpty) {
+      final latestArticle = filtered.first;
+
+      await NotifyService.checkAndShowNotification(
+        category: categoryName,                  // "SPORTS", "TECHNOLOGY", etc.
+        articleId: latestArticle.id,             // ✅ REQUIRED
+        title: latestArticle.title,
+        body: "New story available",
+      );
+    }
+
+    return filtered;
   }
 }

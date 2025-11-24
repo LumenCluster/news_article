@@ -11,6 +11,7 @@ import '../../../model/trending.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+import '../../main.dart';
 import '../../model/SportsModel.dart';
 import '../../model/detail_technology.dart';
 import '../../model/latest.dart';
@@ -26,7 +27,9 @@ import '../bookmark.dart';
 import '../detail/detailScreen.dart';
 import '../English/englishScreen.dart';
 import '../notification.dart';
-
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 // Note: CategorySelector is referenced but not defined in your snippet.
 // Assuming it is imported from one of the files above.
 import '../catagory_screen.dart'; // Ensure this import exists if CategorySelector is in a separate file
@@ -62,6 +65,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedCategory = '';
   late Future<List<Trending>> _trendingNewsFuture;
 
+
+
   final List<String> _labels = ['Home', 'Search', 'Trending', 'Saved'];
   final List<String> _iconPaths = [
     'assets/images/home.svg',
@@ -73,9 +78,33 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+
+      flutterLocalNotificationsPlugin.show(
+        66,
+        message.notification?.title,
+        message.notification?.body,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            "my_channel",
+            "My Notifications",
+            importance: Importance.max,
+          ),
+        ),
+      );
+    });
+
+    // When user taps the notification
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      // Open article screen
+    });
+
+
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _sportsFuture = SportsRepository().getSports();
   }
+
+
 
   // Helper to get dynamic colors
   bool get isDark => Provider.of<ThemeProvider>(context, listen: false).isDarkMode;
@@ -246,6 +275,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildHomePageContent(TextSizeProvider textProvider, bool isDarkMode) {
     final textColor = isDarkMode ? Colors.white : Colors.black;
     final iconColor = isDarkMode ? Colors.white : Colors.black;
+    // Define the fixed color for the notification ring icon
+    const Color ringIconColor = Color(0xFFFFA44F); // The requested color (#FFA44F)
 
     return SafeArea(
       child: Column(
@@ -263,7 +294,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'assets/images/menu.svg',
                       height: 20,
                       width: 20,
-                      color: iconColor, // Applied dynamic color
+                      color: iconColor, // Dynamic color (white/black)
                     ),
                     onPressed: () => Scaffold.of(context).openDrawer(),
                   ),
@@ -275,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontFamily: "OrelegaOne",
                     letterSpacing: 1.5,
                     fontSize: textProvider.textSize,
-                    color: textColor, // Applied dynamic color
+                    color: textColor, // Dynamic color (white/black)
                   ),
                 ),
                 GestureDetector(
@@ -287,7 +318,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     'assets/images/ring.svg',
                     height: 20,
                     width: 20,
-                    color: iconColor, // Applied dynamic color
+                    color: ringIconColor, // Fixed color: #FFA44F for both modes
                   ),
                 ),
               ],
@@ -315,7 +346,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               fontSize: textProvider.textSize,
                               fontWeight: FontWeight.bold,
                               fontFamily: "Bricolage_Grotesque",
-                              color: textColor, // Applied dynamic color
+                              color: textColor, // Dynamic color (white/black)
                             ),
                           ),
                           GestureDetector(
@@ -327,7 +358,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               'View All',
                               style: TextStyle(
                                 fontSize: textProvider.textSize,
-                                color: Colors.grey,
+                                color: Colors.grey, // Note: This remains grey in both modes
                                 fontFamily: "Bricolage_Grotesque",
                               ),
                             ),
@@ -335,6 +366,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
+                    // NOTE: _buildTrendingNews and other custom widgets need to handle isDarkMode internally
                     _buildTrendingNews(isDarkMode),
                     const SizedBox(height: 10),
                     _buildLiteratureCard(),
@@ -347,7 +379,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontSize: textProvider.textSize,
                           fontWeight: FontWeight.bold,
                           fontFamily: "Bricolage_Grotesque",
-                          color: textColor, // Applied dynamic color
+                          color: textColor, // Dynamic color (white/black)
                         ),
                       ),
                     ),
@@ -363,7 +395,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
   Widget _buildNavItem(int index, bool isDarkMode) {
     final bool isSelected = _selectedIndex == index;
     // If selected, keep white icon (on blue bg). If not, grey.
@@ -500,7 +531,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _launchPrivacyPolicy() async {
-    final Uri url = Uri.parse('https://sites.google.com/view/crescendo-privacy-policy/home');
+    final Uri url = Uri.parse('https://sites.google.com/view/crescendo-news/home');
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } else {
@@ -834,13 +865,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
-// -------------------------------------------------------
-// ADD THIS PLACEHOLDER CLASS IF "CategorySelector" IS
-// DEFINED IN A DIFFERENT FILE NOT PROVIDED.
-// OTHERWISE, REMOVE THIS CLASS.
-// -------------------------------------------------------
-
 
 
 Widget _buildContactUsExpansionTile(BuildContext context) {

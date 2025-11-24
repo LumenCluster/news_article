@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class TextSizeProvider extends ChangeNotifier {
-  double _textSize = 16;
+  double _textSize = 13;
 
   double get textSize => _textSize;
 

@@ -6,8 +6,15 @@ import 'package:article_news/screen/detail/detailScreen.dart';
 import 'package:article_news/screen/detail/detailWebScreen.dart';
 import 'package:article_news/screen/notification.dart';
 import 'package:article_news/screen/privacy.dart';
+import 'package:article_news/service/NotifyService.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
 import 'package:article_news/screen/spash.dart';
 import 'package:article_news/screen/home/HomeScreen.dart';
 import 'package:article_news/screen/home/HomeWebScreen.dart';
@@ -33,7 +40,57 @@ import 'package:article_news/ResponsiveLayout.dart';
 import '../provider/bookmark_provider.dart';
 import 'provider/TextSizeProvider.dart';
 
-void main() {
+
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+FlutterLocalNotificationsPlugin();
+
+Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+
+  flutterLocalNotificationsPlugin.show(
+    100,
+    message.notification?.title,
+    message.notification?.body,
+    const NotificationDetails(
+      android: AndroidNotificationDetails(
+        "app_channel",
+        "App Notifications",
+        importance: Importance.max,
+        priority: Priority.high,
+      ),
+    ),
+  );
+}
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  /// 1️⃣ Initialize Firebase
+  await Firebase.initializeApp();
+
+  /// 2️⃣ Set background message handler
+  FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
+
+  /// 3️⃣ Initialize local notifications
+  const AndroidInitializationSettings androidSettings =
+  AndroidInitializationSettings("@mipmap/ic_launcher");
+
+  const InitializationSettings initSettings =
+  InitializationSettings(android: androidSettings);
+
+  await flutterLocalNotificationsPlugin.initialize(initSettings);
+
+  /// 4️⃣ Ask Notification Permission (iOS required)
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+  await messaging.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  /// 5️⃣ Initialize your own Notification Service
+  await NotifyService.init();
+
   runApp(MyApp());
 }
 
@@ -44,14 +101,12 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => BookmarkProvider()),
         ChangeNotifierProvider(create: (_) => TextSizeProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()), // <-- 2. ADD PROVIDER
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
-      // <-- 3. Use Consumer2 to listen to BOTH TextSize and Theme changes
       child: Consumer2<TextSizeProvider, ThemeProvider>(
         builder: (context, textSizeProvider, themeProvider, child) {
           final textSize = textSizeProvider.textSize;
 
-          // Define dynamic text theme based on slider
           final dynamicTextTheme = TextTheme(
             bodyLarge: TextStyle(fontSize: textSize + 2),
             bodyMedium: TextStyle(fontSize: textSize),
@@ -62,11 +117,8 @@ class MyApp extends StatelessWidget {
 
           return MaterialApp(
             debugShowCheckedModeBanner: false,
-
-            // Bind the theme mode (Light/Dark/System)
             themeMode: themeProvider.themeMode,
 
-            // 4. LIGHT THEME DEFINITION
             theme: ThemeData(
               brightness: Brightness.light,
               scaffoldBackgroundColor: Colors.white,
@@ -83,11 +135,10 @@ class MyApp extends StatelessWidget {
               ),
             ),
 
-            // 5. DARK THEME DEFINITION
             darkTheme: ThemeData(
               brightness: Brightness.dark,
-              scaffoldBackgroundColor: const Color(0xFF121212), // Dark BG
-              cardColor: const Color(0xFF1E1E1E), // Dark Card
+              scaffoldBackgroundColor: const Color(0xFF121212),
+              cardColor: const Color(0xFF1E1E1E),
               primaryColor: Colors.blue,
               dividerColor: Colors.grey[800],
               appBarTheme: const AppBarTheme(
@@ -97,12 +148,11 @@ class MyApp extends StatelessWidget {
               ),
               iconTheme: const IconThemeData(color: Colors.white),
               textTheme: dynamicTextTheme.apply(
-                bodyColor: Colors.white, // White text in dark mode
+                bodyColor: Colors.white,
                 displayColor: Colors.white,
               ),
             ),
 
-            // ROUTES BELOW
             initialRoute: '/',
             routes: {
               '/': (context) => SplashScreen(),
@@ -163,6 +213,7 @@ class MyApp extends StatelessWidget {
                       desktopBody: BookmarkPage(),
                     ),
                   );
+
                 case '/download':
                   return MaterialPageRoute(
                     builder: (_) => ResponsiveLayout(
@@ -171,6 +222,7 @@ class MyApp extends StatelessWidget {
                       desktopBody: BookmarkPage(),
                     ),
                   );
+
                 case '/sports':
                   return MaterialPageRoute(
                     builder: (_) => ResponsiveLayout(

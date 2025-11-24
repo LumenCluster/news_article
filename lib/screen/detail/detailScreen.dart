@@ -166,12 +166,14 @@ class _DetailTechPageState extends State<DetailTechPage> {
     // Access ThemeProvider
     final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
 
-    // Define Dynamic Colors
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color contentTextColor = isDark ? Colors.white70 : Colors.black87;
     final Color iconColor = isDark ? Colors.white : Colors.black;
     final Color subTextColor = isDark ? Colors.grey[400]! : Colors.grey;
+
+    const Color fixedIconBgColor = Color(0xFF0075FF); // Blue background (#0075FF)
+    const Color fixedIconFgColor = Colors.white; // White icon color
 
     return Scaffold(
       backgroundColor: bgColor, // Dynamic BG
@@ -225,7 +227,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
                               'assets/images/back.svg',
                               width: 24,
                               height: 24,
-                              color: iconColor, // Dynamic Icon Color
+                              color: iconColor, // Dynamic Icon Color (Black/White)
                             ),
                             onPressed: () => Navigator.pop(context),
                           ),
@@ -234,37 +236,130 @@ class _DetailTechPageState extends State<DetailTechPage> {
                               GestureDetector(
                                 onTap: () async {
                                   await DownloadHelper.saveArticle(article);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Article saved for offline reading!')),
+
+                                  final isDark = Theme.of(context).brightness == Brightness.dark;
+                                  final bgColor = isDark ? Colors.black : Colors.white;
+                                  final textColor = isDark ? Colors.white : Colors.black;
+
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) {
+                                      return Padding(
+                                        padding: const EdgeInsets.all(16.0), // Padding around the whole dialog
+                                        child: Dialog(
+                                          backgroundColor: bgColor,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(16),
+                                          ),
+                                          child: Stack(
+                                            children: [
+                                              Padding(
+                                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                                                child: Column(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    const SizedBox(height: 16),
+                                                    Image.asset(
+                                                      'assets/images/check.png',
+                                                      width: 100,
+                                                      height: 100,
+                                                    ),
+                                                    const SizedBox(height: 16),
+                                                    Text(
+                                                      "Article Successfully Saved In App\nFor Offline Reading!",
+                                                      textAlign: TextAlign.center,
+                                                      style: TextStyle(
+                                                        fontFamily: 'Bricolage_Grotesque',
+                                                        fontSize: 13,
+                                                        fontWeight: FontWeight.w500,
+                                                        color: textColor,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 24),
+                                                    SizedBox(
+                                                      width: double.infinity,
+                                                      child: ElevatedButton(
+                                                        onPressed: () => Navigator.pop(context),
+                                                        style: ElevatedButton.styleFrom(
+                                                          backgroundColor: const Color(0xFF0075FF),
+                                                          foregroundColor: Colors.white,
+                                                          padding: const EdgeInsets.symmetric(vertical: 12),
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius: BorderRadius.circular(8),
+                                                          ),
+                                                        ),
+                                                        child: const Text("Okay"),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 12),
+                                                    GestureDetector(
+                                                      onTap: () {
+                                                        Navigator.pop(context);
+                                                        Navigator.pushNamed(context, '/downloads');
+                                                      },
+                                                      child: Text(
+                                                        "Go To Downloads",
+                                                        style: TextStyle(
+                                                          fontFamily: 'Bricolage_Grotesque',
+                                                          color: const Color(0xFF0075FF),
+                                                          fontSize: 13,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              // Close icon at top-right
+                                              Positioned(
+                                                top: 8,
+                                                right: 8,
+                                                child: GestureDetector(
+                                                  onTap: () => Navigator.pop(context),
+                                                  child: Icon(
+                                                    Icons.close,
+                                                    color: textColor,
+                                                    size: 24,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   );
+
+
                                 },
                                 child: SvgPicture.asset(
                                   'assets/images/down.svg',
                                   width: 32,
                                   height: 32,
-                                  color: iconColor, // Dynamic Icon Color
                                 ),
                               ),
+
                               const SizedBox(width: 8),
+                              // --- Bookmark Icon (Circular Blue Background, White Icon) ---
                               GestureDetector(
                                 onTap: () {
                                   context.read<BookmarkProvider>().toggleBookmark(article);
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        isBookmarked ? 'Removed from bookmarks' : 'Added to bookmarks',
+                                        isBookmarked
+                                            ? 'Removed from bookmarks'
+                                            : 'Added to bookmarks',
                                       ),
                                     ),
                                   );
                                 },
                                 child: SvgPicture.asset(
-                                  'assets/images/book.svg',
+                                  'assets/images/book.svg', // <-- your custom image
                                   width: 32,
                                   height: 32,
-                                  color: iconColor, // Dynamic Icon Color
                                 ),
-                              ),
-                              const SizedBox(width: 8),
+                              ),                              const SizedBox(width: 8),
+                              // --- Share Icon (Remains Dynamic) ---
                               GestureDetector(
                                 onTap: () {
                                   Share.share(
@@ -275,7 +370,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                   'assets/images/share.svg',
                                   width: 32,
                                   height: 32,
-                                  color: iconColor, // Dynamic Icon Color
+                                  color: iconColor, // Dynamic Icon Color (Black/White)
                                 ),
                               ),
                             ],
@@ -297,8 +392,6 @@ class _DetailTechPageState extends State<DetailTechPage> {
                         ),
                       ),
                     ),
-
-                    // --- Image ---
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: ClipRRect(

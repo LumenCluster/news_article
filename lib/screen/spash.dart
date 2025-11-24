@@ -13,8 +13,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    // Use a short delay after build to access the context and providers
-    // and ensure the navigation doesn't happen before the UI is ready.
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Timer(const Duration(seconds: 3), () {
         // Navigate to home screen after 3 seconds
@@ -27,8 +26,6 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     final textSize = Provider.of<TextSizeProvider>(context).textSize;
     final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
-
-    // Define Dynamic Colors
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
 

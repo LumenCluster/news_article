@@ -10,7 +10,6 @@ class DownloadHelper {
     final prefs = await SharedPreferences.getInstance();
     final List<String> savedArticles = prefs.getStringList(_key) ?? [];
 
-    // Convert article to JSON
     final newArticle = jsonEncode({
       'id': article.id,
       'name': article.name,
@@ -21,7 +20,6 @@ class DownloadHelper {
       'content': article.content,
     });
 
-    // Avoid duplicate saves
     if (!savedArticles.any((a) => jsonDecode(a)['id'] == article.id)) {
       savedArticles.add(newArticle);
       await prefs.setStringList(_key, savedArticles);
@@ -54,5 +52,25 @@ class DownloadHelper {
 
     savedArticles.removeWhere((a) => jsonDecode(a)['id'] == id);
     await prefs.setStringList(_key, savedArticles);
+  }
+
+  // NEW: Calculate total storage used (in bytes)
+  static Future<int> getTotalOfflineSize() async {
+    final prefs = await SharedPreferences.getInstance();
+    final List<String> savedArticles = prefs.getStringList(_key) ?? [];
+
+    int totalBytes = 0;
+
+    for (final articleJson in savedArticles) {
+      totalBytes += utf8.encode(articleJson).length;
+    }
+
+    return totalBytes;
+  }
+
+  // NEW: Clear all downloaded articles
+  static Future<void> clearAllDownloads() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_key);
   }
 }

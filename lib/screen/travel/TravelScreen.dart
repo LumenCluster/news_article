@@ -140,7 +140,7 @@ class _TravelScreenState extends State<TravelScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: Text(
-                    'Travel Articles',
+                    'Editorial Articles',
                     style: TextStyle(
                       fontSize: textProvider.textSize + 2,
                       fontWeight: FontWeight.bold,

@@ -1,3 +1,10 @@
+// -------------------- PLUGINS (REQUIRED FOR KTS) --------------------
+plugins {
+    // MUST include version for Google Services plugin in Kotlin DSL
+    id("com.google.gms.google-services") version "4.4.2" apply false
+}
+
+// -------------------- REPOSITORIES --------------------
 allprojects {
     repositories {
         google()
@@ -5,21 +12,19 @@ allprojects {
     }
 }
 
-// Define a custom build directory only for subprojects inside the repo
+// -------------------- CUSTOM BUILD DIRECTORY --------------------
 val rootBuildDir = rootProject.layout.buildDirectory.dir("../../build").get()
 
 subprojects {
-    // Apply custom build directory only if the project lives inside the main project directory
     if (project.projectDir.absolutePath.startsWith(rootProject.projectDir.absolutePath)) {
         val customBuildDir = rootBuildDir.dir(project.name)
         project.layout.buildDirectory.value(customBuildDir)
     }
 
-    // Ensure app is evaluated before other modules if needed
     project.evaluationDependsOn(":app")
 }
 
-// Clean task
+// -------------------- CLEAN TASK --------------------
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }

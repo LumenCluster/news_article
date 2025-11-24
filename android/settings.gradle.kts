@@ -18,10 +18,15 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    // ⬇️ UPDATE AGP to 8.5.1 or newer for 16KB page size support
+
+    // Android Gradle Plugin
     id("com.android.application") version "8.7.3" apply false
-    // ⬇️ UPDATE Kotlin version to one compatible with the new AGP
+
+    // Kotlin Plugin
     id("org.jetbrains.kotlin.android") version "2.1.0" apply false
+
+    // Google Services Plugin (REQUIRED FIX)
+    id("com.google.gms.google-services") version "4.4.2" apply false
 }
 
 include(":app")

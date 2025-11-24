@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "303165529026",
+    "project_id": "cresendonews",
+    "storage_bucket": "cresendonews.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:303165529026:android:23503c8cb40d3bbeb4145b",
+        "android_client_info": {
+          "package_name": "com.news.updates.crescendo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDoDhxWkImcnVq-01L9B8xB-7IlwqNrOIY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

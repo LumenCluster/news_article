@@ -3,8 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import '../provider/ThemeProvider.dart';
 import '../provider/bookmark_provider.dart';
-import '../provider/TextSizeProvider.dart'; // Import global text size provider
-import '../model/detail_technology.dart';
+import '../provider/TextSizeProvider.dart';
 import 'home/HomeScreen.dart';
 import 'detail/detailScreen.dart';
 
@@ -104,7 +103,6 @@ class _BookmarkPageState extends State<BookmarkPage> {
               ),
             ),
 
-            // Heading
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Align(
