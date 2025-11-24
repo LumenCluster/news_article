@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +9,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../provider/TextSizeProvider.dart';
 import '../provider/ThemeProvider.dart';
 import '../DownloadHelper.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -19,6 +23,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // Notification State
   bool breakingNews = false;
   bool personalizedAlerts = false;
+  String appVersion = ""; // ← APP VERSION VARIABLE
 
   // Category List
   List<String> selectedCategories = [];
@@ -38,9 +43,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _loadStorageSize();
-    _loadPreferences();
+    _loadAppVersion();
+    _loadPreferences();      // ← Load notification + category settings
+    _loadStorageSize();      // ← Load offline storage on startup
   }
+
+  Future<void> _loadAppVersion() async {
+    final info = await PackageInfo.fromPlatform();
+
+    setState(() {
+      if (Platform.isAndroid) {
+        appVersion = "${info.version}";
+      } else if (Platform.isIOS) {
+        appVersion = "${info.version}";
+      } else {
+        appVersion = info.version;
+      }
+    });
+  }
+
+  // String formatBytes(int bytes) {
+  //   if (bytes <= 0) return "0 MB";
+  //
+  //   const kb = 1024;
+  //   const mb = 1024 * kb;
+  //
+  //   if (bytes < kb) return "$bytes B";
+  //   if (bytes < mb) return "${(bytes / kb).toStringAsFixed(2)} KB";
+  //
+  //   return "${(bytes / mb).toStringAsFixed(2)} MB";
+  // }
+
 
   /// Load saved settings
   Future<void> _loadPreferences() async {
@@ -246,7 +279,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               cardColor,
               borderColor,
               textColor,
-              onTap: _launchPrivacyPolicy,   // ✔ CALL YOUR FUNCTION
+              onTap: _launchPrivacyPolicy,
             ),
 
 
@@ -571,7 +604,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
-
   Future<void> _showClearDataDialog(
       BuildContext context,
       double textSize,
@@ -652,6 +684,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
 
+
   Widget _listTile(
       String text,
       double textSize,
@@ -686,7 +719,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
 
-  Widget _appVersionCard(double textSize, Color cardColor, Color borderColor, Color textColor) {
+  Widget _appVersionCard(
+      double textSize, Color cardColor, Color borderColor, Color textColor) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
       decoration: BoxDecoration(
@@ -694,14 +728,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor),
       ),
-
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text("App Version", style: TextStyle(fontSize: textSize, color: textColor)),
-          Text("1.0", style: TextStyle(fontSize: textSize, color: textColor)),
+          Text("App Version",
+              style: TextStyle(fontSize: textSize, color: textColor)),
+
+          // Show "Loading..." until version is loaded
+          Text(
+            appVersion.isEmpty ? "Loading..." : appVersion,
+            style: TextStyle(fontSize: textSize, color: textColor),
+          ),
         ],
       ),
     );
-  }
-}
+  }}
+
+

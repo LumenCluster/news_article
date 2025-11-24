@@ -67,12 +67,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
 
-  final List<String> _labels = ['Home', 'Search', 'Trending', 'Saved'];
+  final List<String> _labels = ['Home', 'Search', 'Download', 'Settings'];
   final List<String> _iconPaths = [
     'assets/images/home.svg',
     'assets/images/explore.svg',
-    'assets/images/ttrending.svg',
-    'assets/images/ring.svg',
+    'assets/images/down_new.svg',
+    'assets/images/set.svg',
   ];
 
   @override
@@ -304,7 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontFamily: "OrelegaOne",
-                    letterSpacing: 1.5,
+                    // letterSpacing: 1.5,
                     fontSize: textProvider.textSize,
                     color: textColor, // Dynamic color (white/black)
                   ),
@@ -598,6 +598,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // For the "trending" tag inside the image card
     final tagBgColor = isDarkMode ? Colors.grey[800] : Colors.white;
     final tagTextColor = isDarkMode ? Colors.white : Colors.black;
+    final textProvider = Provider.of<TextSizeProvider>(context);
 
     return FutureBuilder<List<Trending>>(
       future: _trendingNewsFuture,
@@ -689,7 +690,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         'trending #${index + 1}',
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 12,
+                                          fontSize: textProvider.textSize,
                                           fontFamily: "Bricolage_Grotesque",
                                           color: tagTextColor, // Dynamic tag text
                                         ),
@@ -700,18 +701,18 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const Spacer(),
                                 Text(
                                   article.name,
-                                  style: const TextStyle(
-                                    fontSize: 12,
+                                  style: TextStyle(
+                                    fontSize: textProvider.textSize,
                                     color: Colors.white70,
                                     fontFamily: "Bricolage_Grotesque",
                                   ),
                                 ),
                                 Text(
                                   article.title,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 16,
+                                    fontSize: textProvider.textSize,
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -722,8 +723,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   children: [
                                     Text(
                                       'By ${article.author}',
-                                      style: const TextStyle(
-                                        fontSize: 12,
+                                      style: TextStyle(
+                                        fontSize: textProvider.textSize,
                                         color: Colors.white70,
                                         fontFamily: "Bricolage_Grotesque",
                                       ),
@@ -769,8 +770,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildLiteratureCard() {
-    // Card content is mostly white text on dark overlay, so no major changes needed for dark mode.
-    // The background image handles the aesthetics.
+    final textProvider = Provider.of<TextSizeProvider>(context);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Container(
@@ -796,43 +797,53 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  // TITLE
+                  Text(
                     'CLASSICS OF LITERATURE',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: textProvider.textSize,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                       letterSpacing: 1,
                       fontFamily: "Bricolage_Grotesque",
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,    // ✔ prevent overflow
                   ),
+
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           '"Epic Tales, Iconic Authors: The World Of Classic Literature"',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: textProvider.textSize,
                             color: Colors.white,
                           ),
+                          maxLines: 2,                     // ✔ limit lines
+                          overflow: TextOverflow.ellipsis, // ✔ show dotted text
                         ),
                       ),
+
                       const SizedBox(width: 10),
+
                       GestureDetector(
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (context) => EnglishScreen()),
+                            MaterialPageRoute(
+                                builder: (context) => EnglishScreen()),
                           );
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
                             color: Color(0xFF0075FF),
                             borderRadius: BorderRadius.circular(24),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
@@ -840,12 +851,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 13,
+                                  fontSize: textProvider.textSize,
                                   fontFamily: "Bricolage_Grotesque",
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              SizedBox(width: 6),
-                              Icon(
+                              const SizedBox(width: 6),
+                              const Icon(
                                 Icons.arrow_forward_ios,
                                 color: Colors.white,
                                 size: 14,
@@ -864,51 +877,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-}
-
-
-Widget _buildContactUsExpansionTile(BuildContext context) {
-  return Theme(
-    data: Theme.of(context).copyWith(
-      dividerColor: Colors.transparent,
-      listTileTheme: const ListTileThemeData(
-        dense: true, // Make the tile dense (less vertical space)
-        contentPadding: EdgeInsets.zero, // Remove extra padding from ListTile
-      ),
-    ),
-    child: ExpansionTile(
-      tilePadding: EdgeInsets.zero,
-      leading: const Icon(Icons.phone, size: 20, color: Color(0xFF000000)),
-      title: const Text(
-        'Contact Us',
-        style: TextStyle(
-          fontSize: 14,
-          color: Color(0xFF000000),
-          fontFamily: "Bricolage_Grotesque",
-        ),
-      ),
-      iconColor: const Color(0xFF000000),
-      collapsedIconColor: const Color(0xFF000000),
-      childrenPadding: const EdgeInsets.only(left: 40, top: 0, bottom: 8),
-      children: const [
-        Row(
-          children: [
-            Icon(Icons.email, size: 16, color: Color(0xFF000000)),
-            SizedBox(width: 8),
-            Text('lumencluster@gmail.com', style: TextStyle(fontSize: 13, color: Color(0xFF000000))),
-          ],
-        ),
-        SizedBox(height: 8),
-        Row(
-          children: [
-            Icon(Icons.phone, size: 16, color: Color(0xFF000000)),
-            SizedBox(width: 8),
-            Text('+447940935860', style: TextStyle(fontSize: 13, color: Color(0xFF000000))),
-          ],
-        ),
-      ],
-    ),
-  );
 }
 
 

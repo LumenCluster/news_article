@@ -35,7 +35,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
     final textSize = context.watch<TextSizeProvider>().textSize;
     final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
 
-    // Define Dynamic Colors
+    // Dynamic Colors
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
@@ -45,7 +45,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
     final Color deleteIconColor = isDark ? Colors.red.shade300 : Colors.red;
 
     return Scaffold(
-      backgroundColor: bgColor, // Dynamic BG
+      backgroundColor: bgColor,
 
       body: SafeArea(
         child: FutureBuilder<List<DetailTech>>(
@@ -58,7 +58,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
               return Center(
                 child: Text(
                   "No downloaded articles yet.",
-                  style: TextStyle(fontSize: textSize, color: textColor), // Dynamic Text Color
+                  style: TextStyle(fontSize: textSize, color: textColor),
                 ),
               );
             }
@@ -67,7 +67,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
             return RefreshIndicator(
               onRefresh: _refresh,
-              color: textColor, // Dynamic refresh indicator color
+              color: textColor,
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 children: [
@@ -78,40 +78,37 @@ class _DownloadScreenState extends State<DownloadScreen> {
                           'assets/images/back.svg',
                           width: 24,
                           height: 24,
-                          color: iconColor, // Dynamic Icon Color
+                          color: iconColor,
                         ),
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
+                        onPressed: () => Navigator.pop(context),
                       ),
 
-                      // Search Bar
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.only(right: 16.0),
                           child: Container(
                             height: 50,
                             decoration: BoxDecoration(
-                              color: searchBarBg, // Dynamic Search BG
+                              color: searchBarBg,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Row(
                               children: [
                                 Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                                  child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
+                                  child: Icon(Icons.search, color: searchHintColor),
                                 ),
                                 Expanded(
                                   child: TextField(
                                     decoration: InputDecoration(
                                       hintText: 'topic, media, or journalist',
                                       hintStyle: TextStyle(
-                                        color: searchHintColor, // Dynamic Hint Color
+                                        color: searchHintColor,
                                         fontSize: textSize,
                                       ),
                                       border: InputBorder.none,
                                     ),
-                                    style: TextStyle(fontSize: textSize, color: textColor), // Dynamic Input Color
+                                    style: TextStyle(fontSize: textSize, color: textColor),
                                   ),
                                 ),
                               ],
@@ -130,135 +127,141 @@ class _DownloadScreenState extends State<DownloadScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: textSize + 2,
-                      color: textColor, // Dynamic Title Color
+                      color: textColor,
                     ),
                   ),
 
                   const SizedBox(height: 15),
 
-                  // DOWNLOADED ARTICLES LIST
+                  // LIST OF ARTICLES WITH DIVIDER
                   ...downloads.map((article) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
-                      child: Row(
-                        // Crucial for vertical centering
-                        crossAxisAlignment: CrossAxisAlignment.center, // <--- IMPLEMENTED VERTICAL CENTER
-                        children: [
-                          // IMAGE
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: CachedNetworkImage(
-                              imageUrl: article.imageUrl,
-                              width: 60,
-                              height: 60,
-                              fit: BoxFit.cover,
-                              errorWidget: (_, __, ___) => Container(
+                    return Column(
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // IMAGE
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: CachedNetworkImage(
+                                imageUrl: article.imageUrl,
                                 width: 60,
                                 height: 60,
-                                color: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
-                                child: Icon(Icons.broken_image, color: subTextColor),
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 12),
-
-                          // TEXT CONTENT
-                          Expanded(
-                            child: InkWell(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        OfflineArticleDetailScreen(article: article),
-                                  ),
-                                );
-                              },
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Category Label
-                                  Text(
-                                    "• Politics", // This seems hardcoded; ideally should be dynamic
-                                    style: TextStyle(
-                                      color: subTextColor, // Dynamic Subtext Color
-                                      fontSize: textSize - 3,
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 3),
-
-                                  // Title
-                                  Text(
-                                    article.title,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: textSize + 1,
-                                      color: textColor, // Dynamic Title Color
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 4),
-
-                                  Row(
-                                    children: [
-                                      // Author + Date
-                                      Flexible(
-                                        child: Text(
-                                          "By ${article.author} • Mar 4, 2025", // Date is hardcoded here
-                                          style: TextStyle(
-                                            color: subTextColor, // Dynamic Subtext Color
-                                            fontSize: textSize - 2,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-
-                                      const Spacer(),
-
-                                      // Offline Indicator
-                                      const Icon(Icons.check_circle,
-                                          size: 12, color: Colors.green),
-                                      const SizedBox(width: 3),
-                                      Text(
-                                        "Offline reading",
-                                        style: TextStyle(
-                                          color: Colors.green,
-                                          fontSize: textSize - 2,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 10),
-
-                          // DELETE BUTTON
-                          SizedBox(
-                            height: 60, // Ensure the entire target area is tall
-                            child: Center(
-                              child: InkWell(
-                                onTap: () async {
-                                  await DownloadHelper.deleteArticle(article.id);
-                                  _refresh();
-                                },
-                                child: SvgPicture.asset(
-                                  'assets/images/delete.svg',
-                                  width: 18,
-                                  height: 18,
-                                  colorFilter: ColorFilter.mode(deleteIconColor, BlendMode.srcIn), // Dynamic Icon Color
+                                fit: BoxFit.cover,
+                                errorWidget: (_, __, ___) => Container(
+                                  width: 60,
+                                  height: 60,
+                                  color: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
+                                  child: Icon(Icons.broken_image, color: subTextColor),
                                 ),
                               ),
                             ),
-                          )
-                        ],
-                      ),
+
+                            const SizedBox(width: 12),
+
+                            // TEXT BLOCK
+                            Expanded(
+                              child: InkWell(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          OfflineArticleDetailScreen(article: article),
+                                    ),
+                                  );
+                                },
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "• Politics",
+                                      style: TextStyle(
+                                        color: subTextColor,
+                                        fontSize: textSize - 3,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 3),
+
+                                    Text(
+                                      article.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: textSize + 1,
+                                        decoration: TextDecoration.underline,
+                                        color: textColor,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 4),
+
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            "By ${article.author} • Mar 4, 2025",
+                                            style: TextStyle(
+                                              color: subTextColor,
+                                              fontSize: textSize - 2,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+
+                                        const Spacer(),
+
+                                        const Icon(Icons.check_circle,
+                                            size: 12, color: Colors.green),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          "Offline reading",
+                                          style: TextStyle(
+                                            color: Colors.green,
+                                            fontSize: textSize - 2,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(width: 10),
+
+                            // DELETE BUTTON
+                            SizedBox(
+                              height: 60,
+                              child: Center(
+                                child: InkWell(
+                                  onTap: () async {
+                                    await DownloadHelper.deleteArticle(article.id);
+                                    _refresh();
+                                  },
+                                  child: SvgPicture.asset(
+                                    'assets/images/delete.svg',
+                                    width: 18,
+                                    height: 18,
+                                    colorFilter: ColorFilter.mode(deleteIconColor, BlendMode.srcIn),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 14),
+
+                        // 🔹 DIVIDER AFTER EACH ARTICLE
+                        const Divider(
+                          color: Color(0xFFD1D1D1),
+                          thickness: 1,
+                          height: 20,
+                        ),
+                      ],
                     );
                   }).toList(),
                 ],

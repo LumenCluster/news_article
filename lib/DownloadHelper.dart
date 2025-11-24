@@ -5,7 +5,7 @@ import '../../model/detail_technology.dart';
 class DownloadHelper {
   static const String _key = 'downloaded_articles';
 
-  // Save a new article locally
+  // Save article
   static Future<void> saveArticle(DetailTech article) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> savedArticles = prefs.getStringList(_key) ?? [];
@@ -26,7 +26,7 @@ class DownloadHelper {
     }
   }
 
-  // Retrieve all saved articles
+  // Retrieve all articles
   static Future<List<DetailTech>> getAllArticles() async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> savedArticles = prefs.getStringList(_key) ?? [];
@@ -39,13 +39,15 @@ class DownloadHelper {
         title: data['title'] ?? '',
         author: data['author'] ?? '',
         imageUrl: data['imageUrl'] ?? '',
-        createdAt: data['createdAt'] ?? 0,
+        createdAt: data['createdAt'] is int
+            ? data['createdAt']
+            : int.tryParse(data['createdAt'].toString()) ?? 0,
         content: data['content'] ?? '',
       );
     }).toList();
   }
 
-  // Delete an article by ID
+  // Delete one article
   static Future<void> deleteArticle(int id) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> savedArticles = prefs.getStringList(_key) ?? [];
@@ -54,7 +56,7 @@ class DownloadHelper {
     await prefs.setStringList(_key, savedArticles);
   }
 
-  // NEW: Calculate total storage used (in bytes)
+  // Calculate total storage used
   static Future<int> getTotalOfflineSize() async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> savedArticles = prefs.getStringList(_key) ?? [];
@@ -65,10 +67,13 @@ class DownloadHelper {
       totalBytes += utf8.encode(articleJson).length;
     }
 
+    // Small overhead of SharedPreferences storage
+    totalBytes += savedArticles.length * 50;
+
     return totalBytes;
   }
 
-  // NEW: Clear all downloaded articles
+  // Clear all articles
   static Future<void> clearAllDownloads() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key);
