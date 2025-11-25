@@ -40,10 +40,15 @@ import 'package:article_news/ResponsiveLayout.dart';
 import '../provider/bookmark_provider.dart';
 import 'provider/TextSizeProvider.dart';
 
-
+// --------------------------------------------------------
+// Local Notification Plugin
+// --------------------------------------------------------
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
 FlutterLocalNotificationsPlugin();
 
+// --------------------------------------------------------
+// Background FCM Handler (Android + iOS)
+// --------------------------------------------------------
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
 
@@ -58,6 +63,7 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
         importance: Importance.max,
         priority: Priority.high,
       ),
+      iOS: DarwinNotificationDetails(),
     ),
   );
 }
@@ -65,22 +71,30 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  /// 1️⃣ Initialize Firebase
+  // Firebase
   await Firebase.initializeApp();
 
-  /// 2️⃣ Set background message handler
+  // FCM Background Handler
   FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
 
-  /// 3️⃣ Initialize local notifications
+  // --------------------------------------------------------
+  // Local Notifications Initialization (Android + iOS)
+  // --------------------------------------------------------
   const AndroidInitializationSettings androidSettings =
   AndroidInitializationSettings("@mipmap/ic_launcher");
 
-  const InitializationSettings initSettings =
-  InitializationSettings(android: androidSettings);
+  const DarwinInitializationSettings iosSettings = DarwinInitializationSettings();
+
+  const InitializationSettings initSettings = InitializationSettings(
+    android: androidSettings,
+    iOS: iosSettings,
+  );
 
   await flutterLocalNotificationsPlugin.initialize(initSettings);
 
-  /// 4️⃣ Ask Notification Permission (iOS required)
+  // --------------------------------------------------------
+  // iOS Push Notification Permission
+  // --------------------------------------------------------
   FirebaseMessaging messaging = FirebaseMessaging.instance;
   await messaging.requestPermission(
     alert: true,
@@ -88,7 +102,27 @@ void main() async {
     sound: true,
   );
 
-  /// 5️⃣ Initialize your own Notification Service
+  // --------------------------------------------------------
+  // iOS Foreground Notification Handler
+  // --------------------------------------------------------
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    flutterLocalNotificationsPlugin.show(
+      200,
+      message.notification?.title,
+      message.notification?.body,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          "app_channel",
+          "App Notifications",
+          importance: Importance.max,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+    );
+  });
+
+  // Custom Notifications
   await NotifyService.init();
 
   runApp(MyApp());
@@ -162,11 +196,6 @@ class MyApp extends StatelessWidget {
                 desktopBody: HomeWebScreen(),
               ),
               '/contact': (context) => ResponsiveLayout(
-                mobileBody: ContactUsPage(),
-                tabletBody: ContactUsPage(),
-                desktopBody: ContactUsPage(),
-              ),
-              '/support': (context) => ResponsiveLayout(
                 mobileBody: ContactUsPage(),
                 tabletBody: ContactUsPage(),
                 desktopBody: ContactUsPage(),
@@ -285,14 +314,7 @@ class MyApp extends StatelessWidget {
                       desktopBody: EnglishWebScreen(),
                     ),
                   );
-                case '/downloads':
-                  return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: DownloadScreen(),
-                      tabletBody: DownloadScreen(),
-                      desktopBody: EnglishWebScreen(),
-                    ),
-                  );
+
                 default:
                   return MaterialPageRoute(
                     builder: (_) => Scaffold(

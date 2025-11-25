@@ -45,5 +45,20 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+
+	<!-- Required for Firebase Messaging -->
+	<key>FirebaseAppDelegateProxyEnabled</key>
+	<false/>
+
+	<!-- iOS Push Notification Permission -->
+	<key>NSUserNotificationUsageDescription</key>
+	<string>This app uses notifications to keep you updated with breaking news.</string>
+
+	<!-- Background modes for FCM (Remote Notifications) -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+
 </dict>
 </plist>
