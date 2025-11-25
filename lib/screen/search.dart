@@ -27,6 +27,8 @@ class _SearchPageState extends State<SearchPage> {
   final TextEditingController _searchController = TextEditingController();
   List<dynamic> _searchResults = [];
   List<dynamic> _allArticles = [];
+  bool _isLoading = true; // Added loading state
+  bool _hasError = false; // Added error state for network failure
 
   final List<Map<String, String>> categories = [
     {"title": "POLITICS", "image": "assets/images/politics.png"},
@@ -44,13 +46,23 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Future<void> _loadArticles() async {
-    final politics = await PoliticsRepository().getPolitics();
-    final sports = await SportsRepository().getSports();
-    final tech = await TechnologyRepository().getTechnologies();
+    try {
+      final politics = await PoliticsRepository().getPolitics();
+      final sports = await SportsRepository().getSports();
+      final tech = await TechnologyRepository().getTechnologies();
 
-    setState(() {
-      _allArticles = [...politics, ...sports, ...tech];
-    });
+      setState(() {
+        _allArticles = [...politics, ...sports, ...tech];
+        _isLoading = false;
+        _hasError = false;
+      });
+    } catch (e) {
+      print("Error loading articles: $e");
+      setState(() {
+        _hasError = true;
+        _isLoading = false;
+      });
+    }
   }
 
   void _performSearch(String query) {
@@ -75,6 +87,82 @@ class _SearchPageState extends State<SearchPage> {
       Navigator.push(context, MaterialPageRoute(builder: (_) => TechnologyScreen()));
     }
   }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
+  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+    // Define Dynamic Colors for the error placeholder
+    final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
+    final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
+    final Color errorTextColor = isDark ? Colors.white : Colors.black;
+    final Color errorSubtextColor = isDark ? Colors.white70 : Colors.black54;
+
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16.0),
+        padding: const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
+        decoration: BoxDecoration(
+          color: errorBgColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? Colors.white10 : Colors.black12,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(
+              Icons.wifi_off_rounded,
+              size: 40,
+              color: errorIconColor,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              "Connection Error",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: textSize,
+                color: errorTextColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Please check your network. Go to download screen to see your downloaded articles.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: textSize * 0.9,
+                color: errorSubtextColor,
+              ),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () {
+                // Navigate using the provided named route
+                Navigator.pushNamed(context, '/downloads');
+              },
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(
+                "View Downloads",
+                style: TextStyle(color: errorTextColor),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  // ---------------------------------------------
+
 
   @override
   Widget build(BuildContext context) {
@@ -153,9 +241,13 @@ class _SearchPageState extends State<SearchPage> {
               ),
               const SizedBox(height: 20),
               Expanded(
-                child: _searchController.text.isNotEmpty
-                    ? _buildSearchResults(textProvider, textColor, listTileBg) // Pass dynamic colors
-                    : _buildDefaultContent(textProvider, textColor, isDark), // Pass dynamic colors/state
+                child: _isLoading
+                    ? Center(child: CircularProgressIndicator(color: textColor)) // Show loading
+                    : _hasError
+                    ? _buildErrorPlaceholder(isDark, textProvider.textSize, context) // Show error
+                    : _searchController.text.isNotEmpty
+                    ? _buildSearchResults(textProvider, textColor, listTileBg) // Show search results
+                    : _buildDefaultContent(textProvider, textColor, isDark), // Show default content
               ),
             ],
           ),
@@ -186,6 +278,12 @@ class _SearchPageState extends State<SearchPage> {
                 width: 60,
                 height: 60, // Added height for better centering
                 fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  width: 60,
+                  height: 60,
+                  color: listTileBg,
+                  child: Icon(Icons.broken_image, color: textColor.withOpacity(0.7)),
+                ),
               ),
             ),
             title: Text(
@@ -441,28 +539,29 @@ class _CategorySelectorState extends State<CategorySelector> {
           FutureBuilder<List<Politics>>(
             future: _politicsFuture,
             builder: (context, snapshot) {
-              return buildBubbleLayout(snapshot, indicatorColor, widget.isDarkMode);
+              return buildBubbleLayout(snapshot, indicatorColor, widget.isDarkMode, context); // Pass context
             },
           ),
         if (selectedIndex == 1)
           FutureBuilder<List<Entertainment>>(
             future: _entertainmentFuture,
             builder: (context, snapshot) {
-              return buildBubbleLayout(snapshot, indicatorColor, widget.isDarkMode);
+              return buildBubbleLayout(snapshot, indicatorColor, widget.isDarkMode, context); // Pass context
             },
           ),
         if (selectedIndex == 2)
           FutureBuilder<List<Sports>>(
             future: _sportsFuture,
             builder: (context, snapshot) {
-              return buildBubbleLayout(snapshot, indicatorColor, widget.isDarkMode);
+              return buildBubbleLayout(snapshot, indicatorColor, widget.isDarkMode, context); // Pass context
             },
           ),
       ],
     );
   }
 
-  Widget buildBubbleLayout<T>(AsyncSnapshot<List<T>> snapshot, Color indicatorColor, bool isDark) {
+  // MODIFIED: Added context parameter to call the error placeholder function
+  Widget buildBubbleLayout<T>(AsyncSnapshot<List<T>> snapshot, Color indicatorColor, bool isDark, BuildContext context) {
     if (snapshot.connectionState == ConnectionState.waiting) {
       return SizedBox(
           height: 300,
@@ -470,8 +569,66 @@ class _CategorySelectorState extends State<CategorySelector> {
             child: CircularProgressIndicator(color: indicatorColor),
           ));
     } else if (snapshot.hasError) {
+      // Use the parent's error placeholder logic here if possible,
+      // but since it's a separate stateful widget, we'll mimic the required error UI.
+
+      // I will create a localized error placeholder here for the CategorySelector's FutureBuilders
+      // to keep the consistency of displaying the download button upon failure.
+
+      final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
+      final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
+      final Color errorTextColor = isDark ? Colors.white : Colors.black;
+      final double textSize = widget.globalTextSize;
+
       return Center(
-          child: Text('Error: ${snapshot.error}', style: const TextStyle(color: Colors.red)));
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
+          decoration: BoxDecoration(
+            color: errorBgColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isDark ? Colors.white10 : Colors.black12,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Icon(
+                Icons.wifi_off_rounded,
+                size: 40,
+                color: errorIconColor,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                "Connection Error",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: textSize,
+                  color: errorTextColor,
+                ),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.pushNamed(context, '/downloads');
+                },
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                child: Text(
+                  "View Downloads",
+                  style: TextStyle(color: errorTextColor),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
     } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
       return Center(
           child: Text(

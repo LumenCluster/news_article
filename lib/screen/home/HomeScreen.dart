@@ -104,9 +104,6 @@ class _HomeScreenState extends State<HomeScreen> {
     _sportsFuture = SportsRepository().getSports();
   }
 
-
-
-  // Helper to get dynamic colors
   bool get isDark => Provider.of<ThemeProvider>(context, listen: false).isDarkMode;
   Color get bgColor => isDark ? const Color(0xFF121212) : Colors.white;
   Color get textColor => isDark ? Colors.white : Colors.black;
@@ -305,7 +302,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.bold,
                     fontFamily: "OrelegaOne",
                     // letterSpacing: 1.5,
-                    fontSize: textProvider.textSize,
+                    fontSize: textProvider.textSize +5,
                     color: textColor, // Dynamic color (white/black)
                   ),
                 ),
@@ -608,11 +605,78 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: EdgeInsets.all(16.0),
             child: Center(child: CircularProgressIndicator()),
           );
+
+          // ---------------------------------------------------------
+          // UPDATED SECTION: Handle No Internet / Error State
+          // ---------------------------------------------------------
         } else if (snapshot.hasError) {
-          return Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Text('Error loading trending news: ${snapshot.error}'),
+          return Container(
+            height: 220, // Fixed height to match the slider look
+            width: double.infinity,
+            margin: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              color: isDarkMode ? Colors.grey[900] : Colors.grey[200],
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: isDarkMode ? Colors.white10 : Colors.black12,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                    Icons.wifi_off_rounded,
+                    size: 40,
+                    color: isDarkMode ? Colors.white60 : Colors.grey[600]
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  "No Internet Connection",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: textProvider.textSize,
+                    color: isDarkMode ? Colors.white : Colors.black,
+                    fontFamily: "Bricolage_Grotesque",
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    "Go to download screen to see your downloaded articles",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: textProvider.textSize * 0.9,
+                      color: isDarkMode ? Colors.white70 : Colors.black54,
+                      fontFamily: "Bricolage_Grotesque",
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Optional: Add a button to navigate directly
+                OutlinedButton(
+                  onPressed: () {
+                    // Navigate to your Download Screen here
+                    Navigator.pushNamed(context, '/downloads');
+
+                    // Navigator.push(context, MaterialPageRoute(builder: (c) => YourDownloadPage()));
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: isDarkMode ? Colors.white30 : Colors.black26),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                  child: Text(
+                    "Go to Downloads",
+                    style: TextStyle(color: isDarkMode ? Colors.white : Colors.black),
+                  ),
+                ),
+              ],
+            ),
           );
+          // ---------------------------------------------------------
+          // END UPDATED SECTION
+          // ---------------------------------------------------------
+
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(16.0),
@@ -678,7 +742,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: tagBgColor, // Dynamic tag bg
+                                    color: tagBgColor,
                                     borderRadius: BorderRadius.circular(30),
                                   ),
                                   child: Row(
@@ -692,7 +756,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           fontWeight: FontWeight.bold,
                                           fontSize: textProvider.textSize,
                                           fontFamily: "Bricolage_Grotesque",
-                                          color: tagTextColor, // Dynamic tag text
+                                          color: tagTextColor,
                                         ),
                                       ),
                                     ],
@@ -768,14 +832,13 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-
   Widget _buildLiteratureCard() {
     final textProvider = Provider.of<TextSizeProvider>(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Container(
-        height: 120,
+        constraints: const BoxConstraints(minHeight: 120), // ← FIXED OVERFLOW
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           image: const DecorationImage(
@@ -795,9 +858,9 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min, // ← FIX OVERFLOW
                 children: [
-                  // TITLE
+
                   Text(
                     'CLASSICS OF LITERATURE',
                     style: TextStyle(
@@ -808,8 +871,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontFamily: "Bricolage_Grotesque",
                     ),
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,    // ✔ prevent overflow
+                    overflow: TextOverflow.ellipsis,
                   ),
+
+                  const SizedBox(height: 6),
 
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -821,8 +886,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontSize: textProvider.textSize,
                             color: Colors.white,
                           ),
-                          maxLines: 2,                     // ✔ limit lines
-                          overflow: TextOverflow.ellipsis, // ✔ show dotted text
+                          maxLines: 3,        // ← increased line limit
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
 
@@ -833,7 +898,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => EnglishScreen()),
+                              builder: (context) => EnglishScreen(),
+                            ),
                           );
                         },
                         child: Container(
@@ -907,6 +973,69 @@ class _CategorySelectorState extends State<CategorySelector> {
     _technologyFuture = TechnologyRepository().getTechnologies();
   }
 
+  // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
+  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.grey[900] : Colors.grey[200],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDark ? Colors.white10 : Colors.black12,
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Icon(
+            Icons.wifi_off_rounded,
+            size: 40,
+            color: isDark ? Colors.white60 : Colors.grey[600],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "Connection Error",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: textSize,
+              color: isDark ? Colors.white : Colors.black,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "Please check your network. Go to download screen to see your downloaded articles.",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: textSize * 0.9,
+              color: isDark ? Colors.white70 : Colors.black54,
+            ),
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton(
+            onPressed: () {
+              // TODO: Add navigation logic to your download screen here
+              Navigator.pushNamed(context, '/downloads');
+
+              // Example: Navigator.of(context).push(MaterialPageRoute(builder: (_) => DownloadPage()));
+            },
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: Text(
+              "View Downloads",
+              style: TextStyle(color: isDark ? Colors.white : Colors.black),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  // ---------------------------------------------
+
   @override
   Widget build(BuildContext context) {
     final textProvider = Provider.of<TextSizeProvider>(context);
@@ -959,8 +1088,6 @@ class _CategorySelectorState extends State<CategorySelector> {
                           color: isSelected ? Colors.white : unselectedTextColor,
                           fontFamily: "Bricolage_Grotesque",
                           fontWeight: FontWeight.w500,
-                          // Optional: scale category text slightly with provider if desired,
-                          // or keep fixed size for UI stability
                           fontSize: textProvider.textSize,
                         ),
                       ),
@@ -972,6 +1099,7 @@ class _CategorySelectorState extends State<CategorySelector> {
           ),
         ),
 
+        // --- FutureBuilder for Sports ---
         if (selectedIndex == categories.indexOf('Sports')) ...[
           const SizedBox(height: 16),
           FutureBuilder<List<Sports>>(
@@ -980,7 +1108,8 @@ class _CategorySelectorState extends State<CategorySelector> {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
-                return Center(child: Text('Error loading sports.', style: TextStyle(color: infoTextColor)));
+                // MODIFIED: Show custom error placeholder
+                return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                 return Center(child: Text('No sports news found.', style: TextStyle(color: infoTextColor)));
               } else {
@@ -993,6 +1122,7 @@ class _CategorySelectorState extends State<CategorySelector> {
           ),
         ],
 
+        // --- FutureBuilder for For You (Latest) ---
         if (selectedIndex == categories.indexOf('For You')) ...[
           const SizedBox(height: 16),
           FutureBuilder<List<Latest>>(
@@ -1001,7 +1131,8 @@ class _CategorySelectorState extends State<CategorySelector> {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
-                return Center(child: Text('Error loading latest news.', style: TextStyle(color: infoTextColor)));
+                // MODIFIED: Show custom error placeholder
+                return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                 return Center(child: Text('No latest news found.', style: TextStyle(color: infoTextColor)));
               } else {
@@ -1014,6 +1145,7 @@ class _CategorySelectorState extends State<CategorySelector> {
           ),
         ],
 
+        // --- FutureBuilder for Technology ---
         if (selectedIndex == categories.indexOf('Technology')) ...[
           const SizedBox(height: 16),
           FutureBuilder<List<Technology>>(
@@ -1022,7 +1154,8 @@ class _CategorySelectorState extends State<CategorySelector> {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
-                return Center(child: Text('Error loading technology news.', style: TextStyle(color: infoTextColor)));
+                // MODIFIED: Show custom error placeholder
+                return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                 return Center(child: Text('No technology news found.', style: TextStyle(color: infoTextColor)));
               } else {
@@ -1035,6 +1168,7 @@ class _CategorySelectorState extends State<CategorySelector> {
           ),
         ],
 
+        // --- FutureBuilder for Politics ---
         if (selectedIndex == categories.indexOf('Politics')) ...[
           const SizedBox(height: 16),
           FutureBuilder<List<Politics>>(
@@ -1043,12 +1177,8 @@ class _CategorySelectorState extends State<CategorySelector> {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
-                return Center(
-                  child: Text(
-                    'Error loading politics articles: ${snapshot.error}',
-                    style: const TextStyle(color: Colors.red),
-                  ),
-                );
+                // MODIFIED: Show custom error placeholder
+                return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                 return Center(child: Text('No politics articles found.', style: TextStyle(color: infoTextColor)));
               } else {
@@ -1064,7 +1194,6 @@ class _CategorySelectorState extends State<CategorySelector> {
     );
   }
 }
-
 
 class SportsList extends StatelessWidget {
   final List<Sports> articles;

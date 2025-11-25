@@ -24,6 +24,9 @@ class _EconomyScreenState extends State<EconomyScreen> {
   @override
   void initState() {
     super.initState();
+    // Wrap _fetchArticles() in a try-catch if you want to explicitly handle
+    // network exceptions before the FutureBuilder catches the error, but
+    // letting the FutureBuilder handle the error state is standard.
     _economyFuture = _fetchArticles();
     _searchController.addListener(_onSearchChanged);
   }
@@ -52,6 +55,74 @@ class _EconomyScreenState extends State<EconomyScreen> {
     super.dispose();
   }
 
+  // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
+  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+    // Define Dynamic Colors for the error placeholder
+    final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
+    final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
+    final Color errorTextColor = isDark ? Colors.white : Colors.black;
+    final Color errorSubtextColor = isDark ? Colors.white70 : Colors.black54;
+
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16.0),
+        padding: const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
+        decoration: BoxDecoration(
+          color: errorBgColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? Colors.white10 : Colors.black12,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(
+              Icons.wifi_off_rounded,
+              size: 40,
+              color: errorIconColor,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              "Connection Error",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: textSize,
+                color: errorTextColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Please check your network. Go to download screen to see your downloaded articles.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: textSize * 0.9,
+                color: errorSubtextColor,
+              ),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () {
+                // TODO: Add navigation logic to your download screen here
+              },
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(
+                "View Downloads",
+                style: TextStyle(color: errorTextColor),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  // ---------------------------------------------
+
   @override
   Widget build(BuildContext context) {
     final textProvider = Provider.of<TextSizeProvider>(context);
@@ -74,7 +145,7 @@ class _EconomyScreenState extends State<EconomyScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // SEARCH BAR
+              // SEARCH BAR (Remains the same)
               Row(
                 children: [
                   IconButton(
@@ -129,7 +200,7 @@ class _EconomyScreenState extends State<EconomyScreen> {
               ),
               const SizedBox(height: 20),
 
-              // SECTION TITLE
+              // SECTION TITLE (Remains the same)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: Text(
@@ -151,18 +222,14 @@ class _EconomyScreenState extends State<EconomyScreen> {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
-                      return Center(
-                        child: Text(
-                          'Error loading articles: ${snapshot.error}',
-                          style: TextStyle(
-                            color: Colors.red,
-                            fontSize: textProvider.textSize,
-                          ),
-                        ),
-                      );
+                      // MODIFIED: Show custom error placeholder on failed fetch
+                      return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
                     } else if (_filteredArticles.isEmpty) {
+                      // Show "No matching articles found" only if search filter clears the list
                       return Center(
                         child: Text(
+                          // Ensure this text is shown only when _allArticles loaded successfully
+                          // but the _filteredArticles list is empty due to the search.
                           'No matching articles found.',
                           style: TextStyle(
                             fontSize: textProvider.textSize,
@@ -187,6 +254,9 @@ class _EconomyScreenState extends State<EconomyScreen> {
     );
   }
 }
+
+// EconomyList remains unchanged from the user's provided code block,
+// as the requested changes only apply to the error handling in the stateful widget.
 
 class EconomyList extends StatelessWidget {
   final List<Economy> articles;

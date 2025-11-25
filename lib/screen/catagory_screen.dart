@@ -66,6 +66,76 @@ class CatagoryScreen extends StatelessWidget {
     },
   ];
 
+  // --- REUSABLE ERROR WIDGET FOR NO INTERNET (Adapted for this context) ---
+  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+    // Define Dynamic Colors for the error placeholder
+    final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
+    final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
+    final Color errorTextColor = isDark ? Colors.white : Colors.black;
+    final Color errorSubtextColor = isDark ? Colors.white70 : Colors.black54;
+
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16.0),
+        padding: const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
+        decoration: BoxDecoration(
+          color: errorBgColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? Colors.white10 : Colors.black12,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(
+              Icons.wifi_off_rounded,
+              size: 40,
+              color: errorIconColor,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              "Connection Error",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: textSize,
+                color: errorTextColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Please check your network. Go to download screen to see your downloaded articles.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: textSize * 0.9,
+                color: errorSubtextColor,
+              ),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () {
+                // Navigate using the provided named route
+                Navigator.pushNamed(context, '/downloads');
+              },
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(
+                "View Downloads",
+                style: TextStyle(color: errorTextColor),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  // ---------------------------------------------
+
+
   @override
   Widget build(BuildContext context) {
     final textProvider = Provider.of<TextSizeProvider>(context);
@@ -87,7 +157,7 @@ class CatagoryScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top Bar
+              // Top Bar (Unchanged)
               Row(
                 children: [
                   IconButton(
@@ -138,21 +208,33 @@ class CatagoryScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // Title
+              // Title and Downloads Button
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Text(
-                  'Explore By Category',
-                  style: TextStyle(
-                    fontSize: textProvider.textSize + 2, // global text size
-                    fontWeight: FontWeight.bold,
-                    color: textColor, // Dynamic Title Color
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Explore By Category',
+                      style: TextStyle(
+                        fontSize: textProvider.textSize + 2, // global text size
+                        fontWeight: FontWeight.bold,
+                        color: textColor, // Dynamic Title Color
+                      ),
+                    ),
+                    // ADDED: Downloads Icon for consistent navigation access
+                    IconButton(
+                      icon: Icon(Icons.download_for_offline_outlined, color: iconColor),
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/downloads');
+                      },
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 10),
 
-              // Category Grid
+              // Category Grid (Unchanged)
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),

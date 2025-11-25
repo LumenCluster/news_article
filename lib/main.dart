@@ -285,7 +285,14 @@ class MyApp extends StatelessWidget {
                       desktopBody: EnglishWebScreen(),
                     ),
                   );
-
+                case '/downloads':
+                  return MaterialPageRoute(
+                    builder: (_) => ResponsiveLayout(
+                      mobileBody: DownloadScreen(),
+                      tabletBody: DownloadScreen(),
+                      desktopBody: EnglishWebScreen(),
+                    ),
+                  );
                 default:
                   return MaterialPageRoute(
                     builder: (_) => Scaffold(

@@ -52,6 +52,75 @@ class _TravelScreenState extends State<TravelScreen> {
     super.dispose();
   }
 
+  // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
+  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+    // Define Dynamic Colors for the error placeholder
+    final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
+    final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
+    final Color errorTextColor = isDark ? Colors.white : Colors.black;
+    final Color errorSubtextColor = isDark ? Colors.white70 : Colors.black54;
+
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16.0),
+        padding: const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
+        decoration: BoxDecoration(
+          color: errorBgColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? Colors.white10 : Colors.black12,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(
+              Icons.wifi_off_rounded,
+              size: 40,
+              color: errorIconColor,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              "Connection Error",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: textSize,
+                color: errorTextColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Please check your network. Go to download screen to see your downloaded articles.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: textSize * 0.9,
+                color: errorSubtextColor,
+              ),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () {
+                // Navigate using the provided named route
+                Navigator.pushNamed(context, '/downloads');
+              },
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(
+                "View Downloads",
+                style: TextStyle(color: errorTextColor),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  // ---------------------------------------------
+
   @override
   Widget build(BuildContext context) {
     final textProvider = Provider.of<TextSizeProvider>(context);
@@ -66,14 +135,6 @@ class _TravelScreenState extends State<TravelScreen> {
     final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
 
 
-    // Wrap FutureBuilder in a sized box if it's not within an Expanded widget inside a Column/Flex
-    // Since the original code used SingleChildScrollView wrapping the whole body,
-    // we need to give the ListView a specific size when using FutureBuilder.
-    // However, given the list structure, ListView.separated inside FutureBuilder is better managed
-    // by making sure the parent uses the full available height if needed.
-    // Since the ListView is nested inside a SingleChildScrollView, we must ensure the ListView uses shrinkWrap: true
-    // and remove shrinkWrap: false from TravelList's build method.
-
     return Scaffold(
       backgroundColor: bgColor, // Dynamic BG
       body: SafeArea(
@@ -83,7 +144,7 @@ class _TravelScreenState extends State<TravelScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Search bar
+                // Search bar (Remains the same)
                 Row(
                   children: [
                     IconButton(
@@ -136,7 +197,7 @@ class _TravelScreenState extends State<TravelScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                // Section title
+                // Section title (Remains the same)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: Text(
@@ -157,15 +218,8 @@ class _TravelScreenState extends State<TravelScreen> {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
-                      return Center(
-                        child: Text(
-                          'Error loading articles: ${snapshot.error}',
-                          style: TextStyle(
-                            color: Colors.red,
-                            fontSize: textProvider.textSize,
-                          ),
-                        ),
-                      );
+                      // MODIFIED: Show custom error placeholder on failed fetch
+                      return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
                     } else if (_filteredArticles.isEmpty) {
                       return Center(
                         child: Text(

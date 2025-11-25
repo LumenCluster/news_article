@@ -7,6 +7,7 @@ import '../provider/ThemeProvider.dart';
 import '../DownloadHelper.dart';
 import 'OfflineArticleDetailScreen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'home/HomeScreen.dart';
 
 class DownloadScreen extends StatefulWidget {
   const DownloadScreen({Key? key}) : super(key: key);
@@ -17,16 +18,26 @@ class DownloadScreen extends StatefulWidget {
 
 class _DownloadScreenState extends State<DownloadScreen> {
   late Future<List<DetailTech>> _futureDownloads;
+  TextEditingController searchController = TextEditingController();
+  String searchQuery = "";
 
   @override
   void initState() {
     super.initState();
     _futureDownloads = DownloadHelper.getAllArticles();
+
+    searchController.addListener(() {
+      setState(() {
+        searchQuery = searchController.text.toLowerCase();
+      });
+    });
   }
 
   Future<void> _refresh() async {
     setState(() {
       _futureDownloads = DownloadHelper.getAllArticles();
+      searchQuery = "";
+      searchController.clear();
     });
   }
 
@@ -35,7 +46,6 @@ class _DownloadScreenState extends State<DownloadScreen> {
     final textSize = context.watch<TextSizeProvider>().textSize;
     final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
 
-    // Dynamic Colors
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
@@ -46,7 +56,6 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
     return Scaffold(
       backgroundColor: bgColor,
-
       body: SafeArea(
         child: FutureBuilder<List<DetailTech>>(
           future: _futureDownloads,
@@ -54,6 +63,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(child: CircularProgressIndicator(color: textColor));
             }
+
             if (!snapshot.hasData || snapshot.data!.isEmpty) {
               return Center(
                 child: Text(
@@ -65,12 +75,21 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
             final downloads = snapshot.data!;
 
+            // 🔍 FILTER ARTICLES BASED ON SEARCH
+            final filteredDownloads = downloads.where((article) {
+              final title = article.title.toLowerCase();
+              final author = article.author.toLowerCase();
+
+              return title.contains(searchQuery) || author.contains(searchQuery);
+            }).toList();
+
             return RefreshIndicator(
               onRefresh: _refresh,
               color: textColor,
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 children: [
+                  // ----------------- TOP BAR -----------------
                   Row(
                     children: [
                       IconButton(
@@ -80,7 +99,11 @@ class _DownloadScreenState extends State<DownloadScreen> {
                           height: 24,
                           color: iconColor,
                         ),
-                        onPressed: () => Navigator.pop(context),
+                        onPressed: () => Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (_) => HomeScreen()),
+                              (route) => false,
+                        ),
                       ),
 
                       Expanded(
@@ -100,6 +123,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                 ),
                                 Expanded(
                                   child: TextField(
+                                    controller: searchController,
                                     decoration: InputDecoration(
                                       hintText: 'topic, media, or journalist',
                                       hintStyle: TextStyle(
@@ -121,7 +145,6 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
                   const SizedBox(height: 20),
 
-                  // SECTION TITLE
                   Text(
                     "Download Articles",
                     style: TextStyle(
@@ -133,14 +156,28 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
                   const SizedBox(height: 15),
 
-                  // LIST OF ARTICLES WITH DIVIDER
-                  ...downloads.map((article) {
+                  // ----------------- NO RESULTS FOUND -----------------
+                  if (filteredDownloads.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 30),
+                      child: Center(
+                        child: Text(
+                          "No matching articles found.",
+                          style: TextStyle(
+                            fontSize: textSize,
+                            color: subTextColor,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  // ----------------- ARTICLE LIST -----------------
+                  ...filteredDownloads.map((article) {
                     return Column(
                       children: [
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            // IMAGE
                             ClipRRect(
                               borderRadius: BorderRadius.circular(10),
                               child: CachedNetworkImage(
@@ -159,7 +196,6 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
                             const SizedBox(width: 12),
 
-                            // TEXT BLOCK
                             Expanded(
                               child: InkWell(
                                 onTap: () {
@@ -181,9 +217,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                         fontSize: textSize - 3,
                                       ),
                                     ),
-
                                     const SizedBox(height: 3),
-
                                     Text(
                                       article.title,
                                       maxLines: 2,
@@ -195,14 +229,12 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                         color: textColor,
                                       ),
                                     ),
-
                                     const SizedBox(height: 4),
-
                                     Row(
                                       children: [
                                         Flexible(
                                           child: Text(
-                                            "By ${article.author} • Mar 4, 2025",
+                                            "By ${article.author}",
                                             style: TextStyle(
                                               color: subTextColor,
                                               fontSize: textSize - 2,
@@ -210,9 +242,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
-
                                         const Spacer(),
-
                                         const Icon(Icons.check_circle,
                                             size: 12, color: Colors.green),
                                         const SizedBox(width: 3),
@@ -232,7 +262,6 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
                             const SizedBox(width: 10),
 
-                            // DELETE BUTTON
                             SizedBox(
                               height: 60,
                               child: Center(
@@ -245,7 +274,8 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                     'assets/images/delete.svg',
                                     width: 18,
                                     height: 18,
-                                    colorFilter: ColorFilter.mode(deleteIconColor, BlendMode.srcIn),
+                                    colorFilter:
+                                    ColorFilter.mode(deleteIconColor, BlendMode.srcIn),
                                   ),
                                 ),
                               ),
@@ -254,8 +284,6 @@ class _DownloadScreenState extends State<DownloadScreen> {
                         ),
 
                         const SizedBox(height: 14),
-
-                        // 🔹 DIVIDER AFTER EACH ARTICLE
                         const Divider(
                           color: Color(0xFFD1D1D1),
                           thickness: 1,

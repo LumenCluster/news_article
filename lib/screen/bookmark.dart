@@ -17,6 +17,75 @@ class BookmarkPage extends StatefulWidget {
 class _BookmarkPageState extends State<BookmarkPage> {
   String _searchQuery = '';
 
+  // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
+  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+    // Define Dynamic Colors for the error placeholder
+    final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
+    final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
+    final Color errorTextColor = isDark ? Colors.white : Colors.black;
+    final Color errorSubtextColor = isDark ? Colors.white70 : Colors.black54;
+
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16.0),
+        padding: const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
+        decoration: BoxDecoration(
+          color: errorBgColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? Colors.white10 : Colors.black12,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(
+              Icons.wifi_off_rounded,
+              size: 40,
+              color: errorIconColor,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              "Connection Error",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: textSize,
+                color: errorTextColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Please check your network. Go to download screen to see your downloaded articles.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: textSize * 0.9,
+                color: errorSubtextColor,
+              ),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () {
+                // Navigate using the provided named route
+                Navigator.pushNamed(context, '/downloads');
+              },
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(
+                "View Downloads",
+                style: TextStyle(color: errorTextColor),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  // ---------------------------------------------
+
   @override
   Widget build(BuildContext context) {
     final bookmarkedArticles = context.watch<BookmarkProvider>().bookmarkedArticles;
@@ -41,7 +110,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
       body: SafeArea(
         child: Column(
           children: [
-            // Search bar
+            // Search bar (Unchanged)
             Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -118,21 +187,21 @@ class _BookmarkPageState extends State<BookmarkPage> {
               ),
             ),
 
-            // List
+            // List (Modified to include the error placeholder in the absence of local data)
             Expanded(
-              child: filteredArticles.isEmpty && _searchQuery.isEmpty
-                  ? Center(
-                child: Text(
-                  'No articles saved yet.',
-                  style: TextStyle(fontSize: textProvider.textSize, color: subTextColor),
-                ),
-              )
-                  : filteredArticles.isEmpty && _searchQuery.isNotEmpty
-                  ? Center(
+              child: filteredArticles.isEmpty
+                  ? (_searchQuery.isEmpty
+              // Use the network error placeholder when the list is genuinely empty
+              // (no bookmarks exist), assuming this scenario might prompt the user
+              // to check downloads if they expected articles to be here.
+                  ? _buildErrorPlaceholder(isDark, textProvider.textSize, context)
+              // Show specific search empty message when a search is active
+                  : Center(
                 child: Text(
                   'No matching articles found.',
                   style: TextStyle(fontSize: textProvider.textSize, color: subTextColor),
                 ),
+              )
               )
                   : ListView.builder(
                 itemCount: filteredArticles.length,

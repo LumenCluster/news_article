@@ -93,7 +93,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await prefs.setBool('personalizedAlerts', personalizedAlerts);
     await prefs.setStringList('selectedCategories', selectedCategories);
 
-    // 🔥 Subscribe/unsubscribe to Firebase topics
+    // Subscribe/unsubscribe to Firebase topics
     await _updateFirebaseTopics();
   }
 
@@ -205,44 +205,92 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 20),
 
             // ---------------- NOTIFICATIONS ----------------
-            sectionTitle("Notifications", textSize, textColor),
+            Container(
+              // 1. The Outer Container acts as the single "Card"
+              decoration: BoxDecoration(
+                color: cardColor,
+                border: Border.all(color: borderColor),
+                borderRadius: BorderRadius.circular(16), // Rounded corners
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 2. The "Notifications" Header
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: Text(
+                      "Notifications",
+                      style: TextStyle(
+                        fontSize: textSize, // You might want this slightly larger/bolder
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                      ),
+                    ),
+                  ),
 
-            _settingTile(
-              title: "Breaking News",
-              subtitle: "Get Important Alerts",
-              textSize: textSize,
-              textColor: textColor,
-              subTextColor: subTextColor,
-              cardColor: cardColor,
-              borderColor: borderColor,
-              trailing: Switch(
-                value: breakingNews,
-                onChanged: (v) {
-                  setState(() => breakingNews = v);
-                  _savePreferences();
-                },
+                  // 3. First Switch Tile (Breaking News)
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                    activeColor: const Color(0xFF0075FF),
+                    title: Text(
+                      "Breaking News",
+                      style: TextStyle(
+                        fontSize: textSize,
+                        color: textColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    subtitle: Text(
+                      "Get Notified About Important Updates",
+                      style: TextStyle(
+                        fontSize: textSize * 0.85, // Slightly smaller for subtitle
+                        color: subTextColor,
+                      ),
+                    ),
+                    value: breakingNews,
+                    onChanged: (v) {
+                      setState(() => breakingNews = v);
+                      _savePreferences();
+                    },
+                  ),
+
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Divider(height: 1, thickness: 1, color: borderColor.withOpacity(0.5)),
+                  ),
+
+                  // 5. Second Switch Tile (Personalized Alerts)
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                    activeColor: const Color(0xFF0075FF),
+                    title: Text(
+                      "Personalized Alerts",
+                      style: TextStyle(
+                        fontSize: textSize,
+                        color: textColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    subtitle: Text(
+                      "Based On Your Interests",
+                      style: TextStyle(
+                        fontSize: textSize * 0.85,
+                        color: subTextColor,
+                      ),
+                    ),
+                    value: personalizedAlerts,
+                    onChanged: (v) {
+                      setState(() => personalizedAlerts = v);
+                      _savePreferences();
+                    },
+                  ),
+
+                  // Bottom padding for spacing
+                  const SizedBox(height: 8),
+                ],
               ),
             ),
-
-            const SizedBox(height: 10),
-
-            _settingTile(
-              title: "Personalized Alerts",
-              subtitle: "Based on your category choices",
-              textSize: textSize,
-              textColor: textColor,
-              subTextColor: subTextColor,
-              cardColor: cardColor,
-              borderColor: borderColor,
-              trailing: Switch(
-                value: personalizedAlerts,
-                onChanged: (v) {
-                  setState(() => personalizedAlerts = v);
-                  _savePreferences();
-                },
-              ),
-            ),
-
             // ---------------- CATEGORY SELECTION ----------------
             if (personalizedAlerts) ...[
               const SizedBox(height: 12),
@@ -257,31 +305,73 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             const SizedBox(height: 20),
 
-            // ---------------- SUPPORT ----------------
-            sectionTitle("Support & Legal", textSize, textColor),
 
-            _listTile(
-              "Contact Support",
-              textSize,
-              cardColor,
-              borderColor,
-              textColor,
-              onTap: () {
-                _showContactSupportDialog(context, textSize, textColor, cardColor);
-              },
+            Container(
+              decoration: BoxDecoration(
+                color: cardColor,
+                border: Border.all(color: borderColor),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 1. Header Text
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                    child: Text(
+                      "Support And Legal",
+                      style: TextStyle(
+                        fontSize: textSize,
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // 2. Contact Support
+                  ListTile(
+                    // vertical: -4 is the maximum compaction for ListTile
+                    visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
+                    dense: true,
+                    minVerticalPadding: 0,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    title: Text(
+                      "Contact Support",
+                      style: TextStyle(
+                        fontSize: textSize,
+                        color: textColor,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    onTap: () {
+                      _showContactSupportDialog(context, textSize, textColor, cardColor);
+                    },
+                  ),
+
+                  // 3. Privacy Policy
+                  ListTile(
+                    visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
+                    dense: true,
+                    minVerticalPadding: 0,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    title: Text(
+                      "Privacy Policy",
+                      style: TextStyle(
+                        fontSize: textSize,
+                        color: textColor,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    onTap: _launchPrivacyPolicy,
+                  ),
+
+                  // Bottom padding
+                  const SizedBox(height: 12),
+                ],
+              ),
             ),
-
-
-
-            _listTile(
-              "Privacy Policy",
-              textSize,
-              cardColor,
-              borderColor,
-              textColor,
-              onTap: _launchPrivacyPolicy,
-            ),
-
 
             const SizedBox(height: 20),
 
@@ -398,7 +488,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       Color subTextColor,
       ) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color activeColor = const Color(0xFF4A90E2);
+    final Color activeColor = const Color(0xFF0075FF);
 
     return Container(
       width: double.infinity,
