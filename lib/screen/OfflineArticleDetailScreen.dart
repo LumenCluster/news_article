@@ -67,111 +67,111 @@ class OfflineArticleDetailScreen extends StatelessWidget {
                     Row(
                       children: [
 
-                        // Download Button (save offline)
-                        GestureDetector(
-                          onTap: () async {
-                            await DownloadHelper.saveArticle(article);
-
-                            showDialog(
-                              context: context,
-                              builder: (context) {
-                                final bg = isDark ? Colors.black : Colors.white;
-                                final txt = isDark ? Colors.white : Colors.black;
-
-                                return Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: Dialog(
-                                    backgroundColor: bg,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Stack(
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const SizedBox(height: 16),
-                                              Image.asset(
-                                                'assets/images/check.png',
-                                                width: 100,
-                                                height: 100,
-                                              ),
-                                              const SizedBox(height: 16),
-                                              Text(
-                                                "Article Successfully Saved In App\nFor Offline Reading!",
-                                                textAlign: TextAlign.center,
-                                                style: TextStyle(
-                                                  fontFamily: 'Bricolage_Grotesque',
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: txt,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 24),
-                                              SizedBox(
-                                                width: double.infinity,
-                                                child: ElevatedButton(
-                                                  onPressed: () => Navigator.pop(context),
-                                                  style: ElevatedButton.styleFrom(
-                                                    backgroundColor: const Color(0xFF0075FF),
-                                                    foregroundColor: Colors.white,
-                                                    padding: const EdgeInsets.symmetric(vertical: 12),
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius: BorderRadius.circular(8),
-                                                    ),
-                                                  ),
-                                                  child: const Text("Okay"),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Positioned(
-                                          top: 8,
-                                          right: 8,
-                                          child: GestureDetector(
-                                            onTap: () => Navigator.pop(context),
-                                            child: Icon(Icons.close, color: txt, size: 24),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                          child: SvgPicture.asset(
-                            'assets/images/down.svg',
-                            width: 32,
-                            height: 32,
-                          ),
-                        ),
-
-                        const SizedBox(width: 8),
-
-                        // Bookmark
-                        GestureDetector(
-                          onTap: () {
-                            context.read<BookmarkProvider>().toggleBookmark(article);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  isBookmarked
-                                      ? 'Removed from bookmarks'
-                                      : 'Added to bookmarks',
-                                ),
-                              ),
-                            );
-                          },
-                          child: SvgPicture.asset(
-                            'assets/images/book.svg',
-                            width: 32,
-                            height: 32,
-                          ),
-                        ),
+                        // // Download Button (save offline)
+                        // GestureDetector(
+                        //   onTap: () async {
+                        //     await DownloadHelper.saveArticle(article);
+                        //
+                        //     showDialog(
+                        //       context: context,
+                        //       builder: (context) {
+                        //         final bg = isDark ? Colors.black : Colors.white;
+                        //         final txt = isDark ? Colors.white : Colors.black;
+                        //
+                        //         return Padding(
+                        //           padding: const EdgeInsets.all(16.0),
+                        //           child: Dialog(
+                        //             backgroundColor: bg,
+                        //             shape: RoundedRectangleBorder(
+                        //               borderRadius: BorderRadius.circular(16),
+                        //             ),
+                        //             child: Stack(
+                        //               children: [
+                        //                 Padding(
+                        //                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                        //                   child: Column(
+                        //                     mainAxisSize: MainAxisSize.min,
+                        //                     children: [
+                        //                       const SizedBox(height: 16),
+                        //                       Image.asset(
+                        //                         'assets/images/check.png',
+                        //                         width: 100,
+                        //                         height: 100,
+                        //                       ),
+                        //                       const SizedBox(height: 16),
+                        //                       Text(
+                        //                         "Article Successfully Saved In App\nFor Offline Reading!",
+                        //                         textAlign: TextAlign.center,
+                        //                         style: TextStyle(
+                        //                           fontFamily: 'Bricolage_Grotesque',
+                        //                           fontSize: 13,
+                        //                           fontWeight: FontWeight.w500,
+                        //                           color: txt,
+                        //                         ),
+                        //                       ),
+                        //                       const SizedBox(height: 24),
+                        //                       SizedBox(
+                        //                         width: double.infinity,
+                        //                         child: ElevatedButton(
+                        //                           onPressed: () => Navigator.pop(context),
+                        //                           style: ElevatedButton.styleFrom(
+                        //                             backgroundColor: const Color(0xFF0075FF),
+                        //                             foregroundColor: Colors.white,
+                        //                             padding: const EdgeInsets.symmetric(vertical: 12),
+                        //                             shape: RoundedRectangleBorder(
+                        //                               borderRadius: BorderRadius.circular(8),
+                        //                             ),
+                        //                           ),
+                        //                           child: const Text("Okay"),
+                        //                         ),
+                        //                       ),
+                        //                     ],
+                        //                   ),
+                        //                 ),
+                        //                 Positioned(
+                        //                   top: 8,
+                        //                   right: 8,
+                        //                   child: GestureDetector(
+                        //                     onTap: () => Navigator.pop(context),
+                        //                     child: Icon(Icons.close, color: txt, size: 24),
+                        //                   ),
+                        //                 ),
+                        //               ],
+                        //             ),
+                        //           ),
+                        //         );
+                        //       },
+                        //     );
+                        //   },
+                        //   child: SvgPicture.asset(
+                        //     'assets/images/down.svg',
+                        //     width: 32,
+                        //     height: 32,
+                        //   ),
+                        // ),
+                        //
+                        // const SizedBox(width: 8),
+                        //
+                        // // Bookmark
+                        // GestureDetector(
+                        //   onTap: () {
+                        //     context.read<BookmarkProvider>().toggleBookmark(article);
+                        //     ScaffoldMessenger.of(context).showSnackBar(
+                        //       SnackBar(
+                        //         content: Text(
+                        //           isBookmarked
+                        //               ? 'Removed from bookmarks'
+                        //               : 'Added to bookmarks',
+                        //         ),
+                        //       ),
+                        //     );
+                        //   },
+                        //   child: SvgPicture.asset(
+                        //     'assets/images/book.svg',
+                        //     width: 32,
+                        //     height: 32,
+                        //   ),
+                        // ),
 
                         const SizedBox(width: 8),
 

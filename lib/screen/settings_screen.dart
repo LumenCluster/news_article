@@ -170,6 +170,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             sectionTitle("Appearance", textSize, textColor),
 
             _settingTile(
+              context: context, // ✅ Add this
               title: "Dark Mode",
               subtitle: null,
               textSize: textSize,
@@ -183,6 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
 
+
             const SizedBox(height: 10),
 
             _textSizeCard(
@@ -192,7 +194,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               borderColor,
               textColor,
               subTextColor,
+              isDark, // pass the current theme here
             ),
+
 
             const SizedBox(height: 20),
 
@@ -550,8 +554,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
-
   Widget _settingTile({
+    required BuildContext context,
     required String title,
     String? subtitle,
     required Widget trailing,
@@ -568,24 +572,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor),
       ),
-
       child: Row(
         children: [
           Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: TextStyle(fontSize: textSize, fontWeight: FontWeight.w500, color: textColor)),
-                  if (subtitle != null)
-                    Text(subtitle, style: TextStyle(fontSize: textSize - 2, color: subTextColor)),
-                ],
-              )),
-          trailing
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: textSize,
+                    fontWeight: FontWeight.w500,
+                    color: textColor,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: textSize - 2,
+                      color: subTextColor,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+
+          // 🔥 Apply color ONLY if the trailing widget is a Switch
+          if (trailing is Switch)
+            Switch(
+              value: trailing.value,
+              onChanged: trailing.onChanged,
+              activeColor: const Color(0xFF0075FF),       // thumb color
+              activeTrackColor: const Color(0xFF0075FF).withOpacity(0.4), // track color
+            )
+          else
+            trailing,
         ],
       ),
     );
   }
+
+
+
 
   Widget _textSizeCard(
       TextSizeProvider provider,
@@ -593,7 +622,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       Color cardColor,
       Color borderColor,
       Color textColor,
-      Color subTextColor) {
+      Color subTextColor,
+      bool isDark, // pass the current theme
+      ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
@@ -601,7 +632,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor),
       ),
-
       child: Column(
         children: [
           Row(
@@ -611,26 +641,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Text("A", style: TextStyle(fontSize: 20, color: textColor)),
             ],
           ),
-          Slider(
-            value: textSize,
-            min: 12,
-            max: 23,
-            onChanged: (v) => provider.updateSize(v),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: isDark ? Colors.white : Colors.black,
+              inactiveTrackColor: (isDark ? Colors.white54 : Colors.black26),
+              thumbColor: isDark ? Colors.white : Colors.black,
+              overlayColor: (isDark ? Colors.white12 : Colors.black12),
+              trackHeight: 4,
+            ),
+            child: Slider(
+              value: textSize,
+              min: 12,
+              max: 23,
+              onChanged: (v) => provider.updateSize(v),
+            ),
           ),
-          Text("Current Size : ${textSize.toInt()}px",
-              style: TextStyle(fontSize: 11, color: subTextColor)),
+          Text(
+            "Current Size : ${textSize.toInt()}px",
+            style: TextStyle(fontSize: 11, color: subTextColor),
+          ),
         ],
       ),
     );
   }
+
 
   Widget _offlineDataCard(
       double textSize,
       Color cardColor,
       Color borderColor,
       Color textColor,
-      Color subTextColor) {
-
+      Color subTextColor,
+      ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -638,27 +680,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor),
       ),
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
-          Text("Offline Data",
-              style: TextStyle(fontSize: textSize + 2, fontWeight: FontWeight.bold, color: textColor)),
-
+          // Title
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return Text(
+                "Offline Data",
+                style: TextStyle(
+                  fontSize: textSize,
+                  fontWeight: FontWeight.bold,
+                  color: textColor,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              );
+            },
+          ),
           const SizedBox(height: 12),
 
+          // Storage Info
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Storage Used", style: TextStyle(fontSize: textSize - 1, color: subTextColor)),
-              Text("${formatBytes(offlineBytes)} / 5 GB",
-                  style: TextStyle(fontSize: textSize, fontWeight: FontWeight.w600, color: textColor)),
+              Flexible(
+                child: Text(
+                  "Storage Used",
+                  style: TextStyle(fontSize: textSize - 1, color: subTextColor),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Flexible(
+                child: Text(
+                  "${formatBytes(offlineBytes)} / 5 GB",
+                  style: TextStyle(fontSize: textSize, fontWeight: FontWeight.w600, color: textColor),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                ),
+              ),
             ],
           ),
-
           const SizedBox(height: 16),
 
+          // Clear Data Button
           GestureDetector(
             onTap: () {
               _showClearDataDialog(
@@ -670,7 +737,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 offlineBytes,
               );
             },
-
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -678,14 +744,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 color: const Color(0xFFE54848),
                 borderRadius: BorderRadius.circular(8),
               ),
-
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Icons.delete, color: Colors.white, size: 18),
                   const SizedBox(width: 6),
-                  Text("Clear Saved Data",
-                      style: TextStyle(fontSize: textSize, color: Colors.white, fontWeight: FontWeight.w600)),
+                  Flexible(
+                    child: Text(
+                      "Clear Saved Data",
+                      style: TextStyle(
+                        fontSize: textSize,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -694,6 +769,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
+
   Future<void> _showClearDataDialog(
       BuildContext context,
       double textSize,

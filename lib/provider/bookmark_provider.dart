@@ -13,6 +13,7 @@ class BookmarkProvider extends ChangeNotifier {
     _loadBookmarks(); // Load bookmarks on startup
   }
 
+  // Toggle bookmark (used in article detail)
   void toggleBookmark(DetailTech article) {
     final isBookmarked = _bookmarkedArticles.any((a) => a.id == article.id);
     if (isBookmarked) {
@@ -20,22 +21,31 @@ class BookmarkProvider extends ChangeNotifier {
     } else {
       _bookmarkedArticles.add(article);
     }
-    _saveBookmarks(); // Save after change
+    _saveBookmarks();
     notifyListeners();
   }
 
+  // Check if bookmarked
   bool isBookmarked(int id) {
     return _bookmarkedArticles.any((a) => a.id == id);
   }
 
+  // NEW METHOD: remove a bookmark directly
+  void removeBookmark(int id) {
+    _bookmarkedArticles.removeWhere((a) => a.id == id);
+    _saveBookmarks();
+    notifyListeners();
+  }
+
+  // Save to SharedPreferences
   Future<void> _saveBookmarks() async {
     final prefs = await SharedPreferences.getInstance();
-    final List<String> jsonList = _bookmarkedArticles
-        .map((article) => json.encode(article.toJson()))
-        .toList();
+    final List<String> jsonList =
+    _bookmarkedArticles.map((article) => json.encode(article.toJson())).toList();
     await prefs.setStringList(_storageKey, jsonList);
   }
 
+  // Load from SharedPreferences
   Future<void> _loadBookmarks() async {
     final prefs = await SharedPreferences.getInstance();
     final List<String>? jsonList = prefs.getStringList(_storageKey);

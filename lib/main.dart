@@ -243,7 +243,7 @@ class MyApp extends StatelessWidget {
                     ),
                   );
 
-                case '/download':
+                case '/downloads':
                   return MaterialPageRoute(
                     builder: (_) => ResponsiveLayout(
                       mobileBody: DownloadScreen(),

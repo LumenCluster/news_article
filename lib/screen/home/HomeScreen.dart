@@ -94,9 +94,9 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     });
 
-    // When user taps the notification
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      // Open article screen
+      final articleId = message.data['articleId'];
+      Navigator.pushNamed(context, '/detail', arguments: int.parse(articleId));
     });
 
 
