@@ -30,8 +30,7 @@ import '../notification.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-// Note: CategorySelector is referenced but not defined in your snippet.
-// Assuming it is imported from one of the files above.
+
 import '../catagory_screen.dart'; // Ensure this import exists if CategorySelector is in a separate file
 
 void main() {
@@ -78,8 +77,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
 
+    // Foreground messages → show notification
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       flutterLocalNotificationsPlugin.show(
         66,
         message.notification?.title,
@@ -94,15 +94,29 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     });
 
+    // When user taps the notification
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       final articleId = message.data['articleId'];
-      Navigator.pushNamed(context, '/detail', arguments: int.parse(articleId));
+      if (articleId != null) {
+        Navigator.pushNamed(context, '/detail', arguments: int.parse(articleId));
+      }
     });
 
+    // When app is opened from terminated state via notification
+    FirebaseMessaging.instance.getInitialMessage().then((message) {
+      if (message != null) {
+        final articleId = message.data['articleId'];
+        if (articleId != null) {
+          Navigator.pushNamed(context, '/detail', arguments: int.parse(articleId));
+        }
+      }
+    });
 
+    // Load your data
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _sportsFuture = SportsRepository().getSports();
   }
+
 
   bool get isDark => Provider.of<ThemeProvider>(context, listen: false).isDarkMode;
   Color get bgColor => isDark ? const Color(0xFF121212) : Colors.white;

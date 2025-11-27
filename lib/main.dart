@@ -1,44 +1,75 @@
-import 'package:article_news/provider/ThemeProvider.dart';
-import 'package:article_news/screen/CopyrightScreen.dart';
-import 'package:article_news/screen/DownloadScreen.dart';
-import 'package:article_news/screen/contactUSPage.dart';
-import 'package:article_news/screen/detail/detailScreen.dart';
-import 'package:article_news/screen/detail/detailWebScreen.dart';
+import 'dart:convert';
 import 'package:article_news/screen/notification.dart';
-import 'package:article_news/screen/privacy.dart';
-import 'package:article_news/service/NotifyService.dart';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+// --------------------------------------------------------------
+// PROVIDERS
+// --------------------------------------------------------------
+import 'provider/bookmark_provider.dart';
+import 'provider/TextSizeProvider.dart';
+import 'provider/ThemeProvider.dart';
+
+// --------------------------------------------------------------
+// SCREENS
+// --------------------------------------------------------------
+import 'screen/spash.dart';
+import 'screen/home/HomeScreen.dart';
+import 'screen/home/HomeWebScreen.dart';
+import 'screen/contactUSPage.dart';
+import 'screen/privacy.dart';
+import 'screen/CopyrightScreen.dart';
+import 'screen/bookmark.dart';
+import 'screen/DownloadScreen.dart';
+
+// Details
+import 'screen/detail/detailScreen.dart';
+import 'screen/detail/detailWebScreen.dart';
+
+// World / Trending
+import 'screen/world/TrendingScreen.dart';
+import 'screen/world/TrendingWebScreen.dart';
+
+// Travel
+import 'screen/travel/TravelScreen.dart';
+import 'screen/travel/travelWebScreen.dart';
+
+// Entertainment
+import 'screen/entertainment/entertainmentScreen.dart';
+import 'screen/entertainment/enterWebScreen.dart';
+
+// Sports
+import 'screen/sportsWebScreen/sportsScreen.dart';
+import 'screen/sportsWebScreen/sportsWebScreen.dart';
+
+// Economy
+import 'screen/econonmy/EconomyScreen.dart';
+import 'screen/econonmy/EconomyWebScreen.dart';
+
+// Technology
+import 'screen/technology/technologyScreen.dart';
+import 'screen/technology/technologyWebScreen.dart';
+
+// English
+import 'screen/English/englishScreen.dart';
+import 'screen/English/EnglishWebScreen.dart';
+
+// Politics
+import 'screen/politicsScreen.dart';
+import 'politicsWebScreen.dart';
+
+// Custom Layout
+import 'ResponsiveLayout.dart';
+
+// Notifications
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-import 'package:article_news/screen/spash.dart';
-import 'package:article_news/screen/home/HomeScreen.dart';
-import 'package:article_news/screen/home/HomeWebScreen.dart';
-import 'package:article_news/screen/world/TrendingWebScreen.dart';
-import 'package:article_news/screen/world/TrendingScreen.dart';
-import 'package:article_news/screen/travel/TravelScreen.dart';
-import 'package:article_news/screen/travel/travelWebScreen.dart';
-import 'package:article_news/screen/entertainment/entertainmentScreen.dart';
-import 'package:article_news/screen/entertainment/enterWebScreen.dart';
-import 'package:article_news/screen/sportsWebScreen/sportsScreen.dart';
-import 'package:article_news/screen/sportsWebScreen/sportsWebScreen.dart';
-import 'package:article_news/screen/econonmy/EconomyScreen.dart';
-import 'package:article_news/screen/econonmy/EconomyWebScreen.dart';
-import 'package:article_news/screen/technology/technologyScreen.dart';
-import 'package:article_news/screen/technology/technologyWebScreen.dart';
-import 'package:article_news/screen/English/englishScreen.dart';
-import 'package:article_news/screen/English/EnglishWebScreen.dart';
-import 'package:article_news/screen/politicsScreen.dart';
-import 'package:article_news/politicsWebScreen.dart';
-import 'package:article_news/screen/bookmark.dart';
-import 'package:article_news/ResponsiveLayout.dart';
-
-import '../provider/bookmark_provider.dart';
-import 'provider/TextSizeProvider.dart';
+// --------------------------------------------------------
+// Global Navigator Key for navigation after app is killed
+// --------------------------------------------------------
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 // --------------------------------------------------------
 // Local Notification Plugin
@@ -47,83 +78,88 @@ final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
 FlutterLocalNotificationsPlugin();
 
 // --------------------------------------------------------
-// Background FCM Handler (Android + iOS)
+// Background / Inactive FCM Handler (Minimal)
+// The OS handles the display for combined payloads.
 // --------------------------------------------------------
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
+  print("Handling a background message: ${message.messageId}");
+}
 
-  flutterLocalNotificationsPlugin.show(
-    100,
-    message.notification?.title,
-    message.notification?.body,
-    const NotificationDetails(
-      android: AndroidNotificationDetails(
-        "app_channel",
-        "App Notifications",
-        importance: Importance.max,
-        priority: Priority.high,
-      ),
-      iOS: DarwinNotificationDetails(),
-    ),
-  );
+// --------------------------------------------------------
+// Navigation Helper Function
+// --------------------------------------------------------
+void _navigateToArticleDetail(RemoteMessage message) {
+  final Map<String, dynamic> data = message.data;
+  final String? articleId = data['articleId'];
+  print("Attempting to navigate with articleId: $articleId");
+
+  if (articleId != null) {
+    // Navigate using the global key
+    navigatorKey.currentState?.pushNamed(
+      '/detail',
+      arguments: int.tryParse(articleId),
+    );
+  }
 }
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Firebase
   await Firebase.initializeApp();
 
-  // FCM Background Handler
+  // Register background handler
   FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
 
-  // --------------------------------------------------------
-  // Local Notifications Initialization (Android + iOS)
-  // --------------------------------------------------------
-  const AndroidInitializationSettings androidSettings =
-  AndroidInitializationSettings("@mipmap/ic_launcher");
-
-  const DarwinInitializationSettings iosSettings = DarwinInitializationSettings();
-
-  const InitializationSettings initSettings = InitializationSettings(
+  // Local Notification setup
+  const androidSettings = AndroidInitializationSettings("@mipmap/ic_launcher");
+  const iosSettings = DarwinInitializationSettings();
+  const initSettings = InitializationSettings(
     android: androidSettings,
     iOS: iosSettings,
   );
 
   await flutterLocalNotificationsPlugin.initialize(initSettings);
 
-  // --------------------------------------------------------
-  // iOS Push Notification Permission
-  // --------------------------------------------------------
+  // Request iOS permissions
   FirebaseMessaging messaging = FirebaseMessaging.instance;
-  await messaging.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
+  await messaging.requestPermission(alert: true, badge: true, sound: true);
 
-  // --------------------------------------------------------
-  // iOS Foreground Notification Handler
-  // --------------------------------------------------------
+  // ------------------------------------------------------
+  // ⭐ FIX: Handle notification tap when the app is killed (terminated)
+  // The logic is moved here and wrapped in a post-frame callback
+  // to prevent race conditions with the Material App initialization.
+  // ------------------------------------------------------
+  final RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+  if (initialMessage != null) {
+    // Delay navigation until the MaterialApp widget is fully built and the navigatorKey is attached.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navigateToArticleDetail(initialMessage);
+    });
+  }
+
+  // ------------------------------------------------------
+  // Handle notification tap when the app is in the background
+  // ------------------------------------------------------
+  FirebaseMessaging.onMessageOpenedApp.listen(_navigateToArticleDetail);
+
+  // Foreground message handler (App is open)
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
     flutterLocalNotificationsPlugin.show(
-      200,
+      message.hashCode,
       message.notification?.title,
       message.notification?.body,
       const NotificationDetails(
         android: AndroidNotificationDetails(
-          "app_channel",
+          "my_channel",
           "App Notifications",
           importance: Importance.max,
           priority: Priority.high,
         ),
         iOS: DarwinNotificationDetails(),
       ),
+      payload: json.encode(message.data),
     );
   });
-
-  // Custom Notifications
-  await NotifyService.init();
 
   runApp(MyApp());
 }
@@ -137,6 +173,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => TextSizeProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
+
       child: Consumer2<TextSizeProvider, ThemeProvider>(
         builder: (context, textSizeProvider, themeProvider, child) {
           final textSize = textSizeProvider.textSize;
@@ -150,13 +187,15 @@ class MyApp extends StatelessWidget {
           );
 
           return MaterialApp(
+            // Attach the global key
+            navigatorKey: navigatorKey,
             debugShowCheckedModeBanner: false,
             themeMode: themeProvider.themeMode,
 
+            // ---------------- LIGHT THEME ----------------
             theme: ThemeData(
               brightness: Brightness.light,
               scaffoldBackgroundColor: Colors.white,
-              cardColor: Colors.white,
               primaryColor: Colors.blue,
               appBarTheme: const AppBarTheme(
                 backgroundColor: Colors.white,
@@ -169,52 +208,45 @@ class MyApp extends StatelessWidget {
               ),
             ),
 
+            // ---------------- DARK THEME ----------------
             darkTheme: ThemeData(
               brightness: Brightness.dark,
               scaffoldBackgroundColor: const Color(0xFF121212),
-              cardColor: const Color(0xFF1E1E1E),
               primaryColor: Colors.blue,
-              dividerColor: Colors.grey[800],
               appBarTheme: const AppBarTheme(
                 backgroundColor: Color(0xFF121212),
                 foregroundColor: Colors.white,
                 elevation: 0,
               ),
-              iconTheme: const IconThemeData(color: Colors.white),
               textTheme: dynamicTextTheme.apply(
                 bodyColor: Colors.white,
                 displayColor: Colors.white,
               ),
             ),
 
+            // ------------------------------------------------------
+            // ROUTES
+            // ------------------------------------------------------
             initialRoute: '/',
             routes: {
               '/': (context) => SplashScreen(),
+
               '/home': (context) => ResponsiveLayout(
                 mobileBody: HomeScreen(),
                 tabletBody: HomeWebScreen(),
                 desktopBody: HomeWebScreen(),
               ),
-              '/contact': (context) => ResponsiveLayout(
-                mobileBody: ContactUsPage(),
-                tabletBody: ContactUsPage(),
-                desktopBody: ContactUsPage(),
-              ),
-              '/privacy': (context) => ResponsiveLayout(
-                mobileBody: PrivacyScreen(),
-                tabletBody: PrivacyScreen(),
-                desktopBody: PrivacyScreen(),
-              ),
-              '/copyright': (context) => ResponsiveLayout(
-                mobileBody: CopyrightScreen(),
-                tabletBody: CopyrightScreen(),
-                desktopBody: CopyrightScreen(),
-              ),
+
+              '/contact': (_) => ContactUsPage(),
+              '/privacy': (_) => PrivacyScreen(),
+              '/copyright': (_) => CopyrightScreen(),
             },
 
             onGenerateRoute: (settings) {
               switch (settings.name) {
+
                 case '/detail':
+                // Ensure arguments is an integer, or handle error gracefully
                   final articleId = settings.arguments as int;
                   return MaterialPageRoute(
                     builder: (_) => ResponsiveLayout(
@@ -224,8 +256,8 @@ class MyApp extends StatelessWidget {
                     ),
                   );
 
-                case '/trending':
                 case '/world':
+                case '/trending':
                   return MaterialPageRoute(
                     builder: (_) => ResponsiveLayout(
                       mobileBody: TrendingScreen(),
@@ -236,20 +268,12 @@ class MyApp extends StatelessWidget {
 
                 case '/saved':
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: BookmarkPage(),
-                      tabletBody: BookmarkPage(),
-                      desktopBody: BookmarkPage(),
-                    ),
+                    builder: (_) => BookmarkPage(),
                   );
 
                 case '/downloads':
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: DownloadScreen(),
-                      tabletBody: BookmarkPage(),
-                      desktopBody: BookmarkPage(),
-                    ),
+                    builder: (_) => DownloadScreen(),
                   );
 
                 case '/sports':
