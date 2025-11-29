@@ -124,11 +124,6 @@ void main() async {
   FirebaseMessaging messaging = FirebaseMessaging.instance;
   await messaging.requestPermission(alert: true, badge: true, sound: true);
 
-  // ------------------------------------------------------
-  // ⭐ FIX: Handle notification tap when the app is killed (terminated)
-  // The logic is moved here and wrapped in a post-frame callback
-  // to prevent race conditions with the Material App initialization.
-  // ------------------------------------------------------
   final RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
   if (initialMessage != null) {
     // Delay navigation until the MaterialApp widget is fully built and the navigatorKey is attached.
@@ -137,9 +132,6 @@ void main() async {
     });
   }
 
-  // ------------------------------------------------------
-  // Handle notification tap when the app is in the background
-  // ------------------------------------------------------
   FirebaseMessaging.onMessageOpenedApp.listen(_navigateToArticleDetail);
 
   // Foreground message handler (App is open)

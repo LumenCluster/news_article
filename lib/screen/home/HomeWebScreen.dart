@@ -271,45 +271,6 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     );
   }
 
-  // Widget _buildNavigationBar() {
-  //   return Container(
-  //     color: Colors.white,
-  //     height: 44, // slightly taller for better readability
-  //     // child: ListView.separated(
-  //     //   padding: const EdgeInsets.symmetric(horizontal: 16),
-  //     //   scrollDirection: Axis.horizontal,
-  //     //   itemCount: tabs.length,
-  //     //   separatorBuilder: (_, __) => const SizedBox(width: 4),
-  //     //   itemBuilder: (_, index) {
-  //     //     final isActive = index == activeTabIndex;
-  //     //
-  //     //     return GestureDetector(
-  //     //       onTap: () {
-  //     //         setState(() {
-  //     //           activeTabIndex = index;
-  //     //         });
-  //     //       },
-  //     //       child: Container(
-  //     //         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-  //     //         decoration: BoxDecoration(
-  //     //           color: isActive ? const Color(0xFF0075FF) : Colors.transparent,
-  //     //           borderRadius: BorderRadius.circular(6),
-  //     //         ),
-  //     //         child: Text(
-  //     //           tabs[index],
-  //     //           style: TextStyle(
-  //     //             fontFamily: 'Bricolage_Grotesque',
-  //     //             color: isActive ? Colors.white : Colors.white70,
-  //     //             fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-  //     //             fontSize: 14,
-  //     //           ),
-  //     //         ),
-  //     //       ),
-  //     //     );
-  //     //   },
-  //     // ),
-  //   );
-  // }
 
   Widget _getTabContent() {
     // If user is searching
