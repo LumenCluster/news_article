@@ -1,18 +1,15 @@
+// main.dart
 import 'dart:convert';
 import 'package:article_news/screen/notification.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-// --------------------------------------------------------------
 // PROVIDERS
-// --------------------------------------------------------------
 import 'provider/bookmark_provider.dart';
 import 'provider/TextSizeProvider.dart';
 import 'provider/ThemeProvider.dart';
 
-// --------------------------------------------------------------
 // SCREENS
-// --------------------------------------------------------------
 import 'screen/spash.dart';
 import 'screen/home/HomeScreen.dart';
 import 'screen/home/HomeWebScreen.dart';
@@ -61,101 +58,270 @@ import 'politicsWebScreen.dart';
 // Custom Layout
 import 'ResponsiveLayout.dart';
 
-// Notifications
+// NOTIFICATIONS
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-// --------------------------------------------------------
-// Global Navigator Key for navigation after app is killed
-// --------------------------------------------------------
+
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-// --------------------------------------------------------
-// Local Notification Plugin
-// --------------------------------------------------------
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
 FlutterLocalNotificationsPlugin();
 
+const String kAndroidChannelId = 'my_channel';
+const String kAndroidChannelName = 'App Notifications';
+const String kAndroidChannelDescription = 'Used for article notifications';
+
+final AndroidNotificationChannel androidNotificationChannel =
+AndroidNotificationChannel(
+  kAndroidChannelId,
+  kAndroidChannelName,
+  description: kAndroidChannelDescription,
+  importance: Importance.max,
+);
+
+
 // --------------------------------------------------------
-// Background / Inactive FCM Handler (Minimal)
-// The OS handles the display for combined payloads.
+// BACKGROUND HANDLER
 // --------------------------------------------------------
+@pragma('vm:entry-point')
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  print("Handling a background message: ${message.messageId}");
+
+  print("🔥 LOG: Background handler fired!");
+  print("🔥 LOG: messageId = ${message.messageId}");
+  print("🔥 LOG: FULL DATA = ${json.encode(message.data)}");
+  print("🔥 LOG: Notification = ${message.notification?.title} / ${message.notification?.body}");
+
+  final FlutterLocalNotificationsPlugin bgFlutterLocalNotifications =
+  FlutterLocalNotificationsPlugin();
+
+  const InitializationSettings initSettings = InitializationSettings(
+    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    iOS: DarwinInitializationSettings(),
+  );
+
+  await bgFlutterLocalNotifications.initialize(initSettings);
+
+  await bgFlutterLocalNotifications
+      .resolvePlatformSpecificImplementation<
+      AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(androidNotificationChannel);
+
+  String title =
+      message.notification?.title ?? message.data['title'] ?? 'New Article';
+  String body =
+      message.notification?.body ?? message.data['body'] ?? (message.data['message'] ?? '');
+
+  final androidDetails = AndroidNotificationDetails(
+    androidNotificationChannel.id,
+    androidNotificationChannel.name,
+    channelDescription: androidNotificationChannel.description,
+    importance: Importance.max,
+    priority: Priority.high,
+  );
+
+  final payload = json.encode(message.data);
+
+  await bgFlutterLocalNotifications.show(
+    message.hashCode,
+    title,
+    body,
+    NotificationDetails(android: androidDetails),
+    payload: payload,
+  );
+
+  print("🔥 LOG: Background notification displayed");
 }
 
-// --------------------------------------------------------
-// Navigation Helper Function
-// --------------------------------------------------------
-void _navigateToArticleDetail(RemoteMessage message) {
-  final Map<String, dynamic> data = message.data;
-  final String? articleId = data['articleId'];
-  print("Attempting to navigate with articleId: $articleId");
 
-  if (articleId != null) {
-    // Navigate using the global key
-    navigatorKey.currentState?.pushNamed(
-      '/detail',
-      arguments: int.tryParse(articleId),
-    );
+// --------------------------------------------------------
+// NAVIGATION HELPERS
+// --------------------------------------------------------
+void _navigateToArticleDetailFromData(Map<String, dynamic> data) {
+  print("🔥 LOG: Navigation request with data = ${json.encode(data)}");
+
+  final String? articleIdStr = data['articleId']?.toString();
+  print("🔥 LOG: Extracted articleId = $articleIdStr");
+
+  if (articleIdStr != null) {
+    final int? id = int.tryParse(articleIdStr);
+    if (id != null) {
+      print("🔥 LOG: Navigating to DETAIL PAGE of article $id");
+      navigatorKey.currentState?.pushNamed('/detail', arguments: id);
+    } else {
+      print("🔥 LOG: ERROR → Article ID is not int!");
+    }
+  } else {
+    print("🔥 LOG: ERROR → No articleId found in data!");
   }
 }
 
+void _navigateToArticleDetail(RemoteMessage message) {
+  print("🔥 LOG: Navigation triggered from message: ${json.encode(message.data)}");
+
+  try {
+    _navigateToArticleDetailFromData(Map<String, dynamic>.from(message.data));
+  } catch (e) {
+    print("🔥 LOG: Navigation ERROR: $e");
+  }
+}
+
+
+// --------------------------------------------------------
+// LOCAL NOTIFICATION TAP HANDLER
+// --------------------------------------------------------
+@pragma('vm:entry-point')
+void _onDidReceiveLocalNotificationResponse(NotificationResponse response) {
+  print("🔥 LOG: Local notification tapped!");
+  print("🔥 LOG: Payload RAW = ${response.payload}");
+
+  try {
+    if (response.payload != null) {
+      final Map<String, dynamic> data =
+      json.decode(response.payload!) as Map<String, dynamic>;
+
+      print("🔥 LOG: Parsed TAP PAYLOAD = ${json.encode(data)}");
+
+      _navigateToArticleDetailFromData(data);
+    }
+  } catch (e) {
+    print("🔥 LOG: Local Notification Handler ERROR: $e");
+  }
+}
+
+
+// --------------------------------------------------------
+// MAIN
+// --------------------------------------------------------
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
 
-  // Register background handler
+  print("🔥 LOG: Firebase Initialized");
+
   FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
 
-  // Local Notification setup
-  const androidSettings = AndroidInitializationSettings("@mipmap/ic_launcher");
-  const iosSettings = DarwinInitializationSettings();
-  const initSettings = InitializationSettings(
-    android: androidSettings,
-    iOS: iosSettings,
+  const InitializationSettings initSettings = InitializationSettings(
+    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    iOS: DarwinInitializationSettings(),
   );
 
-  await flutterLocalNotificationsPlugin.initialize(initSettings);
+  await flutterLocalNotificationsPlugin.initialize(
+    initSettings,
+    onDidReceiveNotificationResponse: _onDidReceiveLocalNotificationResponse,
+  );
 
-  // Request iOS permissions
+  await flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<
+      AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(androidNotificationChannel);
+
   FirebaseMessaging messaging = FirebaseMessaging.instance;
-  await messaging.requestPermission(alert: true, badge: true, sound: true);
 
-  final RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+  NotificationSettings settings = await messaging.requestPermission();
+  print("🔥 LOG: Permission status = ${settings.authorizationStatus}");
+
+  final token = await messaging.getToken();
+  print("🔥 LOG: FCM Token = $token");
+
+
+  // APP LAUNCHED FROM KILLED STATE
+  final RemoteMessage? initialMessage =
+  await FirebaseMessaging.instance.getInitialMessage();
+
   if (initialMessage != null) {
-    // Delay navigation until the MaterialApp widget is fully built and the navigatorKey is attached.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    print("🔥 LOG: App opened from TERMINATED. Message = ${json.encode(initialMessage.data)}");
+
+    Future.delayed(const Duration(milliseconds: 500), () {
       _navigateToArticleDetail(initialMessage);
     });
   }
 
-  FirebaseMessaging.onMessageOpenedApp.listen(_navigateToArticleDetail);
 
-  // Foreground message handler (App is open)
+  // OPENED FROM BACKGROUND
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    print("===========================================");
+    print("🔥 LOG: onMessageOpenedApp fired!");
+    print("🔥 LOG: Message ID = ${message.messageId}");
+
+    // Notification-level payload
+    if (message.notification != null) {
+      print("🔥 LOG: Notification Title = ${message.notification!.title}");
+      print("🔥 LOG: Notification Body  = ${message.notification!.body}");
+    } else {
+      print("⚠️ LOG: message.notification is NULL");
+    }
+
+    // Data payload details
+    if (message.data.isNotEmpty) {
+      print("🔥 LOG: DATA Payload (raw) = ${message.data}");
+      try {
+        print("🔥 LOG: DATA Payload (json) = ${json.encode(message.data)}");
+      } catch (e) {
+        print("❌ ERROR encoding message.data: $e");
+      }
+    } else {
+      print("⚠️ LOG: message.data is EMPTY");
+    }
+
+    // Individual values
+    print("🔥 LOG: articleId = ${message.data['articleId']}");
+    print("🔥 LOG: title      = ${message.data['title']}");
+    print("🔥 LOG: body       = ${message.data['body']}");
+
+    print("🔥 LOG: Calling _navigateToArticleDetail...");
+    try {
+      _navigateToArticleDetail(message);
+    } catch (e) {
+      print("❌ NAVIGATION ERROR in onMessageOpenedApp: $e");
+    }
+
+    print("===========================================");
+  });
+  ;
+
+
+  // FOREGROUND MESSAGES
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    print("🔥 LOG: FOREGROUND message received!");
+    print("🔥 LOG: DATA = ${json.encode(message.data)}");
+    print("🔥 LOG: Notification title = ${message.notification?.title}");
+    print("🔥 LOG:FOREGROUND message received! = ${message.notification?.body}");
+
+    final String title =
+        message.notification?.title ?? message.data['title'] ?? 'New Article';
+    final String body =
+        message.notification?.body ?? message.data['body'] ?? '';
+
     flutterLocalNotificationsPlugin.show(
       message.hashCode,
-      message.notification?.title,
-      message.notification?.body,
-      const NotificationDetails(
+      title,
+      body,
+      NotificationDetails(
         android: AndroidNotificationDetails(
-          "my_channel",
-          "App Notifications",
+          androidNotificationChannel.id,
+          androidNotificationChannel.name,
+          channelDescription: androidNotificationChannel.description,
           importance: Importance.max,
           priority: Priority.high,
         ),
-        iOS: DarwinNotificationDetails(),
       ),
       payload: json.encode(message.data),
     );
+
+    print("🔥 LOG: Foreground notification displayed");
   });
+
 
   runApp(MyApp());
 }
 
+
+// --------------------------------------------------------
+// MyApp
+// --------------------------------------------------------
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -165,7 +331,6 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => TextSizeProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
-
       child: Consumer2<TextSizeProvider, ThemeProvider>(
         builder: (context, textSizeProvider, themeProvider, child) {
           final textSize = textSizeProvider.textSize;
@@ -179,16 +344,14 @@ class MyApp extends StatelessWidget {
           );
 
           return MaterialApp(
-            // Attach the global key
             navigatorKey: navigatorKey,
             debugShowCheckedModeBanner: false,
             themeMode: themeProvider.themeMode,
 
-            // ---------------- LIGHT THEME ----------------
+            // unchanged themes
             theme: ThemeData(
               brightness: Brightness.light,
               scaffoldBackgroundColor: Colors.white,
-              primaryColor: Colors.blue,
               appBarTheme: const AppBarTheme(
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.black,
@@ -200,13 +363,11 @@ class MyApp extends StatelessWidget {
               ),
             ),
 
-            // ---------------- DARK THEME ----------------
             darkTheme: ThemeData(
               brightness: Brightness.dark,
-              scaffoldBackgroundColor: const Color(0xFF121212),
-              primaryColor: Colors.blue,
+              scaffoldBackgroundColor: const Color(0xFF121216),
               appBarTheme: const AppBarTheme(
-                backgroundColor: Color(0xFF121212),
+                backgroundColor: Color(0xFF121216),
                 foregroundColor: Colors.white,
                 elevation: 0,
               ),
@@ -216,19 +377,14 @@ class MyApp extends StatelessWidget {
               ),
             ),
 
-            // ------------------------------------------------------
-            // ROUTES
-            // ------------------------------------------------------
             initialRoute: '/',
             routes: {
-              '/': (context) => SplashScreen(),
-
-              '/home': (context) => ResponsiveLayout(
+              '/': (_) => SplashScreen(),
+              '/home': (_) => ResponsiveLayout(
                 mobileBody: HomeScreen(),
                 tabletBody: HomeWebScreen(),
                 desktopBody: HomeWebScreen(),
               ),
-
               '/contact': (_) => ContactUsPage(),
               '/privacy': (_) => PrivacyScreen(),
               '/copyright': (_) => CopyrightScreen(),
@@ -236,9 +392,7 @@ class MyApp extends StatelessWidget {
 
             onGenerateRoute: (settings) {
               switch (settings.name) {
-
                 case '/detail':
-                // Ensure arguments is an integer, or handle error gracefully
                   final articleId = settings.arguments as int;
                   return MaterialPageRoute(
                     builder: (_) => ResponsiveLayout(
@@ -259,14 +413,9 @@ class MyApp extends StatelessWidget {
                   );
 
                 case '/saved':
-                  return MaterialPageRoute(
-                    builder: (_) => BookmarkPage(),
-                  );
-
+                  return MaterialPageRoute(builder: (_) => BookmarkPage());
                 case '/downloads':
-                  return MaterialPageRoute(
-                    builder: (_) => DownloadScreen(),
-                  );
+                  return MaterialPageRoute(builder: (_) => DownloadScreen());
 
                 case '/sports':
                   return MaterialPageRoute(

@@ -78,41 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
 
-    // Foreground messages → show notification
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      flutterLocalNotificationsPlugin.show(
-        66,
-        message.notification?.title,
-        message.notification?.body,
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            "my_channel",
-            "My Notifications",
-            importance: Importance.max,
-          ),
-        ),
-      );
-    });
 
-    // When user taps the notification
-    FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      final articleId = message.data['articleId'];
-      if (articleId != null) {
-        Navigator.pushNamed(context, '/detail', arguments: int.parse(articleId));
-      }
-    });
-
-    // When app is opened from terminated state via notification
-    FirebaseMessaging.instance.getInitialMessage().then((message) {
-      if (message != null) {
-        final articleId = message.data['articleId'];
-        if (articleId != null) {
-          Navigator.pushNamed(context, '/detail', arguments: int.parse(articleId));
-        }
-      }
-    });
-
-    // Load your data
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _sportsFuture = SportsRepository().getSports();
   }
