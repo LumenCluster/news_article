@@ -60,5 +60,10 @@
 		<string>remote-notification</string>
 	</array>
 
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>This app uses notifications to keep you updated.</string>
+
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app uses notifications to keep you updated.</string>
 </dict>
 </plist>

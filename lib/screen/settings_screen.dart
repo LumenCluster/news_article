@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../main.dart';
 import '../provider/TextSizeProvider.dart';
 import '../provider/ThemeProvider.dart';
 import '../DownloadHelper.dart';
@@ -13,30 +14,28 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+
+  const SettingsScreen({
+    super.key,
+  });
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
+
 
 class _SettingsScreenState extends State<SettingsScreen> {
   // Notification State
   bool breakingNews = false;
   bool personalizedAlerts = false;
   String appVersion = ""; // ← APP VERSION VARIABLE
-
   // Category List
   List<String> selectedCategories = [];
   final List<String> allCategories = [
-    "POLITICS",
-    "SPORTS",
-    "ENTERTAINMENT",
-    "LITERATURE",
-    "TECHNOLOGY",
-    "WORLD",
-    "ECONOMY",
-    "EDITORIAL"
+    "POLITICS","SPORTS","ENTERTAINMENT","LITERATURE",
+    "TECHNOLOGY","WORLD","ECONOMY","EDITORIAL"
   ];
+
 
   int offlineBytes = 0;
 
@@ -48,6 +47,78 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _loadStorageSize();      // ← Load offline storage on startup
   }
 
+
+
+
+  Future<void> _loadPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      breakingNews = prefs.getBool('breakingNews') ?? false;
+      personalizedAlerts = prefs.getBool('personalizedAlerts') ?? false;
+      selectedCategories = prefs.getStringList('selectedCategories') ?? [];
+    });
+
+    // ⭐ NEW: Call update after loading to ensure FCM is in sync with saved state
+    // This is crucial for initial setup and subsequent app loads.
+    await _updateFirebaseTopics();
+  }
+
+  Future<void> _savePreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setBool('breakingNews', breakingNews);
+    await prefs.setBool('personalizedAlerts', personalizedAlerts);
+    await prefs.setStringList('selectedCategories', selectedCategories);
+
+    // Update FCM topics
+    await _updateFirebaseTopics();
+
+    // ⭐ Handle Breaking News toggle: send/unregister token immediately
+    final deviceId = await getUniqueDeviceId();
+    final messaging = FirebaseMessaging.instance;
+
+    if (breakingNews) {
+      final fcmToken = await messaging.getToken();
+      if (fcmToken != null) {
+        registerTokenToBackend(deviceId, fcmToken);
+      }
+    } else {
+      // Unsubscribe from all topics
+      for (String category in allCategories) {
+        await messaging.unsubscribeFromTopic(category.toLowerCase());
+      }
+      // Optionally remove token from backend
+      registerTokenToBackend(deviceId, "");
+    }
+
+    // Notify parent screen
+  }
+
+
+  /// Subscribe/unsubscribe user to selected categories
+  Future<void> _updateFirebaseTopics() async {
+    FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+    for (String category in allCategories) {
+      String topic = category.toLowerCase();
+
+      final bool shouldSubscribe =
+          personalizedAlerts && selectedCategories.contains(category);
+
+      if (shouldSubscribe) {
+        await messaging.subscribeToTopic(topic);
+        print("✅ Subscribed to: $topic");
+      } else {
+        await messaging.unsubscribeFromTopic(topic);
+        print("❌ Unsubscribed from: $topic");
+      }
+    }
+  }
+  /// Load offline storage size
+  Future<void> _loadStorageSize() async {
+    final size = await DownloadHelper.getTotalOfflineSize();
+    setState(() => offlineBytes = size);
+  }
   Future<void> _loadAppVersion() async {
     final info = await PackageInfo.fromPlatform();
 
@@ -60,64 +131,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         appVersion = info.version;
       }
     });
-  }
-
-  // String formatBytes(int bytes) {
-  //   if (bytes <= 0) return "0 MB";
-  //
-  //   const kb = 1024;
-  //   const mb = 1024 * kb;
-  //
-  //   if (bytes < kb) return "$bytes B";
-  //   if (bytes < mb) return "${(bytes / kb).toStringAsFixed(2)} KB";
-  //
-  //   return "${(bytes / mb).toStringAsFixed(2)} MB";
-  // }
-
-
-  /// Load saved settings
-  Future<void> _loadPreferences() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      breakingNews = prefs.getBool('breakingNews') ?? false;
-      personalizedAlerts = prefs.getBool('personalizedAlerts') ?? false;
-      selectedCategories = prefs.getStringList('selectedCategories') ?? [];
-    });
-  }
-
-  /// Save settings & update topic subscriptions
-  Future<void> _savePreferences() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setBool('breakingNews', breakingNews);
-    await prefs.setBool('personalizedAlerts', personalizedAlerts);
-    await prefs.setStringList('selectedCategories', selectedCategories);
-
-    // Subscribe/unsubscribe to Firebase topics
-    await _updateFirebaseTopics();
-  }
-
-  /// Subscribe/unsubscribe user to selected categories
-  Future<void> _updateFirebaseTopics() async {
-    FirebaseMessaging messaging = FirebaseMessaging.instance;
-
-    for (String category in allCategories) {
-      String topic = category.toLowerCase();
-
-      if (selectedCategories.contains(category)) {
-        await messaging.subscribeToTopic(topic);
-        print("Subscribed to: $topic");
-      } else {
-        await messaging.unsubscribeFromTopic(topic);
-        print("Unsubscribed from: $topic");
-      }
-    }
-  }
-
-  /// Load offline storage size
-  Future<void> _loadStorageSize() async {
-    final size = await DownloadHelper.getTotalOfflineSize();
-    setState(() => offlineBytes = size);
   }
 
   String formatBytes(int bytes) {
@@ -201,111 +214,144 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 20),
 
             // ---------------- OFFLINE DATA ----------------
-            sectionTitle("Offline Data", textSize, textColor),
 
             _offlineDataCard(
                 textSize, cardColor, borderColor, textColor, subTextColor),
 
             const SizedBox(height: 20),
 
-            // ---------------- NOTIFICATIONS ----------------
-            Container(
-              // 1. The Outer Container acts as the single "Card"
-              decoration: BoxDecoration(
-                color: cardColor,
-                border: Border.all(color: borderColor),
-                borderRadius: BorderRadius.circular(16), // Rounded corners
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // 2. The "Notifications" Header
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    child: Text(
-                      "Notifications",
-                      style: TextStyle(
-                        fontSize: textSize, // You might want this slightly larger/bolder
-                        fontWeight: FontWeight.w600,
-                        color: textColor,
-                      ),
-                    ),
-                  ),
-
-                  // 3. First Switch Tile (Breaking News)
-                  SwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-                    activeColor: const Color(0xFF0075FF),
-                    title: Text(
-                      "Breaking News",
-                      style: TextStyle(
-                        fontSize: textSize,
-                        color: textColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    subtitle: Text(
-                      "Get Notified About Important Updates",
-                      style: TextStyle(
-                        fontSize: textSize * 0.85, // Slightly smaller for subtitle
-                        color: subTextColor,
-                      ),
-                    ),
-                    value: breakingNews,
-                    onChanged: (v) {
-                      setState(() => breakingNews = v);
-                      _savePreferences();
-                    },
-                  ),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Divider(height: 1, thickness: 1, color: borderColor.withOpacity(0.5)),
-                  ),
-
-                  // 5. Second Switch Tile (Personalized Alerts)
-                  SwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-                    activeColor: const Color(0xFF0075FF),
-                    title: Text(
-                      "Personalized Alerts",
-                      style: TextStyle(
-                        fontSize: textSize,
-                        color: textColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    subtitle: Text(
-                      "Based On Your Interests",
-                      style: TextStyle(
-                        fontSize: textSize * 0.85,
-                        color: subTextColor,
-                      ),
-                    ),
-                    value: personalizedAlerts,
-                    onChanged: (v) {
-                      setState(() => personalizedAlerts = v);
-                      _savePreferences();
-                    },
-                  ),
-
-                  // Bottom padding for spacing
-                  const SizedBox(height: 8),
-                ],
-              ),
-            ),
-            // ---------------- CATEGORY SELECTION ----------------
-            if (personalizedAlerts) ...[
-              const SizedBox(height: 12),
-              _categorySelector(
-                textSize,
-                cardColor,
-                borderColor,
-                textColor,
-                subTextColor,
-              ),
-            ],
+            // // ---------------- NOTIFICATIONS ----------------
+            // Container(
+            //   // 1. The Outer Container acts as the single "Card"
+            //   decoration: BoxDecoration(
+            //     color: cardColor,
+            //     border: Border.all(color: borderColor),
+            //     borderRadius: BorderRadius.circular(16), // Rounded corners
+            //   ),
+            //   child: Column(
+            //     crossAxisAlignment: CrossAxisAlignment.start,
+            //     mainAxisSize: MainAxisSize.min,
+            //     children: [
+            //       // 2. The "Notifications" Header
+            //       Padding(
+            //         padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            //         child: Text(
+            //           "Notifications",
+            //           style: TextStyle(
+            //             fontSize: textSize, // You might want this slightly larger/bolder
+            //             fontWeight: FontWeight.w600,
+            //             color: textColor,
+            //           ),
+            //         ),
+            //       ),
+            //
+            //       // 3. First Switch Tile (Breaking News)
+            //       // Breaking News
+            //       // SwitchListTile(
+            //       //   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            //       //   activeColor: const Color(0xFF0075FF),
+            //       //   title: Text(
+            //       //     "Breaking News",
+            //       //     style: TextStyle(
+            //       //       fontSize: textSize,
+            //       //       color: textColor,
+            //       //       fontWeight: FontWeight.w500,
+            //       //     ),
+            //       //   ),
+            //       //   subtitle: Text(
+            //       //     "Get Notified About Important Updates",
+            //       //     style: TextStyle(
+            //       //       fontSize: textSize * 0.85,
+            //       //       color: subTextColor,
+            //       //     ),
+            //       //   ),
+            //       //   value: breakingNews,
+            //       //   onChanged: (v) async {
+            //       //     setState(() => breakingNews = v);
+            //       //
+            //       //     final prefs = await SharedPreferences.getInstance();
+            //       //     await prefs.setBool('breakingNews', breakingNews);
+            //       //
+            //       //     final messaging = FirebaseMessaging.instance;
+            //       //     final deviceId = await getUniqueDeviceId();
+            //       //
+            //       //     if (breakingNews) {
+            //       //       // ✅ Register token when toggle is ON
+            //       //       final fcmToken = await messaging.getToken();
+            //       //       if (fcmToken != null) {
+            //       //         registerTokenToBackend(deviceId, fcmToken);
+            //       //       }
+            //       //
+            //       //       // Subscribe to personalized topics if alerts are ON
+            //       //       if (personalizedAlerts) {
+            //       //         for (String category in selectedCategories) {
+            //       //           await messaging.subscribeToTopic(category.toLowerCase());
+            //       //         }
+            //       //       }
+            //       //     } else {
+            //       //       // ❌ Stop notifications when toggle is OFF
+            //       //       // 1. Unsubscribe from all topics
+            //       //       for (String category in allCategories) {
+            //       //         await messaging.unsubscribeFromTopic(category.toLowerCase());
+            //       //       }
+            //       //       // 2. Remove token from backend
+            //       //       registerTokenToBackend(deviceId, "");
+            //       //       // 3. Optionally delete token locally to ensure no FCM delivery
+            //       //       await messaging.deleteToken();
+            //       //     }
+            //       //
+            //       //     // Notify parent screen that settings changed
+            //       //     widget.onUpdated?.call();
+            //       //   },
+            //       // ),
+            //
+            //       Padding(
+            //         padding: const EdgeInsets.symmetric(horizontal: 16),
+            //         child: Divider(height: 1, thickness: 1, color: borderColor.withOpacity(0.5)),
+            //       ),
+            //
+            //       // 5. Second Switch Tile (Personalized Alerts)
+            //       SwitchListTile(
+            //         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            //         activeColor: const Color(0xFF0075FF),
+            //         title: Text(
+            //           "Personalized Alerts",
+            //           style: TextStyle(
+            //             fontSize: textSize,
+            //             color: textColor,
+            //             fontWeight: FontWeight.w500,
+            //           ),
+            //         ),
+            //         subtitle: Text(
+            //           "Based On Your Interests",
+            //           style: TextStyle(
+            //             fontSize: textSize * 0.85,
+            //             color: subTextColor,
+            //           ),
+            //         ),
+            //         value: personalizedAlerts,
+            //         onChanged: (v) async {
+            //           setState(() => personalizedAlerts = v);
+            //           await _savePreferences(); // ✅ automatically updates FCM correctly
+            //         },
+            //       ),
+            //
+            //       // Bottom padding for spacing
+            //       const SizedBox(height: 8),
+            //     ],
+            //   ),
+            // ),
+            // // ---------------- CATEGORY SELECTION ----------------
+            // if (personalizedAlerts) ...[
+            //   const SizedBox(height: 12),
+            //   _categorySelector(
+            //     textSize,
+            //     cardColor,
+            //     borderColor,
+            //     textColor,
+            //     subTextColor,
+            //   ),
+            // ],
 
             const SizedBox(height: 20),
 

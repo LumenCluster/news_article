@@ -5,6 +5,7 @@ import 'package:article_news/screen/search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../repository/trending_news_repository.dart';
 import '../../../model/trending.dart';
@@ -73,6 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
     'assets/images/down_new.svg',
     'assets/images/set.svg',
   ];
+  bool personalizedAlerts = false;
+  List<String> selectedCategories = [];
 
   @override
   void initState() {
@@ -81,8 +84,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _sportsFuture = SportsRepository().getSports();
+
+
+    _loadUserPreferences(); // ✅ LOAD SETTINGS
+
   }
 
+  Future<void> _loadUserPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    setState(() {
+      personalizedAlerts = prefs.getBool('personalizedAlerts') ?? false;
+      selectedCategories = prefs.getStringList('selectedCategories') ?? [];
+
+      // ✅ Auto-select first chosen category for CategorySelector
+      if (personalizedAlerts && selectedCategories.isNotEmpty) {
+        selectedCategory = selectedCategories.first;
+      }
+    });
+  }
 
   bool get isDark => Provider.of<ThemeProvider>(context, listen: false).isDarkMode;
   Color get bgColor => isDark ? const Color(0xFF121212) : Colors.white;
@@ -202,6 +222,13 @@ class _HomeScreenState extends State<HomeScreen> {
       SearchPage(),
       DownloadScreen(),
       SettingsScreen(), // Settings screen handles its own dark mode via provider
+      // SettingsScreen(
+      //   onUpdated: () async {
+      //     await _loadUserPreferences();
+      //     setState(() {});
+      //   },
+      // ),
+
     ];
 
     return WillPopScope(

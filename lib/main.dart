@@ -18,40 +18,27 @@ import 'screen/privacy.dart';
 import 'screen/CopyrightScreen.dart';
 import 'screen/bookmark.dart';
 import 'screen/DownloadScreen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Details
 import 'screen/detail/detailScreen.dart';
 import 'screen/detail/detailWebScreen.dart';
 
-// World / Trending
+// Travel / World / Tech / etc
 import 'screen/world/TrendingScreen.dart';
 import 'screen/world/TrendingWebScreen.dart';
-
-// Travel
 import 'screen/travel/TravelScreen.dart';
 import 'screen/travel/travelWebScreen.dart';
-
-// Entertainment
 import 'screen/entertainment/entertainmentScreen.dart';
 import 'screen/entertainment/enterWebScreen.dart';
-
-// Sports
 import 'screen/sportsWebScreen/sportsScreen.dart';
 import 'screen/sportsWebScreen/sportsWebScreen.dart';
-
-// Economy
 import 'screen/econonmy/EconomyScreen.dart';
 import 'screen/econonmy/EconomyWebScreen.dart';
-
-// Technology
 import 'screen/technology/technologyScreen.dart';
 import 'screen/technology/technologyWebScreen.dart';
-
-// English
 import 'screen/English/englishScreen.dart';
 import 'screen/English/EnglishWebScreen.dart';
-
-// Politics
 import 'screen/politicsScreen.dart';
 import 'politicsWebScreen.dart';
 
@@ -63,7 +50,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+// ⭐ NEW IMPORTS (for unique userId)
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:http/http.dart' as http;
+import 'dart:io' show Platform; // add this near other imports
 
+
+
+// GLOBALS
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
@@ -81,6 +75,80 @@ AndroidNotificationChannel(
   importance: Importance.max,
 );
 
+// --------------------------------------------------------------
+//  NEW: Function to get unique device ID
+// --------------------------------------------------------------
+// Future<String> getUniqueDeviceId() async {
+//   final deviceInfo = DeviceInfoPlugin();
+//   final android = await deviceInfo.androidInfo;
+//   return android.id; // unique per device
+// }
+Future<String> getUniqueDeviceId() async {
+  final deviceInfo = DeviceInfoPlugin();
+
+  try {
+    if (Platform.isAndroid) {
+      final android = await deviceInfo.androidInfo;
+      return android.id ?? DateTime.now().millisecondsSinceEpoch.toString();
+    } else if (Platform.isIOS) {
+      final ios = await deviceInfo.iosInfo;
+      // identifierForVendor is the best stable id available on iOS
+      return ios.identifierForVendor ?? DateTime.now().millisecondsSinceEpoch.toString();
+    } else {
+      return DateTime.now().millisecondsSinceEpoch.toString();
+    }
+  } catch (e) {
+    print("❌ getUniqueDeviceId error: $e");
+    return DateTime.now().millisecondsSinceEpoch.toString();
+  }
+}
+
+Future<void> registerTokenToBackend(String userId, String fcmToken) async {
+  final url = Uri.parse("https://news-backend-88pj.onrender.com/registerDeviceToken");
+
+  try {
+    final body = jsonEncode({
+      "userId": userId.toString(),   // ensure userId is ALWAYS a String
+      "token": fcmToken.toString(),  // ensure token is ALWAYS a String
+    });
+
+    print("📤 Sending request body: $body");
+
+    final response = await http.post(
+      url,
+      headers: {"Content-Type": "application/json"},
+      body: body,
+    );
+
+    print("🔥 Backend Response = ${response.statusCode} | ${response.body}");
+  } catch (e) {
+    print("❌ Token Registration Error = $e");
+  }
+}
+
+
+Future<String> getOrCreateUserId() async {
+  final prefs = await SharedPreferences.getInstance();
+
+  // Check if already exists
+  String? userId = prefs.getString("userId");
+
+  // If not, generate a new one
+  if (userId == null) {
+    userId = DateTime.now().millisecondsSinceEpoch.toString();
+    await prefs.setString("userId", userId);
+    print("🆕 Created NEW userId = $userId");
+  } else {
+    print("🔁 Existing userId = $userId");
+  }
+
+  return userId;
+}
+
+
+
+
+
 
 // --------------------------------------------------------
 // BACKGROUND HANDLER
@@ -88,11 +156,6 @@ AndroidNotificationChannel(
 @pragma('vm:entry-point')
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-
-  print("🔥 LOG: Background handler fired!");
-  print("🔥 LOG: messageId = ${message.messageId}");
-  print("🔥 LOG: FULL DATA = ${json.encode(message.data)}");
-  print("🔥 LOG: Notification = ${message.notification?.title} / ${message.notification?.body}");
 
   final FlutterLocalNotificationsPlugin bgFlutterLocalNotifications =
   FlutterLocalNotificationsPlugin();
@@ -112,7 +175,7 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   String title =
       message.notification?.title ?? message.data['title'] ?? 'New Article';
   String body =
-      message.notification?.body ?? message.data['body'] ?? (message.data['message'] ?? '');
+      message.notification?.body ?? message.data['body'] ?? '';
 
   final androidDetails = AndroidNotificationDetails(
     androidNotificationChannel.id,
@@ -131,75 +194,47 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
     NotificationDetails(android: androidDetails),
     payload: payload,
   );
-
-  print("🔥 LOG: Background notification displayed");
 }
 
 
-// --------------------------------------------------------
-// NAVIGATION HELPERS
-// --------------------------------------------------------
+
+// --------------------------------------------------
+// NAVIGATE TO DETAIL
+// --------------------------------------------------
 void _navigateToArticleDetailFromData(Map<String, dynamic> data) {
-  print("🔥 LOG: Navigation request with data = ${json.encode(data)}");
-
   final String? articleIdStr = data['articleId']?.toString();
-  print("🔥 LOG: Extracted articleId = $articleIdStr");
-
   if (articleIdStr != null) {
     final int? id = int.tryParse(articleIdStr);
     if (id != null) {
-      print("🔥 LOG: Navigating to DETAIL PAGE of article $id");
       navigatorKey.currentState?.pushNamed('/detail', arguments: id);
-    } else {
-      print("🔥 LOG: ERROR → Article ID is not int!");
     }
-  } else {
-    print("🔥 LOG: ERROR → No articleId found in data!");
   }
 }
 
 void _navigateToArticleDetail(RemoteMessage message) {
-  print("🔥 LOG: Navigation triggered from message: ${json.encode(message.data)}");
-
-  try {
-    _navigateToArticleDetailFromData(Map<String, dynamic>.from(message.data));
-  } catch (e) {
-    print("🔥 LOG: Navigation ERROR: $e");
-  }
+  _navigateToArticleDetailFromData(
+      Map<String, dynamic>.from(message.data));
 }
 
 
-// --------------------------------------------------------
-// LOCAL NOTIFICATION TAP HANDLER
-// --------------------------------------------------------
+
+// --------------------------------------------------
+// LOCAL NOTIFICATION TAP
+// --------------------------------------------------
 @pragma('vm:entry-point')
 void _onDidReceiveLocalNotificationResponse(NotificationResponse response) {
-  print("🔥 LOG: Local notification tapped!");
-  print("🔥 LOG: Payload RAW = ${response.payload}");
-
-  try {
-    if (response.payload != null) {
-      final Map<String, dynamic> data =
-      json.decode(response.payload!) as Map<String, dynamic>;
-
-      print("🔥 LOG: Parsed TAP PAYLOAD = ${json.encode(data)}");
-
-      _navigateToArticleDetailFromData(data);
-    }
-  } catch (e) {
-    print("🔥 LOG: Local Notification Handler ERROR: $e");
+  if (response.payload != null) {
+    final Map<String, dynamic> data =
+    json.decode(response.payload!) as Map<String, dynamic>;
+    _navigateToArticleDetailFromData(data);
   }
 }
 
 
-// --------------------------------------------------------
-// MAIN
-// --------------------------------------------------------
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
-
-  print("🔥 LOG: Firebase Initialized");
 
   FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
 
@@ -220,76 +255,88 @@ void main() async {
 
   FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-  NotificationSettings settings = await messaging.requestPermission();
-  print("🔥 LOG: Permission status = ${settings.authorizationStatus}");
+  // --------------------------
+  // 🔵 Request permissions (iOS only)
+  // --------------------------
+  await messaging.requestPermission();
 
-  final token = await messaging.getToken();
-  print("🔥 LOG: FCM Token = $token");
+  if (Platform.isIOS) {
+    await messaging.requestPermission(
+      alert: true,
+      announcement: false,
+      badge: true,
+      carPlay: false,
+      criticalAlert: false,
+      provisional: false,
+      sound: true,
+    );
+    print("🍎 iOS permissions granted");
+  }
 
+  // --------------------------
+  // 📱 Device ID (unique)
+  // --------------------------
+  final deviceId = await getUniqueDeviceId();
 
-  // APP LAUNCHED FROM KILLED STATE
+  // --------------------------
+  // 🔥 Get FCM Token
+  // --------------------------
+  final fcmToken = await messaging.getToken();
+  print("🔥 FCM TOKEN = $fcmToken");
+
+  // --------------------------
+  // 🍎 Get APNs Token (iOS only)
+  // --------------------------
+  String? apnsToken;
+  if (Platform.isIOS) {
+    apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+    print("🍎 APNS TOKEN = $apnsToken");
+  }
+
+  // --------------------------
+  // 📡 Register both tokens to backend (if available)
+  // --------------------------
+  if (fcmToken != null) {
+    registerTokenToBackend(deviceId, fcmToken);
+  }
+
+  if (apnsToken != null) {
+    // Only if backend also expects APNs tokens
+    registerTokenToBackend(deviceId, apnsToken);
+  }
+
+  // --------------------------
+  // 🔄 Handle FCM token refresh
+  // --------------------------
+  FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+    final id = await getUniqueDeviceId();
+    print("♻️ Token refreshed = $newToken");
+    registerTokenToBackend(id, newToken);
+  });
+
+  // --------------------------
+  // 📌 App launched by tapping notification (terminated state)
+  // --------------------------
   final RemoteMessage? initialMessage =
   await FirebaseMessaging.instance.getInitialMessage();
 
   if (initialMessage != null) {
-    print("🔥 LOG: App opened from TERMINATED. Message = ${json.encode(initialMessage.data)}");
-
     Future.delayed(const Duration(milliseconds: 500), () {
       _navigateToArticleDetail(initialMessage);
     });
   }
 
-
-  // OPENED FROM BACKGROUND
+  // --------------------------
+  // 📌 Notification opened from background
+  // --------------------------
   FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-    print("===========================================");
-    print("🔥 LOG: onMessageOpenedApp fired!");
-    print("🔥 LOG: Message ID = ${message.messageId}");
-
-    // Notification-level payload
-    if (message.notification != null) {
-      print("🔥 LOG: Notification Title = ${message.notification!.title}");
-      print("🔥 LOG: Notification Body  = ${message.notification!.body}");
-    } else {
-      print("⚠️ LOG: message.notification is NULL");
-    }
-
-    // Data payload details
-    if (message.data.isNotEmpty) {
-      print("🔥 LOG: DATA Payload (raw) = ${message.data}");
-      try {
-        print("🔥 LOG: DATA Payload (json) = ${json.encode(message.data)}");
-      } catch (e) {
-        print("❌ ERROR encoding message.data: $e");
-      }
-    } else {
-      print("⚠️ LOG: message.data is EMPTY");
-    }
-
-    // Individual values
-    print("🔥 LOG: articleId = ${message.data['articleId']}");
-    print("🔥 LOG: title      = ${message.data['title']}");
-    print("🔥 LOG: body       = ${message.data['body']}");
-
-    print("🔥 LOG: Calling _navigateToArticleDetail...");
-    try {
-      _navigateToArticleDetail(message);
-    } catch (e) {
-      print("❌ NAVIGATION ERROR in onMessageOpenedApp: $e");
-    }
-
-    print("===========================================");
+    _navigateToArticleDetail(message);
   });
-  ;
 
-
-  // FOREGROUND MESSAGES
+  // --------------------------
+  // 🔔 FOREGROUND notification
+  // --------------------------
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-    print("🔥 LOG: FOREGROUND message received!");
-    print("🔥 LOG: DATA = ${json.encode(message.data)}");
-    print("🔥 LOG: Notification title = ${message.notification?.title}");
-    print("🔥 LOG:FOREGROUND message received! = ${message.notification?.body}");
-
     final String title =
         message.notification?.title ?? message.data['title'] ?? 'New Article';
     final String body =
@@ -310,18 +357,14 @@ void main() async {
       ),
       payload: json.encode(message.data),
     );
-
-    print("🔥 LOG: Foreground notification displayed");
   });
 
-
+  // --------------------------
+  // ▶️ Start App
+  // --------------------------
   runApp(MyApp());
 }
 
-
-// --------------------------------------------------------
-// MyApp
-// --------------------------------------------------------
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -329,168 +372,39 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => BookmarkProvider()),
         ChangeNotifierProvider(create: (_) => TextSizeProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-      ],
-      child: Consumer2<TextSizeProvider, ThemeProvider>(
-        builder: (context, textSizeProvider, themeProvider, child) {
-          final textSize = textSizeProvider.textSize;
-
-          final dynamicTextTheme = TextTheme(
-            bodyLarge: TextStyle(fontSize: textSize + 2),
-            bodyMedium: TextStyle(fontSize: textSize),
-            bodySmall: TextStyle(fontSize: textSize - 2),
-            titleLarge: TextStyle(fontSize: textSize + 4),
-            titleMedium: TextStyle(fontSize: textSize + 2),
-          );
-
-          return MaterialApp(
-            navigatorKey: navigatorKey,
-            debugShowCheckedModeBanner: false,
-            themeMode: themeProvider.themeMode,
-
-            // unchanged themes
-            theme: ThemeData(
-              brightness: Brightness.light,
-              scaffoldBackgroundColor: Colors.white,
-              appBarTheme: const AppBarTheme(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black,
-                elevation: 0,
-              ),
-              textTheme: dynamicTextTheme.apply(
-                bodyColor: Colors.black,
-                displayColor: Colors.black,
-              ),
-            ),
-
-            darkTheme: ThemeData(
-              brightness: Brightness.dark,
-              scaffoldBackgroundColor: const Color(0xFF121216),
-              appBarTheme: const AppBarTheme(
-                backgroundColor: Color(0xFF121216),
-                foregroundColor: Colors.white,
-                elevation: 0,
-              ),
-              textTheme: dynamicTextTheme.apply(
-                bodyColor: Colors.white,
-                displayColor: Colors.white,
-              ),
-            ),
-
-            initialRoute: '/',
-            routes: {
-              '/': (_) => SplashScreen(),
-              '/home': (_) => ResponsiveLayout(
-                mobileBody: HomeScreen(),
-                tabletBody: HomeWebScreen(),
-                desktopBody: HomeWebScreen(),
-              ),
-              '/contact': (_) => ContactUsPage(),
-              '/privacy': (_) => PrivacyScreen(),
-              '/copyright': (_) => CopyrightScreen(),
-            },
-
-            onGenerateRoute: (settings) {
-              switch (settings.name) {
-                case '/detail':
-                  final articleId = settings.arguments as int;
-                  return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: DetailTechPage(articleId: articleId),
-                      tabletBody: DetailWebTechPage(articleId: articleId),
-                      desktopBody: DetailWebTechPage(articleId: articleId),
-                    ),
-                  );
-
-                case '/world':
-                case '/trending':
-                  return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: TrendingScreen(),
-                      tabletBody: WorldScreen(),
-                      desktopBody: WorldScreen(),
-                    ),
-                  );
-
-                case '/saved':
-                  return MaterialPageRoute(builder: (_) => BookmarkPage());
-                case '/downloads':
-                  return MaterialPageRoute(builder: (_) => DownloadScreen());
-
-                case '/sports':
-                  return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: SportsScreen(),
-                      tabletBody: SportsWebScreen(),
-                      desktopBody: SportsWebScreen(),
-                    ),
-                  );
-
-                case '/politics':
-                  return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: PoliticsScreen(),
-                      tabletBody: PoliticsWebScreen(),
-                      desktopBody: PoliticsWebScreen(),
-                    ),
-                  );
-
-                case '/entertainment':
-                  return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: EntertainmentScreen(),
-                      tabletBody: EntertainmentWebScreen(),
-                      desktopBody: EntertainmentWebScreen(),
-                    ),
-                  );
-
-                case '/economy':
-                  return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: EconomyScreen(),
-                      tabletBody: EconomyWebScreen(),
-                      desktopBody: EconomyWebScreen(),
-                    ),
-                  );
-
-                case '/science':
-                  return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: TechnologyScreen(),
-                      tabletBody: TechnologyWebScreen(),
-                      desktopBody: TechnologyWebScreen(),
-                    ),
-                  );
-
-                case '/travel':
-                  return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: TravelScreen(),
-                      tabletBody: TravelWebScreen(),
-                      desktopBody: TravelWebScreen(),
-                    ),
-                  );
-
-                case '/english':
-                  return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: EnglishScreen(),
-                      tabletBody: EnglishWebScreen(),
-                      desktopBody: EnglishWebScreen(),
-                    ),
-                  );
-
-                default:
-                  return MaterialPageRoute(
-                    builder: (_) => Scaffold(
-                      body: Center(child: Text("Page not found")),
-                    ),
-                  );
-              }
-            },
-          );
-        },
-      ),
-    );
+        ChangeNotifierProvider(create: (_) => ThemeProvider()
+        ),
+      ], child: Consumer2<TextSizeProvider, ThemeProvider>(
+      builder: (context, textSizeProvider, themeProvider, child) {
+        final textSize = textSizeProvider.textSize;
+        final dynamicTextTheme =
+        TextTheme( bodyLarge: TextStyle
+          (fontSize: textSize + 2),
+          bodyMedium: TextStyle(fontSize: textSize),
+          bodySmall: TextStyle(fontSize: textSize - 2),
+          titleLarge: TextStyle(fontSize: textSize + 4),
+          titleMedium: TextStyle(fontSize: textSize + 2), );
+        return MaterialApp(
+          navigatorKey: navigatorKey, debugShowCheckedModeBanner: false,
+          themeMode: themeProvider.themeMode,
+          theme: ThemeData( brightness: Brightness.light,
+            scaffoldBackgroundColor: Colors.white,
+            appBarTheme: const AppBarTheme( backgroundColor: Colors.white, foregroundColor: Colors.black, elevation: 0, ),
+            textTheme: dynamicTextTheme.apply( bodyColor: Colors.black, displayColor: Colors.black, ), ),
+          darkTheme: ThemeData( brightness: Brightness.dark, scaffoldBackgroundColor: const Color(0xFF121216),
+            appBarTheme: const AppBarTheme( backgroundColor: Color(0xFF121216),
+              foregroundColor: Colors.white, elevation: 0, ),
+            textTheme: dynamicTextTheme.apply( bodyColor: Colors.white, displayColor: Colors.white, ),
+          ), initialRoute: '/', routes: { '/': (_) => SplashScreen(),
+          '/home': (_) => ResponsiveLayout( mobileBody: HomeScreen(),
+            tabletBody: HomeWebScreen(), desktopBody: HomeWebScreen(),
+          ), '/contact': (_) => ContactUsPage(),
+          '/privacy': (_) => PrivacyScreen(),
+          '/copyright': (_) => CopyrightScreen(),
+        }, onGenerateRoute: (settings) { switch (settings.name) { case '/detail': final articleId = settings.arguments as int;
+        return MaterialPageRoute( builder: (_) =>
+            ResponsiveLayout( mobileBody: DetailTechPage(articleId: articleId), tabletBody: DetailWebTechPage(articleId: articleId), desktopBody: DetailWebTechPage(articleId: articleId), ), )
+        ; case '/world': case '/trending': return MaterialPageRoute( builder: (_) => ResponsiveLayout( mobileBody: TrendingScreen(), tabletBody: WorldScreen(), desktopBody: WorldScreen(), ), ); case '/saved': return MaterialPageRoute(builder: (_) => BookmarkPage()); case '/downloads': return MaterialPageRoute(builder: (_) => DownloadScreen()); case '/sports': return MaterialPageRoute( builder: (_) => ResponsiveLayout( mobileBody: SportsScreen(), tabletBody: SportsWebScreen(), desktopBody: SportsWebScreen(), ), ); case '/politics': return MaterialPageRoute( builder: (_) => ResponsiveLayout( mobileBody: PoliticsScreen(), tabletBody: PoliticsWebScreen(), desktopBody: PoliticsWebScreen(), ), ); case '/entertainment': return MaterialPageRoute( builder: (_) => ResponsiveLayout( mobileBody: EntertainmentScreen(), tabletBody: EntertainmentWebScreen(), desktopBody: EntertainmentWebScreen(), ), ); case '/economy': return MaterialPageRoute( builder: (_) => ResponsiveLayout( mobileBody: EconomyScreen(), tabletBody: EconomyWebScreen(), desktopBody: EconomyWebScreen(), ), ); case '/science': return MaterialPageRoute( builder: (_) => ResponsiveLayout( mobileBody: TechnologyScreen(), tabletBody: TechnologyWebScreen(), desktopBody: TechnologyWebScreen(), ), ); case '/travel': return MaterialPageRoute( builder: (_) => ResponsiveLayout( mobileBody: TravelScreen(), tabletBody: TravelWebScreen(), desktopBody: TravelWebScreen(), ), ); case '/english': return MaterialPageRoute( builder: (_) => ResponsiveLayout( mobileBody: EnglishScreen(), tabletBody: EnglishWebScreen(), desktopBody: EnglishWebScreen(), ), ); default: return MaterialPageRoute( builder: (_) => Scaffold( body: Center(child: Text("Page not found")), ), ); } }, ); }, ), );
   }
 }
+
