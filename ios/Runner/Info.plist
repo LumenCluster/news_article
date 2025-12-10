@@ -68,10 +68,15 @@
 		<key>FirebaseAppDelegateProxyEnabled</key>
 		<false/>
 
+		<key>UIBackgroundModes</key>
+        <array>
+        <string>remote-notification</string>
+        </array>
+
 		<!-- ✅ Push Notification Permission Text -->
 		<key>NSUserNotificationUsageDescription</key>
 		<string>This app uses notifications to keep you updated with breaking news.</string>
-
+		
 		<!-- ✅ iOS 13+ Network Access (Required) -->
 		<key>NSAppTransportSecurity</key>
 		<dict>
