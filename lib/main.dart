@@ -150,7 +150,9 @@ Future<String> getOrCreateUserId() async {
 // --------------------------------------------------------
 @pragma('vm:entry-point')
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
+  WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  print("🔥 Firebase initialized in main.dart"); // <- This will show
 
   final FlutterLocalNotificationsPlugin bgFlutterLocalNotifications =
       FlutterLocalNotificationsPlugin();
@@ -247,7 +249,7 @@ void main() async {
   // --------------------------
   // 🔵 Request permissions (iOS only)
   // --------------------------
-  await messaging.requestPermission();
+  //await messaging.requestPermission();
 
   if (Platform.isIOS) {
     await messaging.requestPermission(
@@ -261,6 +263,19 @@ void main() async {
     );
     print("🍎 iOS permissions granted");
   }
+  final settings = await messaging.requestPermission();
+  print(
+    "🔐 iOS Permission Status: "
+    "alert=${settings.alert}, "
+    "badge=${settings.badge}, "
+    "sound=${settings.sound}, "
+    "authorizationStatus=${settings.authorizationStatus}",
+  );
+  DarwinInitializationSettings(
+    requestSoundPermission: true,
+    requestBadgePermission: true,
+    requestAlertPermission: true,
+  );
 
   // --------------------------
   // 📱 Device ID (unique)
@@ -285,7 +300,7 @@ void main() async {
       fcmToken = await messaging.getToken();
       print("🔥 FCM TOKEN = $fcmToken");
     } else {
-      print("⚠️ APNS token not ready yet (simulator)");
+      print("⚠️ APNS TOKEN IS NULL — iOS will NOT receive push notifications!");
     }
   } else {
     fcmToken = await messaging.getToken();
@@ -370,6 +385,11 @@ void main() async {
       ),
       payload: json.encode(message.data),
     );
+
+    print("📬 Foreground Notification Received!");
+    print("🔔 Title: ${message.notification?.title}");
+    print("📝 Body: ${message.notification?.body}");
+    print("📦 Data: ${message.data}");
   });
 
   // --------------------------
