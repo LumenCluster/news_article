@@ -252,31 +252,17 @@ void main() async {
   //await messaging.requestPermission();
 
   if (Platform.isIOS) {
-    await messaging.requestPermission(
+    final NotificationSettings settings = await messaging.requestPermission(
       alert: true,
-      announcement: false,
       badge: true,
-      carPlay: false,
-      criticalAlert: false,
-      provisional: false,
       sound: true,
     );
-    print("🍎 iOS permissions granted");
-  }
-  final settings = await messaging.requestPermission();
-  print(
-    "🔐 iOS Permission Status: "
-    "alert=${settings.alert}, "
-    "badge=${settings.badge}, "
-    "sound=${settings.sound}, "
-    "authorizationStatus=${settings.authorizationStatus}",
-  );
-  DarwinInitializationSettings(
-    requestSoundPermission: true,
-    requestBadgePermission: true,
-    requestAlertPermission: true,
-  );
 
+    print(
+      "🔐 iOS Permission Status: "
+      "authorizationStatus=${settings.authorizationStatus}",
+    );
+  }
   // --------------------------
   // 📱 Device ID (unique)
   // --------------------------
@@ -302,9 +288,6 @@ void main() async {
     } else {
       print("⚠️ APNS TOKEN IS NULL — iOS will NOT receive push notifications!");
     }
-  } else {
-    fcmToken = await messaging.getToken();
-    print("🔥 FCM TOKEN = $fcmToken");
   }
 
   // ✅ now safe to use
@@ -319,18 +302,6 @@ void main() async {
   if (Platform.isIOS) {
     apnsToken = await FirebaseMessaging.instance.getAPNSToken();
     print("🍎 APNS TOKEN = $apnsToken");
-  }
-
-  // --------------------------
-  // 📡 Register both tokens to backend (if available)
-  // --------------------------
-  if (fcmToken != null) {
-    registerTokenToBackend(deviceId, fcmToken);
-  }
-
-  if (apnsToken != null) {
-    // Only if backend also expects APNs tokens
-    registerTokenToBackend(deviceId, apnsToken);
   }
 
   // --------------------------

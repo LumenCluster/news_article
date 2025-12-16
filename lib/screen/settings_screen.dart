@@ -12,17 +12,12 @@ import '../provider/ThemeProvider.dart';
 import '../DownloadHelper.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-
 class SettingsScreen extends StatefulWidget {
-
-  const SettingsScreen({
-    super.key,
-  });
+  const SettingsScreen({super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
-
 
 class _SettingsScreenState extends State<SettingsScreen> {
   // Notification State
@@ -32,10 +27,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // Category List
   List<String> selectedCategories = [];
   final List<String> allCategories = [
-    "POLITICS","SPORTS","ENTERTAINMENT","LITERATURE",
-    "TECHNOLOGY","WORLD","ECONOMY","EDITORIAL"
+    "POLITICS",
+    "SPORTS",
+    "ENTERTAINMENT",
+    "LITERATURE",
+    "TECHNOLOGY",
+    "WORLD",
+    "ECONOMY",
+    "EDITORIAL",
   ];
-
 
   int offlineBytes = 0;
 
@@ -43,12 +43,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _loadAppVersion();
-    _loadPreferences();      // ← Load notification + category settings
-    _loadStorageSize();      // ← Load offline storage on startup
+    _loadPreferences(); // ← Load notification + category settings
+    _loadStorageSize(); // ← Load offline storage on startup
   }
-
-
-
 
   Future<void> _loadPreferences() async {
     final prefs = await SharedPreferences.getInstance();
@@ -94,7 +91,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Notify parent screen
   }
 
-
   /// Subscribe/unsubscribe user to selected categories
   Future<void> _updateFirebaseTopics() async {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
@@ -105,20 +101,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final bool shouldSubscribe =
           personalizedAlerts && selectedCategories.contains(category);
 
-      if (shouldSubscribe) {
-        await messaging.subscribeToTopic(topic);
-        print("✅ Subscribed to: $topic");
-      } else {
-        await messaging.unsubscribeFromTopic(topic);
-        print("❌ Unsubscribed from: $topic");
-      }
+      // if (shouldSubscribe) {
+      //   await messaging.subscribeToTopic(topic);
+      //   print("✅ Subscribed to: $topic");
+      // } else {
+      //   await messaging.unsubscribeFromTopic(topic);
+      //   print("❌ Unsubscribed from: $topic");
+      // }
     }
   }
+
   /// Load offline storage size
   Future<void> _loadStorageSize() async {
     final size = await DownloadHelper.getTotalOfflineSize();
     setState(() => offlineBytes = size);
   }
+
   Future<void> _loadAppVersion() async {
     final info = await PackageInfo.fromPlatform();
 
@@ -178,7 +176,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             // ---------------- APPEARANCE ----------------
             sectionTitle("Appearance", textSize, textColor),
 
@@ -197,7 +194,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
 
-
             const SizedBox(height: 10),
 
             _textSizeCard(
@@ -210,13 +206,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               isDark, // pass the current theme here
             ),
 
-
             const SizedBox(height: 20),
 
             // ---------------- OFFLINE DATA ----------------
-
             _offlineDataCard(
-                textSize, cardColor, borderColor, textColor, subTextColor),
+              textSize,
+              cardColor,
+              borderColor,
+              textColor,
+              subTextColor,
+            ),
 
             const SizedBox(height: 20),
 
@@ -352,9 +351,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             //     subTextColor,
             //   ),
             // ],
-
             const SizedBox(height: 20),
-
 
             Container(
               decoration: BoxDecoration(
@@ -383,7 +380,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   // 2. Contact Support
                   ListTile(
                     // vertical: -4 is the maximum compaction for ListTile
-                    visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
+                    visualDensity: const VisualDensity(
+                      horizontal: 0,
+                      vertical: -4,
+                    ),
                     dense: true,
                     minVerticalPadding: 0,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16),
@@ -396,13 +396,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     onTap: () {
-                      _showContactSupportDialog(context, textSize, textColor, cardColor);
+                      _showContactSupportDialog(
+                        context,
+                        textSize,
+                        textColor,
+                        cardColor,
+                      );
                     },
                   ),
 
                   // 3. Privacy Policy
                   ListTile(
-                    visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
+                    visualDensity: const VisualDensity(
+                      horizontal: 0,
+                      vertical: -4,
+                    ),
                     dense: true,
                     minVerticalPadding: 0,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16),
@@ -434,19 +442,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-
   void _showContactSupportDialog(
-      BuildContext context,
-      double textSize,
-      Color textColor,
-      Color cardColor,
-      ) {
+    BuildContext context,
+    double textSize,
+    Color textColor,
+    Color cardColor,
+  ) {
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           backgroundColor: cardColor, // ✔ theme-based background
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
 
           title: Text(
             "Contact Support",
@@ -504,7 +513,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 "Close",
                 style: TextStyle(fontSize: textSize, color: textColor),
               ),
-            )
+            ),
           ],
         );
       },
@@ -512,7 +521,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _launchPrivacyPolicy() async {
-    final Uri url = Uri.parse('https://sites.google.com/view/crescendo-news/home');
+    final Uri url = Uri.parse(
+      'https://sites.google.com/view/crescendo-news/home',
+    );
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } else {
@@ -525,18 +536,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
         text,
-        style: TextStyle(fontSize: size + 2, fontWeight: FontWeight.bold, color: color),
+        style: TextStyle(
+          fontSize: size + 2,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
       ),
     );
   }
 
   Widget _categorySelector(
-      double textSize,
-      Color cardColor,
-      Color borderColor,
-      Color textColor,
-      Color subTextColor,
-      ) {
+    double textSize,
+    Color cardColor,
+    Color borderColor,
+    Color textColor,
+    Color subTextColor,
+  ) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color activeColor = const Color(0xFF0075FF);
 
@@ -552,54 +567,66 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Select Topics to Follow:",
-              style: TextStyle(fontSize: textSize, fontWeight: FontWeight.w600, color: textColor)),
+          Text(
+            "Select Topics to Follow:",
+            style: TextStyle(
+              fontSize: textSize,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+            ),
+          ),
 
           const SizedBox(height: 12),
 
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: allCategories.map((category) {
-              final bool isSelected = selectedCategories.contains(category);
+            children:
+                allCategories.map((category) {
+                  final bool isSelected = selectedCategories.contains(category);
 
-              return FilterChip(
-                label: Text(category,
-                    style: TextStyle(
-                      fontSize: textSize - 2,
-                      color: isSelected ? Colors.white : textColor,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    )),
-                selected: isSelected,
-                selectedColor: activeColor,
-                backgroundColor: isDark ? Colors.grey[800] : Colors.grey[200],
-                checkmarkColor: Colors.white,
+                  return FilterChip(
+                    label: Text(
+                      category,
+                      style: TextStyle(
+                        fontSize: textSize - 2,
+                        color: isSelected ? Colors.white : textColor,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                    selected: isSelected,
+                    selectedColor: activeColor,
+                    backgroundColor:
+                        isDark ? Colors.grey[800] : Colors.grey[200],
+                    checkmarkColor: Colors.white,
 
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(
-                    color: isSelected ? Colors.transparent : borderColor,
-                  ),
-                ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      side: BorderSide(
+                        color: isSelected ? Colors.transparent : borderColor,
+                      ),
+                    ),
 
-                onSelected: (bool selected) {
-                  setState(() {
-                    if (selected) {
-                      selectedCategories.add(category);
-                    } else {
-                      selectedCategories.remove(category);
-                    }
-                  });
+                    onSelected: (bool selected) {
+                      setState(() {
+                        if (selected) {
+                          selectedCategories.add(category);
+                        } else {
+                          selectedCategories.remove(category);
+                        }
+                      });
 
-                  _savePreferences(); // Save + update FCM topics
-                },
-              );
-            }).toList(),
+                      _savePreferences(); // Save + update FCM topics
+                    },
+                  );
+                }).toList(),
           ),
         ],
       ),
     );
   }
+
   Widget _settingTile({
     required BuildContext context,
     required String title,
@@ -649,8 +676,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Switch(
               value: trailing.value,
               onChanged: trailing.onChanged,
-              activeColor: const Color(0xFF0075FF),       // thumb color
-              activeTrackColor: const Color(0xFF0075FF).withOpacity(0.4), // track color
+              activeColor: const Color(0xFF0075FF), // thumb color
+              activeTrackColor: const Color(
+                0xFF0075FF,
+              ).withOpacity(0.4), // track color
             )
           else
             trailing,
@@ -659,18 +688,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-
-
-
   Widget _textSizeCard(
-      TextSizeProvider provider,
-      double textSize,
-      Color cardColor,
-      Color borderColor,
-      Color textColor,
-      Color subTextColor,
-      bool isDark, // pass the current theme
-      ) {
+    TextSizeProvider provider,
+    double textSize,
+    Color cardColor,
+    Color borderColor,
+    Color textColor,
+    Color subTextColor,
+    bool isDark, // pass the current theme
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
@@ -711,14 +737,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-
   Widget _offlineDataCard(
-      double textSize,
-      Color cardColor,
-      Color borderColor,
-      Color textColor,
-      Color subTextColor,
-      ) {
+    double textSize,
+    Color cardColor,
+    Color borderColor,
+    Color textColor,
+    Color subTextColor,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -761,7 +786,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Flexible(
                 child: Text(
                   "${formatBytes(offlineBytes)} / 5 GB",
-                  style: TextStyle(fontSize: textSize, fontWeight: FontWeight.w600, color: textColor),
+                  style: TextStyle(
+                    fontSize: textSize,
+                    fontWeight: FontWeight.w600,
+                    color: textColor,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
@@ -817,13 +846,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _showClearDataDialog(
-      BuildContext context,
-      double textSize,
-      Color textColor,
-      Color subTextColor,
-      Color cardColor,
-      int offlineBytes,
-      ) {
+    BuildContext context,
+    double textSize,
+    Color textColor,
+    Color subTextColor,
+    Color cardColor,
+    int offlineBytes,
+  ) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return showDialog(
@@ -831,7 +860,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: isDark ? const Color(0xFF1E1E1E) : cardColor,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
 
           title: Text(
             "Clear Saved Content?",
@@ -844,7 +875,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           content: Text(
             "This will remove ${formatBytes(offlineBytes)} of offline data from your device. "
-                "You can always re-download content later.",
+            "You can always re-download content later.",
             style: TextStyle(
               fontSize: textSize,
               color: isDark ? Colors.white70 : subTextColor,
@@ -868,11 +899,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor:
-                isDark ? const Color(0xFF0A84FF) : const Color(0xFF007BFF),
+                    isDark ? const Color(0xFF0A84FF) : const Color(0xFF007BFF),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
               ),
               onPressed: () async {
                 Navigator.of(context).pop();
@@ -895,18 +929,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-
-
   Widget _listTile(
-      String text,
-      double textSize,
-      Color cardColor,
-      Color borderColor,
-      Color textColor, {
-        VoidCallback? onTap,
-      }) {
+    String text,
+    double textSize,
+    Color cardColor,
+    Color borderColor,
+    Color textColor, {
+    VoidCallback? onTap,
+  }) {
     return InkWell(
-      onTap: onTap,   // ✔ Now tap works
+      onTap: onTap, // ✔ Now tap works
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -918,10 +950,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         child: Row(
           children: [
-            Text(
-              text,
-              style: TextStyle(fontSize: textSize, color: textColor),
-            ),
+            Text(text, style: TextStyle(fontSize: textSize, color: textColor)),
             const Spacer(),
             Icon(Icons.arrow_forward_ios, size: 12, color: textColor),
           ],
@@ -930,9 +959,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-
   Widget _appVersionCard(
-      double textSize, Color cardColor, Color borderColor, Color textColor) {
+    double textSize,
+    Color cardColor,
+    Color borderColor,
+    Color textColor,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
       decoration: BoxDecoration(
@@ -943,8 +975,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text("App Version",
-              style: TextStyle(fontSize: textSize, color: textColor)),
+          Text(
+            "App Version",
+            style: TextStyle(fontSize: textSize, color: textColor),
+          ),
 
           // Show "Loading..." until version is loaded
           Text(
@@ -954,6 +988,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-  }}
-
-
+  }
+}

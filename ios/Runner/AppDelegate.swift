@@ -20,11 +20,7 @@ import UserNotifications
     UNUserNotificationCenter.current().delegate = self
     Messaging.messaging().delegate = self
 
-    // Request notification permissions
-    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, _ in
-        print("🔔 Notification permission granted = \(granted)")
-    }
-
+   
     // Register for APNs
     application.registerForRemoteNotifications()
 
