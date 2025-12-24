@@ -3,7 +3,8 @@ import 'package:http/http.dart' as http;
 import '../model/Notification.dart';
 
 class NotificationService {
-  static const String _fashionApiUrl = 'https://news-backend-88pj.onrender.com/notifications';
+  static const String _fashionApiUrl =
+      'https://news-backend-88pj.onrender.com/notifications';
 
   Future<List<NotificationModel>> fetchNotificationArticles() async {
     final response = await http.get(Uri.parse(_fashionApiUrl));

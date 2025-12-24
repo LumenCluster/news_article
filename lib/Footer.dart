@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 class Footer extends StatelessWidget {
-  const Footer({Key? key}) : super(key: key);
+  const Footer({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +23,8 @@ class Footer extends StatelessWidget {
             children: [
               // LEFT COLUMN
               SizedBox(
-                width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
+                width:
+                    screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
                   padding: const EdgeInsets.only(left: 20),
                   child: Column(
@@ -49,8 +50,11 @@ class Footer extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.water_drop,
-                              color: Colors.white54, size: 16),
+                          const Icon(
+                            Icons.water_drop,
+                            color: Colors.white54,
+                            size: 16,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: RichText(
@@ -62,21 +66,23 @@ class Footer extends StatelessWidget {
                                 children: [
                                   // Copyright text - clickable
                                   TextSpan(
-                                    text:
-                                    'Copyright © 2025 - Crescendo News',
+                                    text: 'Copyright © 2025 - Crescendo News',
                                     style: const TextStyle(
                                       color: Colors.blueAccent,
                                       decoration: TextDecoration.underline,
                                     ),
-                                    recognizer: TapGestureRecognizer()
-                                      ..onTap = () {
-                                        Navigator.pushNamed(
-                                            context, '/copyright');
-                                      },
+                                    recognizer:
+                                        TapGestureRecognizer()
+                                          ..onTap = () {
+                                            Navigator.pushNamed(
+                                              context,
+                                              '/copyright',
+                                            );
+                                          },
                                   ),
                                   const TextSpan(
                                     text:
-                                    ' | The Crescendo News app is the official mobile application of Crescendo News \nDeveloped by ',
+                                        ' | The Crescendo News app is the official mobile application of Crescendo News \nDeveloped by ',
                                   ),
                                   // keep developed by as it is
                                   TextSpan(
@@ -85,11 +91,12 @@ class Footer extends StatelessWidget {
                                       color: Colors.blueAccent,
                                       decoration: TextDecoration.underline,
                                     ),
-                                    recognizer: TapGestureRecognizer()
-                                      ..onTap = () {
-                                        // open lumencluster site in browser
-                                        // (keep it external)
-                                      },
+                                    recognizer:
+                                        TapGestureRecognizer()
+                                          ..onTap = () {
+                                            // open lumencluster site in browser
+                                            // (keep it external)
+                                          },
                                   ),
                                 ],
                               ),
@@ -205,8 +212,7 @@ class FooterCategory extends StatelessWidget {
   final String text;
   final VoidCallback onTap;
 
-  const FooterCategory({Key? key, required this.text, required this.onTap})
-      : super(key: key);
+  const FooterCategory({super.key, required this.text, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

@@ -9,7 +9,7 @@ import '../detail/detailScreen.dart';
 import '../../provider/TextSizeProvider.dart';
 
 class EconomyScreen extends StatefulWidget {
-  const EconomyScreen({Key? key}) : super(key: key);
+  const EconomyScreen({super.key});
 
   @override
   _EconomyScreenState createState() => _EconomyScreenState();
@@ -41,11 +41,12 @@ class _EconomyScreenState extends State<EconomyScreen> {
   void _onSearchChanged() {
     final query = _searchController.text.toLowerCase();
     setState(() {
-      _filteredArticles = _allArticles.where((article) {
-        return article.title.toLowerCase().contains(query) ||
-            article.author.toLowerCase().contains(query) ||
-            article.name.toLowerCase().contains(query);
-      }).toList();
+      _filteredArticles =
+          _allArticles.where((article) {
+            return article.title.toLowerCase().contains(query) ||
+                article.author.toLowerCase().contains(query) ||
+                article.name.toLowerCase().contains(query);
+          }).toList();
     });
   }
 
@@ -56,7 +57,11 @@ class _EconomyScreenState extends State<EconomyScreen> {
   }
 
   // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
-  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+  Widget _buildErrorPlaceholder(
+    bool isDark,
+    double textSize,
+    BuildContext context,
+  ) {
     // Define Dynamic Colors for the error placeholder
     final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
     final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
@@ -70,19 +75,13 @@ class _EconomyScreenState extends State<EconomyScreen> {
         decoration: BoxDecoration(
           color: errorBgColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? Colors.white10 : Colors.black12,
-          ),
+          border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(
-              Icons.wifi_off_rounded,
-              size: 40,
-              color: errorIconColor,
-            ),
+            Icon(Icons.wifi_off_rounded, size: 40, color: errorIconColor),
             const SizedBox(height: 12),
             Text(
               "Connection Error",
@@ -108,8 +107,12 @@ class _EconomyScreenState extends State<EconomyScreen> {
                 // TODO: Add navigation logic to your download screen here
               },
               style: OutlinedButton.styleFrom(
-                side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                side: BorderSide(
+                  color: isDark ? Colors.white30 : Colors.black26,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               child: Text(
                 "View Downloads",
@@ -134,7 +137,8 @@ class _EconomyScreenState extends State<EconomyScreen> {
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
-    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchBarBg =
+        isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
     final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
 
     return Scaffold(
@@ -171,7 +175,9 @@ class _EconomyScreenState extends State<EconomyScreen> {
                         child: Row(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
                               child: Icon(Icons.search, color: searchHintColor),
                             ),
                             Expanded(
@@ -223,7 +229,11 @@ class _EconomyScreenState extends State<EconomyScreen> {
                       return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
                       // MODIFIED: Show custom error placeholder on failed fetch
-                      return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
+                      return _buildErrorPlaceholder(
+                        isDark,
+                        textProvider.textSize,
+                        context,
+                      );
                     } else if (_filteredArticles.isEmpty) {
                       // Show "No matching articles found" only if search filter clears the list
                       return Center(
@@ -264,106 +274,114 @@ class EconomyList extends StatelessWidget {
   final bool isDarkMode;
 
   const EconomyList({
-    Key? key,
+    super.key,
     required this.articles,
     required this.textSize,
     required this.isDarkMode,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     final Color titleColor = isDarkMode ? Colors.white : Colors.black;
     final Color subtitleColor = isDarkMode ? Colors.grey[400]! : Colors.grey;
     final Color dividerColor =
-    isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
+        isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
-        children: articles.map((article) {
-          return GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => DetailTechPage(articleId: article.id),
+        children:
+            articles.map((article) {
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder:
+                          (context) => DetailTechPage(articleId: article.id),
+                    ),
+                  );
+                },
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 8.0,
+                      ),
+                      child: Row(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.center, // center vertically
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.network(
+                              article.imageUrl,
+                              width: 75,
+                              height: 75,
+                              fit: BoxFit.cover,
+                              errorBuilder:
+                                  (context, error, stackTrace) => Container(
+                                    width: 75,
+                                    height: 75,
+                                    color: Colors.grey.shade200,
+                                    child: const Icon(
+                                      Icons.broken_image,
+                                      size: 30,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                            ),
+                          ),
+
+                          const SizedBox(width: 12),
+
+                          // ⭐ FIX: Center the text block vertically with Align
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.center, // <-- MAIN FIX
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    article.title,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: textSize + 2,
+                                      decoration: TextDecoration.underline,
+                                      color: titleColor,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'By ${article.author}',
+                                    style: TextStyle(
+                                      fontSize: textSize - 2,
+                                      color: subtitleColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      indent: 16,
+                      endIndent: 16,
+                      color: dividerColor,
+                    ),
+                  ],
                 ),
               );
-            },
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 8.0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center, // center vertically
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.network(
-                          article.imageUrl,
-                          width: 75,
-                          height: 75,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(
-                                width: 75,
-                                height: 75,
-                                color: Colors.grey.shade200,
-                                child: const Icon(Icons.broken_image,
-                                    size: 30, color: Colors.grey),
-                              ),
-                        ),
-                      ),
-
-                      const SizedBox(width: 12),
-
-                      // ⭐ FIX: Center the text block vertically with Align
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.center, // <-- MAIN FIX
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                article.title,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: textSize + 2,
-                                  decoration: TextDecoration.underline,
-                                  color: titleColor,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'By ${article.author}',
-                                style: TextStyle(
-                                  fontSize: textSize - 2,
-                                  color: subtitleColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: 16,
-                  endIndent: 16,
-                  color: dividerColor,
-                ),
-              ],
-            ),
-          );
-        }).toList(),
+            }).toList(),
       ),
     );
   }

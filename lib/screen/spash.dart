@@ -5,6 +5,8 @@ import '../provider/TextSizeProvider.dart'; // import your provider
 import '../provider/ThemeProvider.dart';
 
 class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
   @override
   _SplashScreenState createState() => _SplashScreenState();
 }

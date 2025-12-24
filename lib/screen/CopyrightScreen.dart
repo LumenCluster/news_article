@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../Footer.dart';
 
 class CopyrightScreen extends StatelessWidget {
@@ -32,13 +30,18 @@ class CopyrightScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 20),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 60,
+                              vertical: 20,
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const SizedBox(height: 24),
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 30),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 30,
+                                  ),
                                   child: Text(
                                     'Copyright Notice',
                                     style: TextStyle(
@@ -58,12 +61,12 @@ class CopyrightScreen extends StatelessWidget {
                                       flex: 2,
                                       child: Text(
                                         "© 2025 Crescendo News. All Rights Reserved.\n\n"
-                                            "All content published in this app, including articles, images, graphics, logos, and other materials, "
-                                            "is the property of Crescendo News and is protected by international copyright laws. Unauthorized reproduction, "
-                                            "distribution, or transmission of any content without prior written consent is strictly prohibited.\n\n"
-                                            "You may not modify, copy, reproduce, republish, upload, post, transmit, or distribute any material from this app "
-                                            "in any form or by any means without express written permission from Crescendo News.\n\n"
-                                            "For permissions, licensing, or other inquiries, please contact: asimcricketer89@gmail.com",
+                                        "All content published in this app, including articles, images, graphics, logos, and other materials, "
+                                        "is the property of Crescendo News and is protected by international copyright laws. Unauthorized reproduction, "
+                                        "distribution, or transmission of any content without prior written consent is strictly prohibited.\n\n"
+                                        "You may not modify, copy, reproduce, republish, upload, post, transmit, or distribute any material from this app "
+                                        "in any form or by any means without express written permission from Crescendo News.\n\n"
+                                        "For permissions, licensing, or other inquiries, please contact: asimcricketer89@gmail.com",
                                         style: const TextStyle(
                                           fontSize: 16,
                                           height: 1.5,
@@ -91,9 +94,9 @@ class CopyrightScreen extends StatelessWidget {
                                 const SizedBox(height: 60),
                                 const Text(
                                   'We are committed to maintaining transparency in how your information is collected and used. '
-                                      'Our practices are regularly reviewed and updated to align with evolving legal requirements and industry standards. '
-                                      'You can access and control your personal data at any time through your account settings. '
-                                      'At Crescendo News, we believe in building a trustworthy relationship with our users, grounded in integrity and accountability.',
+                                  'Our practices are regularly reviewed and updated to align with evolving legal requirements and industry standards. '
+                                  'You can access and control your personal data at any time through your account settings. '
+                                  'At Crescendo News, we believe in building a trustworthy relationship with our users, grounded in integrity and accountability.',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: Colors.black54,
@@ -106,7 +109,7 @@ class CopyrightScreen extends StatelessWidget {
                           ),
                           const Spacer(),
                           const SizedBox(height: 40),
-                          Footer()
+                          Footer(),
                         ],
                       ),
                     ),
@@ -119,10 +122,8 @@ class CopyrightScreen extends StatelessWidget {
       ),
     );
   }
-
-
-
 }
+
 class FooterCategory extends StatelessWidget {
   final String text;
   final VoidCallback onTap;

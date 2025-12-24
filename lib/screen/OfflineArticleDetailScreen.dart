@@ -12,12 +12,22 @@ import 'package:share_plus/share_plus.dart';
 class OfflineArticleDetailScreen extends StatelessWidget {
   final DetailTech article;
 
-  const OfflineArticleDetailScreen({Key? key, required this.article}) : super(key: key);
+  const OfflineArticleDetailScreen({super.key, required this.article});
 
   static String _formatDate(DateTime date) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return "${months[date.month - 1]} ${date.day}, ${date.year}";
   }
@@ -26,7 +36,9 @@ class OfflineArticleDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textProvider = Provider.of<TextSizeProvider>(context);
     final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
-    final isBookmarked = context.watch<BookmarkProvider>().isBookmarked(article.id);
+    final isBookmarked = context.watch<BookmarkProvider>().isBookmarked(
+      article.id,
+    );
 
     // Colors
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
@@ -45,14 +57,12 @@ class OfflineArticleDetailScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               // ⭐⭐⭐ SAME HEADER AS DetailTechPage ⭐⭐⭐
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-
                     // Back Button
                     IconButton(
                       icon: SvgPicture.asset(
@@ -66,7 +76,6 @@ class OfflineArticleDetailScreen extends StatelessWidget {
 
                     Row(
                       children: [
-
                         // // Download Button (save offline)
                         // GestureDetector(
                         //   onTap: () async {
@@ -172,7 +181,6 @@ class OfflineArticleDetailScreen extends StatelessWidget {
                         //     height: 32,
                         //   ),
                         // ),
-
                         const SizedBox(width: 8),
 
                         // Share
@@ -207,13 +215,21 @@ class OfflineArticleDetailScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 200,
                     fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) => Container(
-                      height: 200,
-                      color: isDark ? Colors.grey.shade800 : Colors.grey.shade200,
-                      child: Center(
-                        child: Icon(Icons.broken_image, size: 100, color: subTextColor),
-                      ),
-                    ),
+                    errorWidget:
+                        (_, __, ___) => Container(
+                          height: 200,
+                          color:
+                              isDark
+                                  ? Colors.grey.shade800
+                                  : Colors.grey.shade200,
+                          child: Center(
+                            child: Icon(
+                              Icons.broken_image,
+                              size: 100,
+                              color: subTextColor,
+                            ),
+                          ),
+                        ),
                   ),
                 ),
               ),
@@ -243,14 +259,20 @@ class OfflineArticleDetailScreen extends StatelessWidget {
                   children: [
                     Text(
                       "By ${article.author}",
-                      style: TextStyle(color: subTextColor, fontSize: textProvider.textSize - 4),
+                      style: TextStyle(
+                        color: subTextColor,
+                        fontSize: textProvider.textSize - 4,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Text("•", style: TextStyle(color: subTextColor)),
                     const SizedBox(width: 6),
                     Text(
                       _formatDate(DateTime.now()),
-                      style: TextStyle(color: subTextColor, fontSize: textProvider.textSize - 4),
+                      style: TextStyle(
+                        color: subTextColor,
+                        fontSize: textProvider.textSize - 4,
+                      ),
                     ),
                   ],
                 ),
@@ -262,7 +284,9 @@ class OfflineArticleDetailScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  article.content.isNotEmpty ? article.content : "No description available.",
+                  article.content.isNotEmpty
+                      ? article.content
+                      : "No description available.",
                   style: TextStyle(
                     fontSize: textProvider.textSize,
                     height: 1.5,

@@ -9,7 +9,7 @@ import '../detail/detailScreen.dart';
 import '../../provider/TextSizeProvider.dart';
 
 class EntertainmentScreen extends StatefulWidget {
-  const EntertainmentScreen({Key? key}) : super(key: key);
+  const EntertainmentScreen({super.key});
 
   @override
   _EntertainmentScreenState createState() => _EntertainmentScreenState();
@@ -38,11 +38,12 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
   void _onSearchChanged() {
     final query = _searchController.text.toLowerCase();
     setState(() {
-      _filteredArticles = _allArticles.where((article) {
-        return article.title.toLowerCase().contains(query) ||
-            article.author.toLowerCase().contains(query) ||
-            article.name.toLowerCase().contains(query);
-      }).toList();
+      _filteredArticles =
+          _allArticles.where((article) {
+            return article.title.toLowerCase().contains(query) ||
+                article.author.toLowerCase().contains(query) ||
+                article.name.toLowerCase().contains(query);
+          }).toList();
     });
   }
 
@@ -53,7 +54,11 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
   }
 
   // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
-  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+  Widget _buildErrorPlaceholder(
+    bool isDark,
+    double textSize,
+    BuildContext context,
+  ) {
     // Define Dynamic Colors for the error placeholder
     final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
     final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
@@ -67,19 +72,13 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
         decoration: BoxDecoration(
           color: errorBgColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? Colors.white10 : Colors.black12,
-          ),
+          border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(
-              Icons.wifi_off_rounded,
-              size: 40,
-              color: errorIconColor,
-            ),
+            Icon(Icons.wifi_off_rounded, size: 40, color: errorIconColor),
             const SizedBox(height: 12),
             Text(
               "Connection Error",
@@ -106,8 +105,12 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
                 Navigator.pushNamed(context, '/downloads');
               },
               style: OutlinedButton.styleFrom(
-                side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                side: BorderSide(
+                  color: isDark ? Colors.white30 : Colors.black26,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               child: Text(
                 "View Downloads",
@@ -131,7 +134,8 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
-    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchBarBg =
+        isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
     final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
 
     return Scaffold(
@@ -166,8 +170,13 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
                         child: Row(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              child: Icon(
+                                Icons.search,
+                                color: searchHintColor,
+                              ), // Dynamic Icon Color
                             ),
                             Expanded(
                               child: TextField(
@@ -179,7 +188,8 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
                                 decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
                                   hintStyle: TextStyle(
-                                    color: searchHintColor, // Dynamic Hint Color
+                                    color:
+                                        searchHintColor, // Dynamic Hint Color
                                     fontSize: textProvider.textSize,
                                   ),
                                   border: InputBorder.none,
@@ -218,7 +228,11 @@ class _EntertainmentScreenState extends State<EntertainmentScreen> {
                       return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
                       // MODIFIED: Show custom error placeholder on failed fetch
-                      return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
+                      return _buildErrorPlaceholder(
+                        isDark,
+                        textProvider.textSize,
+                        context,
+                      );
                     } else if (_filteredArticles.isEmpty) {
                       return Center(
                         child: Text(
@@ -256,30 +270,31 @@ class EntertainmentList extends StatelessWidget {
   final bool isDarkMode;
 
   const EntertainmentList({
-    Key? key,
+    super.key,
     required this.articles,
     required this.textSize,
     required this.isDarkMode,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     final Color titleColor = isDarkMode ? Colors.white : Colors.black;
     final Color subTextColor = isDarkMode ? Colors.grey[400]! : Colors.grey;
     final Color dividerColor =
-    isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
+        isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
 
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: articles.length,
-      separatorBuilder: (_, __) => Divider(
-        height: 1,
-        thickness: 1,
-        indent: 16,
-        endIndent: 16,
-        color: dividerColor,
-      ),
+      separatorBuilder:
+          (_, __) => Divider(
+            height: 1,
+            thickness: 1,
+            indent: 16,
+            endIndent: 16,
+            color: dividerColor,
+          ),
       itemBuilder: (context, index) {
         final article = articles[index];
 
@@ -293,8 +308,10 @@ class EntertainmentList extends StatelessWidget {
             );
           },
           child: Padding(
-            padding:
-            const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 8.0,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center, // <-- FIXED
               children: [
@@ -305,13 +322,17 @@ class EntertainmentList extends StatelessWidget {
                     width: 90,
                     height: 90,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: 90,
-                      height: 90,
-                      color: Colors.grey.shade200,
-                      child: Icon(Icons.broken_image,
-                          size: 40, color: subTextColor),
-                    ),
+                    errorBuilder:
+                        (context, error, stackTrace) => Container(
+                          width: 90,
+                          height: 90,
+                          color: Colors.grey.shade200,
+                          child: Icon(
+                            Icons.broken_image,
+                            size: 40,
+                            color: subTextColor,
+                          ),
+                        ),
                   ),
                 ),
 
@@ -328,8 +349,7 @@ class EntertainmentList extends StatelessWidget {
                         // Category Row
                         Row(
                           children: [
-                            Icon(Icons.circle,
-                                size: 6, color: subTextColor),
+                            Icon(Icons.circle, size: 6, color: subTextColor),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
@@ -377,8 +397,11 @@ class EntertainmentList extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              _formatDate(DateTime.fromMillisecondsSinceEpoch(
-                                  article.createdAt)),
+                              _formatDate(
+                                DateTime.fromMillisecondsSinceEpoch(
+                                  article.createdAt,
+                                ),
+                              ),
                               style: TextStyle(
                                 fontSize: textSize - 2,
                                 color: subTextColor,
@@ -404,8 +427,18 @@ class EntertainmentList extends StatelessWidget {
 
   static String _monthName(int month) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return months[month - 1];
   }

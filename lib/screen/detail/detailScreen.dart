@@ -19,7 +19,7 @@ import '../../provider/TextSizeProvider.dart';
 class DetailTechPage extends StatefulWidget {
   final int articleId;
 
-  const DetailTechPage({Key? key, required this.articleId}) : super(key: key);
+  const DetailTechPage({super.key, required this.articleId});
 
   @override
   State<DetailTechPage> createState() => _DetailTechPageState();
@@ -74,7 +74,9 @@ class _DetailTechPageState extends State<DetailTechPage> {
   }
 
   Future<DetailTech> _fetchArticle() async {
-    return await DetailTechnologyRepository().getTechnologyById(widget.articleId);
+    return await DetailTechnologyRepository().getTechnologyById(
+      widget.articleId,
+    );
   }
 
   Future<void> _refresh() async {
@@ -84,10 +86,11 @@ class _DetailTechPageState extends State<DetailTechPage> {
   }
 
   List<String> _prepareChunks(String title, String content) {
-    final cleaned = (title + ". " + content)
-        .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
+    final cleaned =
+        ("$title. $content")
+            .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '')
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trim();
 
     return cleaned
         .split(RegExp(r'[.!?]\s+'))
@@ -102,7 +105,8 @@ class _DetailTechPageState extends State<DetailTechPage> {
 
   Future<void> _loadProgress() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedIndex = prefs.getInt('tts_article_${widget.articleId}_index') ?? 0;
+    final savedIndex =
+        prefs.getInt('tts_article_${widget.articleId}_index') ?? 0;
     setState(() {
       _currentIndex = savedIndex;
     });
@@ -197,7 +201,10 @@ class _DetailTechPageState extends State<DetailTechPage> {
                   Center(
                     child: Text(
                       'Failed to load. Pull down to retry.',
-                      style: TextStyle(fontSize: textSize, color: contentTextColor),
+                      style: TextStyle(
+                        fontSize: textSize,
+                        color: contentTextColor,
+                      ),
                     ),
                   ),
                 ],
@@ -206,7 +213,9 @@ class _DetailTechPageState extends State<DetailTechPage> {
           }
 
           final article = snapshot.data!;
-          final isBookmarked = context.watch<BookmarkProvider>().isBookmarked(article.id);
+          final isBookmarked = context.watch<BookmarkProvider>().isBookmarked(
+            article.id,
+          );
 
           return RefreshIndicator(
             onRefresh: _refresh,
@@ -240,84 +249,139 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                     setState(() => isDownloaded = true);
                                   }
 
-                                  final dialogBg = isDark ? Colors.black : Colors.white;
-                                  final dialogText = isDark ? Colors.white : Colors.black;
+                                  final dialogBg =
+                                      isDark ? Colors.black : Colors.white;
+                                  final dialogText =
+                                      isDark ? Colors.white : Colors.black;
 
                                   showDialog(
                                     context: context,
-                                    builder: (_) => Padding(
-                                      padding: const EdgeInsets.all(16.0),
-                                      child: Dialog(
-                                        backgroundColor: dialogBg,
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(16)),
-                                        child: Stack(
-                                          children: [
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                                              child: Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const SizedBox(height: 16),
-                                                  Image.asset(
-                                                    'assets/images/check.png',
-                                                    width: 100,
-                                                    height: 100,
-                                                  ),
-                                                  const SizedBox(height: 16),
-                                                  Text(
-                                                    "Article Successfully Saved In App\nFor Offline Reading!",
-                                                    textAlign: TextAlign.center,
-                                                    style: TextStyle(
-                                                        fontFamily: 'Bricolage_Grotesque',
-                                                        fontSize: 13,
-                                                        fontWeight: FontWeight.w500,
-                                                        color: dialogText),
-                                                  ),
-                                                  const SizedBox(height: 24),
-                                                  SizedBox(
-                                                    width: double.infinity,
-                                                    child: ElevatedButton(
-                                                      onPressed: () => Navigator.pop(context),
-                                                      style: ElevatedButton.styleFrom(
-                                                          backgroundColor: const Color(0xFF0075FF),
-                                                          foregroundColor: Colors.white,
-                                                          padding: const EdgeInsets.symmetric(vertical: 12),
-                                                          shape: RoundedRectangleBorder(
-                                                              borderRadius: BorderRadius.circular(8))),
-                                                      child: const Text("Okay"),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 12),
-                                                  GestureDetector(
-                                                    onTap: () {
-                                                      Navigator.pop(context);
-                                                      Navigator.pushNamed(context, '/downloads');
-                                                    },
-                                                    child: Text(
-                                                      "Go To Downloads",
-                                                      style: TextStyle(
-                                                        fontFamily: 'Bricolage_Grotesque',
-                                                        color: const Color(0xFF0075FF),
-                                                        fontSize: 13,
+                                    builder:
+                                        (_) => Padding(
+                                          padding: const EdgeInsets.all(16.0),
+                                          child: Dialog(
+                                            backgroundColor: dialogBg,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                            ),
+                                            child: Stack(
+                                              children: [
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 24,
+                                                        vertical: 32,
                                                       ),
+                                                  child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      const SizedBox(
+                                                        height: 16,
+                                                      ),
+                                                      Image.asset(
+                                                        'assets/images/check.png',
+                                                        width: 100,
+                                                        height: 100,
+                                                      ),
+                                                      const SizedBox(
+                                                        height: 16,
+                                                      ),
+                                                      Text(
+                                                        "Article Successfully Saved In App\nFor Offline Reading!",
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style: TextStyle(
+                                                          fontFamily:
+                                                              'Bricolage_Grotesque',
+                                                          fontSize: 13,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          color: dialogText,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(
+                                                        height: 24,
+                                                      ),
+                                                      SizedBox(
+                                                        width: double.infinity,
+                                                        child: ElevatedButton(
+                                                          onPressed:
+                                                              () =>
+                                                                  Navigator.pop(
+                                                                    context,
+                                                                  ),
+                                                          style: ElevatedButton.styleFrom(
+                                                            backgroundColor:
+                                                                const Color(
+                                                                  0xFF0075FF,
+                                                                ),
+                                                            foregroundColor:
+                                                                Colors.white,
+                                                            padding:
+                                                                const EdgeInsets.symmetric(
+                                                                  vertical: 12,
+                                                                ),
+                                                            shape: RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                    8,
+                                                                  ),
+                                                            ),
+                                                          ),
+                                                          child: const Text(
+                                                            "Okay",
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(
+                                                        height: 12,
+                                                      ),
+                                                      GestureDetector(
+                                                        onTap: () {
+                                                          Navigator.pop(
+                                                            context,
+                                                          );
+                                                          Navigator.pushNamed(
+                                                            context,
+                                                            '/downloads',
+                                                          );
+                                                        },
+                                                        child: Text(
+                                                          "Go To Downloads",
+                                                          style: TextStyle(
+                                                            fontFamily:
+                                                                'Bricolage_Grotesque',
+                                                            color: const Color(
+                                                              0xFF0075FF,
+                                                            ),
+                                                            fontSize: 13,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                Positioned(
+                                                  top: 8,
+                                                  right: 8,
+                                                  child: GestureDetector(
+                                                    onTap:
+                                                        () => Navigator.pop(
+                                                          context,
+                                                        ),
+                                                    child: Icon(
+                                                      Icons.close,
+                                                      color: dialogText,
+                                                      size: 24,
                                                     ),
                                                   ),
-                                                ],
-                                              ),
+                                                ),
+                                              ],
                                             ),
-                                            Positioned(
-                                              top: 8,
-                                              right: 8,
-                                              child: GestureDetector(
-                                                onTap: () => Navigator.pop(context),
-                                                child: Icon(Icons.close, color: dialogText, size: 24),
-                                              ),
-                                            ),
-                                          ],
+                                          ),
                                         ),
-                                      ),
-                                    ),
                                   );
                                 },
                                 child: SvgPicture.asset(
@@ -332,10 +396,16 @@ class _DetailTechPageState extends State<DetailTechPage> {
                               // BOOKMARK ICON
                               GestureDetector(
                                 onTap: () {
-                                  context.read<BookmarkProvider>().toggleBookmark(article);
+                                  context
+                                      .read<BookmarkProvider>()
+                                      .toggleBookmark(article);
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text(!isBookmarked ? "Added to bookmarks" : "Removed from bookmarks"),
+                                      content: Text(
+                                        !isBookmarked
+                                            ? "Added to bookmarks"
+                                            : "Removed from bookmarks",
+                                      ),
                                     ),
                                   );
                                 },
@@ -352,7 +422,8 @@ class _DetailTechPageState extends State<DetailTechPage> {
                               GestureDetector(
                                 onTap: () {
                                   Share.share(
-                                      'Check out this article: ${article.title}\n\nDownload the app here: https://play.google.com/store/apps/details?id=com.news.updates.crescendo');
+                                    'Check out this article: ${article.title}\n\nDownload the app here: https://play.google.com/store/apps/details?id=com.news.updates.crescendo',
+                                  );
                                 },
                                 child: SvgPicture.asset(
                                   'assets/images/stroke_share.svg',
@@ -375,7 +446,11 @@ class _DetailTechPageState extends State<DetailTechPage> {
                           return Text(
                             article.title,
                             style: TextStyle(
-                                fontSize: textSize + 4, fontWeight: FontWeight.bold, height: 1.4, color: textColor),
+                              fontSize: textSize + 4,
+                              fontWeight: FontWeight.bold,
+                              height: 1.4,
+                              color: textColor,
+                            ),
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                           );
@@ -393,8 +468,12 @@ class _DetailTechPageState extends State<DetailTechPage> {
                           height: 200,
                           width: double.infinity,
                           fit: BoxFit.cover,
-                          errorWidget: (context, url, error) =>
-                              Icon(Icons.broken_image, size: 100, color: subTextColor),
+                          errorWidget:
+                              (context, url, error) => Icon(
+                                Icons.broken_image,
+                                size: 100,
+                                color: subTextColor,
+                              ),
                         ),
                       ),
                     ),
@@ -407,12 +486,21 @@ class _DetailTechPageState extends State<DetailTechPage> {
                           Expanded(
                             child: Text(
                               "By ${article.author} • ${_formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}",
-                              style: TextStyle(color: subTextColor, fontSize: textSize - 4),
+                              style: TextStyle(
+                                color: subTextColor,
+                                fontSize: textSize - 4,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          Text("10 min read", style: TextStyle(color: subTextColor, fontSize: textSize - 4)),
+                          Text(
+                            "10 min read",
+                            style: TextStyle(
+                              color: subTextColor,
+                              fontSize: textSize - 4,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -424,24 +512,39 @@ class _DetailTechPageState extends State<DetailTechPage> {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           ElevatedButton.icon(
-                            onPressed: article.content.trim().isNotEmpty
-                                ? () => _toggleTTS(article.title, article.content)
-                                : null,
+                            onPressed:
+                                article.content.trim().isNotEmpty
+                                    ? () => _toggleTTS(
+                                      article.title,
+                                      article.content,
+                                    )
+                                    : null,
                             icon: Icon(
-                              isPlaying ? (isPaused ? Icons.play_arrow : Icons.pause) : Icons.volume_up,
+                              isPlaying
+                                  ? (isPaused ? Icons.play_arrow : Icons.pause)
+                                  : Icons.volume_up,
                               size: textSize - 4,
                             ),
                             label: Text(
                               isPlaying
                                   ? (isPaused ? "Resume" : "Pause")
-                                  : (_currentIndex > 0 ? "Resume Reading" : "Read Aloud"),
+                                  : (_currentIndex > 0
+                                      ? "Resume Reading"
+                                      : "Read Aloud"),
                               style: TextStyle(fontSize: textSize - 6),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: isDark ? Colors.white : Colors.black,
-                              foregroundColor: isDark ? Colors.black : Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                              backgroundColor:
+                                  isDark ? Colors.white : Colors.black,
+                              foregroundColor:
+                                  isDark ? Colors.black : Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
                             ),
                           ),
                         ],
@@ -451,7 +554,11 @@ class _DetailTechPageState extends State<DetailTechPage> {
                     // ---------------- CONTENT ----------------
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _buildLinkifiedText(article.content, textSize, contentTextColor),
+                      child: _buildLinkifiedText(
+                        article.content,
+                        textSize,
+                        contentTextColor,
+                      ),
                     ),
                     const SizedBox(height: 40),
                   ],
@@ -477,51 +584,62 @@ class _DetailTechPageState extends State<DetailTechPage> {
       'September',
       'October',
       'November',
-      'December'
+      'December',
     ];
     return "${months[date.month - 1]} ${date.day}, ${date.year}";
   }
 
   Widget _buildLinkifiedText(String text, double textSize, Color textColor) {
     if (text.trim().isEmpty) {
-      return Text("No description available.", style: TextStyle(color: Colors.grey, fontSize: textSize));
+      return Text(
+        "No description available.",
+        style: TextStyle(color: Colors.grey, fontSize: textSize),
+      );
     }
 
-    final elements = linkify(text, options: const LinkifyOptions(humanize: true));
+    final elements = linkify(
+      text,
+      options: const LinkifyOptions(humanize: true),
+    );
 
     return RichText(
       text: TextSpan(
-        children: elements.map((element) {
-          if (element is LinkableElement) {
-            return TextSpan(
-              text: element.text,
-              style: TextStyle(
-                color: Colors.blue,
-                fontSize: textSize,
-                fontFamily: 'Georgia',
-                height: 1.5,
-                decoration: TextDecoration.underline,
-              ),
-              recognizer: TapGestureRecognizer()
-                ..onTap = () async {
-                  final Uri url = Uri.parse(element.url);
-                  if (await canLaunchUrl(url)) {
-                    await launchUrl(url, mode: LaunchMode.externalApplication);
-                  }
-                },
-            );
-          } else {
-            return TextSpan(
-              text: element.text,
-              style: TextStyle(
-                color: textColor,
-                fontSize: textSize,
-                fontFamily: 'Georgia',
-                height: 1.5,
-              ),
-            );
-          }
-        }).toList(),
+        children:
+            elements.map((element) {
+              if (element is LinkableElement) {
+                return TextSpan(
+                  text: element.text,
+                  style: TextStyle(
+                    color: Colors.blue,
+                    fontSize: textSize,
+                    fontFamily: 'Georgia',
+                    height: 1.5,
+                    decoration: TextDecoration.underline,
+                  ),
+                  recognizer:
+                      TapGestureRecognizer()
+                        ..onTap = () async {
+                          final Uri url = Uri.parse(element.url);
+                          if (await canLaunchUrl(url)) {
+                            await launchUrl(
+                              url,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          }
+                        },
+                );
+              } else {
+                return TextSpan(
+                  text: element.text,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: textSize,
+                    fontFamily: 'Georgia',
+                    height: 1.5,
+                  ),
+                );
+              }
+            }).toList(),
       ),
     );
   }

@@ -1,12 +1,10 @@
 import 'package:article_news/repository/EconomyRepository.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../Footer.dart';
 import '../../model/economy.dart'; // Your Economy model
 import '../detail/detailWebScreen.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class EconomyWebScreen extends StatefulWidget {
   const EconomyWebScreen({super.key});
@@ -82,7 +80,7 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                     const SizedBox(height: 24),
 
                     // ✅ Show footer only when loaded
-                    Footer()
+                    Footer(),
                   ],
                 ),
               ),
@@ -136,8 +134,8 @@ class _EconomyScreenState extends State<EconomyWebScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          DetailWebTechPage(articleId: article.id),
+                      builder:
+                          (context) => DetailWebTechPage(articleId: article.id),
                     ),
                   );
                 },
