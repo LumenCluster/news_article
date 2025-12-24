@@ -31,8 +31,8 @@ class _SearchPageState extends State<SearchPage> {
   final TextEditingController _searchController = TextEditingController();
   List<dynamic> _searchResults = [];
   List<dynamic> _allArticles = [];
-  bool _isLoading = true; // Added loading state
-  bool _hasError = false; // Added error state for network failure
+  bool _isLoading = true;
+  bool _hasError = false;
   Timer? _debounce; // ← Declare here, as a class member
   final List<Map<String, String>> categories = [
     {"title": "POLITICS", "image": "assets/images/politics.png"},
@@ -484,7 +484,7 @@ class _SearchPageState extends State<SearchPage> {
                           const SizedBox(height: 4),
                           Flexible(
                             child: Text(
-                              "100+ Articles",
+                              "Articles",
                               style: TextStyle(
                                 color: Colors.white70,
                                 fontSize: textProvider.textSize - 4,
@@ -508,7 +508,6 @@ class _SearchPageState extends State<SearchPage> {
   }
 }
 
-// ---------------- Category Selector ----------------
 
 class CategorySelector extends StatefulWidget {
   final double globalTextSize;
@@ -775,7 +774,6 @@ class _CategorySelectorState extends State<CategorySelector> {
   }
 }
 
-// ---------------- Trending Bubble Layout ----------------
 
 class TrendingBubbleLayout<T> extends StatelessWidget {
   final List<T> articles;

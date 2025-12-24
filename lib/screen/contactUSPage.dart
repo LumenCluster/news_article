@@ -67,7 +67,6 @@ class _ContactUsPageState extends State<ContactUsPage> {
       body: SingleChildScrollView(
         child: Stack(
           children: [
-            // Black Header Background
             Container(
               height: screenHeight * 0.175,
               width: double.infinity,

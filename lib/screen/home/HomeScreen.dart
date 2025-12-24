@@ -22,6 +22,7 @@ import '../../provider/ThemeProvider.dart';
 import '../../repository/SportsRepository.dart';
 import '../../repository/politics_repository.dart';
 import '../DownloadScreen.dart';
+import '../ForYouScreen.dart';
 import '../settings_screen.dart';
 import '../world/TrendingScreen.dart';
 import '../bookmark.dart';
@@ -69,10 +70,11 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<List<Trending>> _trendingNewsFuture;
 
   final List<String> _labels = ['Home', 'Search', 'Download', 'Settings'];
+
   final List<String> _iconPaths = [
     'assets/images/home.svg',
     'assets/images/explore.svg',
-    'assets/images/down_new.svg',
+    'assets/images/foryou.svg',
     'assets/images/set.svg',
   ];
   bool personalizedAlerts = false;
@@ -228,15 +230,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final List<Widget> pages = [
       _buildHomePageContent(textProvider, isDarkMode),
       SearchPage(),
-      DownloadScreen(),
+      ForYouScreen(),
       SettingsScreen(), // Settings screen handles its own dark mode via provider
-
-      // SettingsScreen(
-      //   onUpdated: () async {
-      //     await _loadUserPreferences();
-      //     setState(() {});
-      //   },
-      // ),
     ];
 
     return WillPopScope(
