@@ -15,7 +15,7 @@ import '../../provider/bookmark_provider.dart';
 class DetailWebTechPage extends StatefulWidget {
   final int articleId;
 
-  const DetailWebTechPage({Key? key, required this.articleId}) : super(key: key);
+  const DetailWebTechPage({super.key, required this.articleId});
 
   @override
   State<DetailWebTechPage> createState() => _DetailWebTechPageState();
@@ -34,7 +34,9 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
   @override
   void initState() {
     super.initState();
-    _futureArticle = DetailTechnologyRepository().getTechnologyById(widget.articleId);
+    _futureArticle = DetailTechnologyRepository().getTechnologyById(
+      widget.articleId,
+    );
     _initTts();
     _loadProgress();
   }
@@ -87,12 +89,16 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
 
   Future<void> _saveProgress() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('tts_article_${widget.articleId}_chunk', _currentChunkIndex);
+    await prefs.setInt(
+      'tts_article_${widget.articleId}_chunk',
+      _currentChunkIndex,
+    );
   }
 
   Future<void> _loadProgress() async {
     final prefs = await SharedPreferences.getInstance();
-    _currentChunkIndex = prefs.getInt('tts_article_${widget.articleId}_chunk') ?? 0;
+    _currentChunkIndex =
+        prefs.getInt('tts_article_${widget.articleId}_chunk') ?? 0;
   }
 
   Future<void> _toggleTts(String title, String content) async {
@@ -169,7 +175,9 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
           }
 
           final article = snapshot.data!;
-          final isBookmarked = context.watch<BookmarkProvider>().isBookmarked(article.id);
+          final isBookmarked = context.watch<BookmarkProvider>().isBookmarked(
+            article.id,
+          );
 
           return SafeArea(
             child: Stack(
@@ -177,7 +185,10 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
                 ScrollConfiguration(
                   behavior: const ScrollBehavior().copyWith(scrollbars: true),
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -189,12 +200,13 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
                             height: 300,
                             width: 320,
                             fit: BoxFit.cover,
-                            errorWidget: (context, url, error) => Image.asset(
-                              'assets/images/entertain.png',
-                              height: 300,
-                              width: 320,
-                              fit: BoxFit.cover,
-                            ),
+                            errorWidget:
+                                (context, url, error) => Image.asset(
+                                  'assets/images/entertain.png',
+                                  height: 300,
+                                  width: 320,
+                                  fit: BoxFit.cover,
+                                ),
                           ),
                         ),
 
@@ -217,20 +229,40 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
                             const CircleAvatar(
                               radius: 10,
                               backgroundColor: Colors.black,
-                              child: Icon(Icons.person, size: 12, color: Colors.white),
+                              child: Icon(
+                                Icons.person,
+                                size: 12,
+                                color: Colors.white,
+                              ),
                             ),
                             const SizedBox(width: 6),
                             Text(
                               "By ${article.author}",
-                              style: const TextStyle(color: Colors.black87, fontSize: 12),
+                              style: const TextStyle(
+                                color: Colors.black87,
+                                fontSize: 12,
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Text(
-                              _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
-                              style: const TextStyle(color: Colors.grey, fontSize: 12),
+                              _formatDate(
+                                DateTime.fromMillisecondsSinceEpoch(
+                                  article.createdAt,
+                                ),
+                              ),
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 12,
+                              ),
                             ),
                             const SizedBox(width: 10),
-                            const Text('• 2 min read', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                            const Text(
+                              '• 2 min read',
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         ),
 
@@ -240,26 +272,37 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             ElevatedButton.icon(
-                              onPressed: article.content.trim().isNotEmpty
-                                  ? () => _toggleTts(article.title, article.content)
-                                  : null,
+                              onPressed:
+                                  article.content.trim().isNotEmpty
+                                      ? () => _toggleTts(
+                                        article.title,
+                                        article.content,
+                                      )
+                                      : null,
                               icon: Icon(
                                 isPlaying
-                                    ? (isPaused ? Icons.play_arrow : Icons.pause)
+                                    ? (isPaused
+                                        ? Icons.play_arrow
+                                        : Icons.pause)
                                     : Icons.volume_up,
                                 size: 14,
                               ),
                               label: Text(
                                 isPlaying
                                     ? (isPaused ? "Resume" : "Pause")
-                                    : (_currentChunkIndex > 0 ? "Resume Reading" : "Read Aloud"),
+                                    : (_currentChunkIndex > 0
+                                        ? "Resume Reading"
+                                        : "Read Aloud"),
                                 style: const TextStyle(fontSize: 10),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.black,
                                 foregroundColor: Colors.white,
                                 elevation: 4,
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(20),
                                 ),
@@ -292,7 +335,11 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
                         color: Colors.white.withOpacity(0.9),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.close, size: 20, color: Colors.black),
+                      child: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: Colors.black,
+                      ),
                     ),
                   ),
                 ),
@@ -306,49 +353,67 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
 
   static String _formatDate(DateTime date) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return "${months[date.month - 1]} ${date.day}, ${date.year}";
   }
 
   Widget _buildLinkifiedText(String text) {
-    final elements = linkify(text, options: const LinkifyOptions(humanize: true));
+    final elements = linkify(
+      text,
+      options: const LinkifyOptions(humanize: true),
+    );
 
     return RichText(
       textAlign: TextAlign.center,
       text: TextSpan(
-        children: elements.map((element) {
-          if (element is LinkableElement) {
-            return TextSpan(
-              text: element.text,
-              style: const TextStyle(
-                color: Colors.blue,
-                fontSize: 16,
-                height: 1.5,
-                fontFamily: 'Georgia',
-                decoration: TextDecoration.underline,
-              ),
-              recognizer: TapGestureRecognizer()
-                ..onTap = () async {
-                  final Uri url = Uri.parse(element.url);
-                  if (await canLaunchUrl(url)) {
-                    await launchUrl(url, mode: LaunchMode.externalApplication);
-                  }
-                },
-            );
-          } else {
-            return TextSpan(
-              text: element.text,
-              style: const TextStyle(
-                color: Colors.black87,
-                fontSize: 16,
-                height: 1.5,
-                fontFamily: 'Georgia',
-              ),
-            );
-          }
-        }).toList(),
+        children:
+            elements.map((element) {
+              if (element is LinkableElement) {
+                return TextSpan(
+                  text: element.text,
+                  style: const TextStyle(
+                    color: Colors.blue,
+                    fontSize: 16,
+                    height: 1.5,
+                    fontFamily: 'Georgia',
+                    decoration: TextDecoration.underline,
+                  ),
+                  recognizer:
+                      TapGestureRecognizer()
+                        ..onTap = () async {
+                          final Uri url = Uri.parse(element.url);
+                          if (await canLaunchUrl(url)) {
+                            await launchUrl(
+                              url,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          }
+                        },
+                );
+              } else {
+                return TextSpan(
+                  text: element.text,
+                  style: const TextStyle(
+                    color: Colors.black87,
+                    fontSize: 16,
+                    height: 1.5,
+                    fontFamily: 'Georgia',
+                  ),
+                );
+              }
+            }).toList(),
       ),
     );
   }

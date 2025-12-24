@@ -8,7 +8,7 @@ import '../../repository/NotificationRepository.dart';
 import '../../provider/TextSizeProvider.dart'; // Global text size provider
 
 class NotificationScreen extends StatefulWidget {
-  const NotificationScreen({Key? key}) : super(key: key);
+  const NotificationScreen({super.key});
 
   @override
   _NotificationScreenState createState() => _NotificationScreenState();
@@ -25,16 +25,18 @@ class _NotificationScreenState extends State<NotificationScreen> {
   }
 
   Future<List<NotificationModel>> _loadNotifications() async {
-    final notifications = await NotificationRepository().getNotificationArticles();
+    final notifications =
+        await NotificationRepository().getNotificationArticles();
     // Assuming n.createdAt is in milliseconds since epoch based on usage in _formatTimeAgo
     final today = DateTime.now();
     final startOfDay = DateTime(today.year, today.month, today.day);
-    final newArticles = notifications.where((n) {
-      // Corrected to handle milliseconds/seconds ambiguity. Assuming the repository handles the conversion if necessary,
-      // but sticking to milliseconds check based on how it's used later.
-      final createdAt = DateTime.fromMillisecondsSinceEpoch(n.createdAt);
-      return createdAt.isAfter(startOfDay);
-    }).toList();
+    final newArticles =
+        notifications.where((n) {
+          // Corrected to handle milliseconds/seconds ambiguity. Assuming the repository handles the conversion if necessary,
+          // but sticking to milliseconds check based on how it's used later.
+          final createdAt = DateTime.fromMillisecondsSinceEpoch(n.createdAt);
+          return createdAt.isAfter(startOfDay);
+        }).toList();
 
     setState(() {
       _newArticlesToday = newArticles.length;
@@ -97,7 +99,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
   }
 
   // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
-  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+  Widget _buildErrorPlaceholder(
+    bool isDark,
+    double textSize,
+    BuildContext context,
+  ) {
     // Define Dynamic Colors for the error placeholder
     final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
     final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
@@ -111,19 +117,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
         decoration: BoxDecoration(
           color: errorBgColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? Colors.white10 : Colors.black12,
-          ),
+          border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(
-              Icons.wifi_off_rounded,
-              size: 40,
-              color: errorIconColor,
-            ),
+            Icon(Icons.wifi_off_rounded, size: 40, color: errorIconColor),
             const SizedBox(height: 12),
             Text(
               "Connection Error",
@@ -150,8 +150,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 Navigator.pushNamed(context, '/downloads');
               },
               style: OutlinedButton.styleFrom(
-                side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                side: BorderSide(
+                  color: isDark ? Colors.white30 : Colors.black26,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               child: Text(
                 "View Downloads",
@@ -165,7 +169,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
   }
   // ---------------------------------------------
 
-
   @override
   Widget build(BuildContext context) {
     final textProvider = Provider.of<TextSizeProvider>(context);
@@ -176,9 +179,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
     final Color appBarColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
-    final Color cardBgColor = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF2F2F2);
+    final Color cardBgColor =
+        isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF2F2F2);
     final Color cardShadowColor = isDark ? Colors.black : Colors.black54;
-    final Color detailTextColor = isDark ? const Color(0xFFAAAAAA) : const Color(0xFF6C6C6C);
+    final Color detailTextColor =
+        isDark ? const Color(0xFFAAAAAA) : const Color(0xFF6C6C6C);
 
     return Scaffold(
       appBar: PreferredSize(
@@ -189,7 +194,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
           automaticallyImplyLeading: false,
           flexibleSpace: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 8.0,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -230,7 +238,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
               return Center(child: CircularProgressIndicator(color: textColor));
             } else if (snapshot.hasError) {
               // MODIFIED: Show custom error placeholder on failed fetch
-              return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
+              return _buildErrorPlaceholder(
+                isDark,
+                textProvider.textSize,
+                context,
+              );
             } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
               return Center(
                 child: Text(
@@ -248,7 +260,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 itemBuilder: (context, index) {
                   final notification = notifications[index];
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12.0,
+                      vertical: 6.0,
+                    ),
                     child: InkWell(
                       onTap: () => _navigateBasedOnName(notification.name),
                       child: Card(
@@ -272,13 +287,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                   child: Image.network(
                                     notification.imageUrl,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) => Center(
-                                      child: Icon(
-                                        Icons.broken_image,
-                                        size: 60,
-                                        color: detailTextColor,
-                                      ),
-                                    ),
+                                    errorBuilder:
+                                        (context, error, stackTrace) => Center(
+                                          child: Icon(
+                                            Icons.broken_image,
+                                            size: 60,
+                                            color: detailTextColor,
+                                          ),
+                                        ),
                                   ),
                                 ),
                               ),
@@ -289,21 +305,29 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        Icon(Icons.circle, size: 8, color: detailTextColor), // Dynamic Detail Color
+                                        Icon(
+                                          Icons.circle,
+                                          size: 8,
+                                          color: detailTextColor,
+                                        ), // Dynamic Detail Color
                                         const SizedBox(width: 4),
                                         Text(
                                           notification.name,
                                           style: TextStyle(
                                             fontSize: textProvider.textSize - 4,
-                                            color: detailTextColor, // Dynamic Detail Color
+                                            color:
+                                                detailTextColor, // Dynamic Detail Color
                                           ),
                                         ),
                                         const Spacer(),
                                         Text(
-                                          _formatTimeAgo(notification.createdAt),
+                                          _formatTimeAgo(
+                                            notification.createdAt,
+                                          ),
                                           style: TextStyle(
                                             fontSize: textProvider.textSize - 6,
-                                            color: detailTextColor, // Dynamic Detail Color
+                                            color:
+                                                detailTextColor, // Dynamic Detail Color
                                           ),
                                         ),
                                       ],
@@ -318,7 +342,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                         fontWeight: FontWeight.bold,
                                         decoration: TextDecoration.underline,
                                         color: textColor, // Dynamic Text Color
-                                        decorationColor: textColor, // Ensure underline matches text color
+                                        decorationColor:
+                                            textColor, // Ensure underline matches text color
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -326,7 +351,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                       'By ${notification.author}',
                                       style: TextStyle(
                                         fontSize: textProvider.textSize - 2,
-                                        color: detailTextColor, // Dynamic Detail Color
+                                        color:
+                                            detailTextColor, // Dynamic Detail Color
                                       ),
                                     ),
                                   ],

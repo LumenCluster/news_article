@@ -1,4 +1,3 @@
-import 'package:article_news/repository/english_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -47,7 +46,10 @@ class _WorldScreenState extends State<WorldScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [AppColors.primaryBackground, AppColors.primaryBackground], // ✅ black → white
+                    colors: [
+                      AppColors.primaryBackground,
+                      AppColors.primaryBackground,
+                    ], // ✅ black → white
                     stops: [0.22, 0.22],
                   ),
                 ),
@@ -76,7 +78,7 @@ class _WorldScreenState extends State<WorldScreen> {
 
                     _buildWorldArticles(),
                     const SizedBox(height: 24),
-                    Footer()
+                    Footer(),
                   ],
                 ),
               ),
@@ -136,129 +138,135 @@ class _WorldScreenState extends State<WorldScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          DetailWebTechPage(articleId: article.id),
+                      builder:
+                          (context) => DetailWebTechPage(articleId: article.id),
                     ),
                   );
                 },
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: showImageLayout
-                      ? Stack(
-                    fit: StackFit.expand,
-                    alignment: Alignment.bottomLeft,
-                    children: [
-                      CachedNetworkImage(
-                        imageUrl: article.imageUrl,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => const Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        errorWidget: (_, __, ___) =>
-                            Image.asset('assets/images/entertain.png',
-                                fit: BoxFit.cover),
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: [
-                              AppColors.imageOverlayDark,
-                              Colors.transparent,
+                  child:
+                      showImageLayout
+                          ? Stack(
+                            fit: StackFit.expand,
+                            alignment: Alignment.bottomLeft,
+                            children: [
+                              CachedNetworkImage(
+                                imageUrl: article.imageUrl,
+                                fit: BoxFit.cover,
+                                placeholder:
+                                    (_, __) => const Center(
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                errorWidget:
+                                    (_, __, ___) => Image.asset(
+                                      'assets/images/entertain.png',
+                                      fit: BoxFit.cover,
+                                    ),
+                              ),
+                              Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter,
+                                    colors: [
+                                      AppColors.imageOverlayDark,
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      article.title,
+                                      style: const TextStyle(
+                                        color: AppColors.textFooter,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                        fontFamily: "Bricolage_Grotesque",
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      "${article.author} • ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}",
+                                      style: const TextStyle(
+                                        color: AppColors.textFooterMuted,
+                                        fontSize: 12,
+                                        fontFamily: "Bricolage_Grotesque",
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              article.title,
-                              style: const TextStyle(
-                                color: AppColors.textFooter,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                fontFamily: "Bricolage_Grotesque",
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                          )
+                          : Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppColors.cardBackground,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: AppColors.shadow,
+                                  blurRadius: 4,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              "${article.author} • ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}",
-                              style: const TextStyle(
-                                color: AppColors.textFooterMuted,
-                                fontSize: 12,
-                                fontFamily: "Bricolage_Grotesque",
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
-                      : Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.cardBackground,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: AppColors.shadow,
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          article.title,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                            fontFamily: 'Bricolage_Grotesque',
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'By ${article.author}    ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.textMuted,
-                            fontFamily: "Bricolage_Grotesque",
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 8),
-                        Expanded(
-                          child: Text(
-                            article.content,
-                            maxLines: 6,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: AppColors.textSecondary,
-                              fontFamily: 'Bricolage_Grotesque',
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  article.title,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                    fontFamily: 'Bricolage_Grotesque',
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'By ${article.author}    ${DateFormat.yMMMd().format(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.textMuted,
+                                    fontFamily: "Bricolage_Grotesque",
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 8),
+                                Expanded(
+                                  child: Text(
+                                    article.content,
+                                    maxLines: 6,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      color: AppColors.textSecondary,
+                                      fontFamily: 'Bricolage_Grotesque',
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
               );
             },
@@ -286,7 +294,8 @@ class _WorldScreenState extends State<WorldScreen> {
             children: [
               // LEFT COLUMN
               SizedBox(
-                width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
+                width:
+                    screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
                   padding: const EdgeInsets.only(left: 20),
                   child: Column(
@@ -312,12 +321,18 @@ class _WorldScreenState extends State<WorldScreen> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.water_drop,
-                                  color: AppColors.textFooterMuted, size: 16),
+                              const Icon(
+                                Icons.water_drop,
+                                color: AppColors.textFooterMuted,
+                                size: 16,
+                              ),
                               const SizedBox(width: 8),
                               GestureDetector(
-                                onTap: () =>
-                                    Navigator.pushNamed(context, '/copyright'),
+                                onTap:
+                                    () => Navigator.pushNamed(
+                                      context,
+                                      '/copyright',
+                                    ),
                                 child: const Text(
                                   'Copyright © 2025 - crescendo news | The Crescendo News app is the official mobile application of Crescendo News',
                                   style: TextStyle(
@@ -336,9 +351,10 @@ class _WorldScreenState extends State<WorldScreen> {
                                   const url =
                                       'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url),
-                                        mode:
-                                        LaunchMode.externalApplication);
+                                    await launchUrl(
+                                      Uri.parse(url),
+                                      mode: LaunchMode.externalApplication,
+                                    );
                                   }
                                 },
                                 child: SvgPicture.asset(
@@ -350,12 +366,12 @@ class _WorldScreenState extends State<WorldScreen> {
                               const SizedBox(width: 8),
                               GestureDetector(
                                 onTap: () async {
-                                  const url =
-                                      'https://x.com/asim_awan955194';
+                                  const url = 'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url),
-                                        mode:
-                                        LaunchMode.externalApplication);
+                                    await launchUrl(
+                                      Uri.parse(url),
+                                      mode: LaunchMode.externalApplication,
+                                    );
                                   }
                                 },
                                 child: SvgPicture.asset(
@@ -439,13 +455,18 @@ class _WorldScreenState extends State<WorldScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.email,
-                            color: AppColors.textFooterMuted, size: 16),
+                        Icon(
+                          Icons.email,
+                          color: AppColors.textFooterMuted,
+                          size: 16,
+                        ),
                         SizedBox(width: 8),
                         Text(
                           'lumencluster@gmail.com',
                           style: TextStyle(
-                              color: AppColors.textFooterMuted, fontSize: 13),
+                            color: AppColors.textFooterMuted,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
@@ -453,13 +474,18 @@ class _WorldScreenState extends State<WorldScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.phone,
-                            color: AppColors.textFooterMuted, size: 16),
+                        Icon(
+                          Icons.phone,
+                          color: AppColors.textFooterMuted,
+                          size: 16,
+                        ),
                         SizedBox(width: 8),
                         Text(
                           '+447940935860',
                           style: TextStyle(
-                              color: AppColors.textFooterMuted, fontSize: 13),
+                            color: AppColors.textFooterMuted,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),

@@ -40,16 +40,17 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: HomeScreen(),
-    );
+    return MaterialApp(debugShowCheckedModeBanner: false, home: HomeScreen());
   }
 }
 
 class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -58,7 +59,9 @@ class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   int _selectedIndex = 0;
-  final PageController _trendingPageController = PageController(viewportFraction: 0.85);
+  final PageController _trendingPageController = PageController(
+    viewportFraction: 0.85,
+  );
   final PageController _mainPageController = PageController();
   int _currentTrendingPage = 0;
   bool showSports = false;
@@ -66,9 +69,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedCategory = '';
   late Future<List<Trending>> _trendingNewsFuture;
 
+  final List<String> _labels = ['Home', 'Search', 'Download', 'Settings'];
 
-
-  final List<String> _labels = ['Home', 'Search', 'For You', 'Settings'];
   final List<String> _iconPaths = [
     'assets/images/home.svg',
     'assets/images/explore.svg',
@@ -82,13 +84,10 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
 
-
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _sportsFuture = SportsRepository().getSports();
 
-
     _loadUserPreferences(); // ✅ LOAD SETTINGS
-
   }
 
   Future<void> _loadUserPreferences() async {
@@ -105,7 +104,8 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  bool get isDark => Provider.of<ThemeProvider>(context, listen: false).isDarkMode;
+  bool get isDark =>
+      Provider.of<ThemeProvider>(context, listen: false).isDarkMode;
   Color get bgColor => isDark ? const Color(0xFF121212) : Colors.white;
   Color get textColor => isDark ? Colors.white : Colors.black;
   Color get cardColor => isDark ? const Color(0xFF1E1E1E) : Colors.white;
@@ -126,83 +126,90 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     // Access current theme state for the dialog
-    final isDarkMode = Provider.of<ThemeProvider>(context, listen: false).isDarkMode;
+    final isDarkMode =
+        Provider.of<ThemeProvider>(context, listen: false).isDarkMode;
     final dialogBg = isDarkMode ? const Color(0xFF1E1E1E) : Colors.white;
     final dialogText = isDarkMode ? Colors.white : Colors.black;
 
     bool shouldExit = await showDialog(
       context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        backgroundColor: dialogBg,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                "CRESCENDO NEWS",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: "OrelegaOne",
-                  color: dialogText,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Image.asset('assets/images/exit.png', height: 150),
-              const SizedBox(height: 16),
-              Text(
-                "Are You Sure You Want To Exit App?",
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: "Bricolage_Grotesque",
-                  color: dialogText,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              Column(
+      builder:
+          (context) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            backgroundColor: dialogBg,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDarkMode ? const Color(0xFF333333) : const Color(0xFFF5F5F5),
-                      foregroundColor: const Color(0xFF0075FF),
-                      minimumSize: const Size(210, 50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                  Text(
+                    "CRESCENDO NEWS",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: "OrelegaOne",
+                      color: dialogText,
                     ),
-                    icon: SvgPicture.asset(
-                      'assets/images/exit_app.svg',
-                      color: Colors.blue,
-                      width: 20,
-                      height: 20,
-                    ),
-                    label: const Text(
-                      "Exit",
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Color(0xFF0075FF),
-                      ),
-                    ),
-                    onPressed: () => Navigator.of(context).pop(true),
                   ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(
-                      "Cancel",
-                      style: TextStyle(fontSize: 14, color: dialogText),
+                  const SizedBox(height: 18),
+                  Image.asset('assets/images/exit.png', height: 150),
+                  const SizedBox(height: 16),
+                  Text(
+                    "Are You Sure You Want To Exit App?",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: "Bricolage_Grotesque",
+                      color: dialogText,
                     ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  Column(
+                    children: [
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              isDarkMode
+                                  ? const Color(0xFF333333)
+                                  : const Color(0xFFF5F5F5),
+                          foregroundColor: const Color(0xFF0075FF),
+                          minimumSize: const Size(210, 50),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        icon: SvgPicture.asset(
+                          'assets/images/exit_app.svg',
+                          color: Colors.blue,
+                          width: 20,
+                          height: 20,
+                        ),
+                        label: const Text(
+                          "Exit",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF0075FF),
+                          ),
+                        ),
+                        onPressed: () => Navigator.of(context).pop(true),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(false),
+                        child: Text(
+                          "Cancel",
+                          style: TextStyle(fontSize: 14, color: dialogText),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
 
     return shouldExit ?? false;
@@ -215,16 +222,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDarkMode = themeProvider.isDarkMode;
 
     // Define colors based on theme
-    final Color backgroundColor = isDarkMode ? const Color(0xFF121212) : Colors.white;
-    final Color navBarColor = isDarkMode ? const Color(0xFF1E1E1E) : Colors.white;
+    final Color backgroundColor =
+        isDarkMode ? const Color(0xFF121212) : Colors.white;
+    final Color navBarColor =
+        isDarkMode ? const Color(0xFF1E1E1E) : Colors.white;
 
-    final List<Widget> _pages = [
+    final List<Widget> pages = [
       _buildHomePageContent(textProvider, isDarkMode),
       SearchPage(),
       ForYouScreen(),
       SettingsScreen(), // Settings screen handles its own dark mode via provider
-
-
     ];
 
     return WillPopScope(
@@ -237,32 +244,40 @@ class _HomeScreenState extends State<HomeScreen> {
           controller: _mainPageController,
           physics: const NeverScrollableScrollPhysics(),
           onPageChanged: (index) => setState(() => _selectedIndex = index),
-          children: _pages,
+          children: pages,
         ),
         bottomNavigationBar: Padding(
-          padding: EdgeInsets.only(bottom: 16.0 + MediaQuery.of(context).padding.bottom),
+          padding: EdgeInsets.only(
+            bottom: 16.0 + MediaQuery.of(context).padding.bottom,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: navBarColor,
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: [
                     BoxShadow(
-                        color: isDarkMode ? Colors.black54 : Colors.black12,
-                        blurRadius: 10,
-                        spreadRadius: 2
+                      color: isDarkMode ? Colors.black54 : Colors.black12,
+                      blurRadius: 10,
+                      spreadRadius: 2,
                     ),
                   ],
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: List.generate(_iconPaths.length, (index) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: _buildNavItem(index, isDarkMode),
-                  )),
+                  children: List.generate(
+                    _iconPaths.length,
+                    (index) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: _buildNavItem(index, isDarkMode),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -276,7 +291,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final textColor = isDarkMode ? Colors.white : Colors.black;
     final iconColor = isDarkMode ? Colors.white : Colors.black;
     // Define the fixed color for the notification ring icon
-    const Color ringIconColor = Color(0xFFFFA44F); // The requested color (#FFA44F)
+    const Color ringIconColor = Color(
+      0xFFFFA44F,
+    ); // The requested color (#FFA44F)
 
     return SafeArea(
       child: Column(
@@ -289,15 +306,16 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Builder(
-                  builder: (context) => IconButton(
-                    icon: SvgPicture.asset(
-                      'assets/images/menu.svg',
-                      height: 20,
-                      width: 20,
-                      color: iconColor, // Dynamic color (white/black)
-                    ),
-                    onPressed: () => Scaffold.of(context).openDrawer(),
-                  ),
+                  builder:
+                      (context) => IconButton(
+                        icon: SvgPicture.asset(
+                          'assets/images/menu.svg',
+                          height: 20,
+                          width: 20,
+                          color: iconColor, // Dynamic color (white/black)
+                        ),
+                        onPressed: () => Scaffold.of(context).openDrawer(),
+                      ),
                 ),
                 Text(
                   'CRESCENDO NEWS',
@@ -305,15 +323,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.bold,
                     fontFamily: "OrelegaOne",
                     // letterSpacing: 1.5,
-                    fontSize: textProvider.textSize +5,
+                    fontSize: textProvider.textSize + 5,
                     color: textColor, // Dynamic color (white/black)
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const NotificationScreen()),
-                  ),
+                  onTap:
+                      () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const NotificationScreen(),
+                        ),
+                      ),
                   child: SvgPicture.asset(
                     'assets/images/ring.svg',
                     height: 20,
@@ -336,7 +357,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     // Trending section
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 8.0,
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -350,15 +374,21 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           GestureDetector(
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (context) => const TrendingScreen()),
-                            ),
+                            onTap:
+                                () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder:
+                                        (context) => const TrendingScreen(),
+                                  ),
+                                ),
                             child: Text(
                               'View All',
                               style: TextStyle(
                                 fontSize: textProvider.textSize,
-                                color: Colors.grey, // Note: This remains grey in both modes
+                                color:
+                                    Colors
+                                        .grey, // Note: This remains grey in both modes
                                 fontFamily: "Bricolage_Grotesque",
                               ),
                             ),
@@ -372,7 +402,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     _buildLiteratureCard(),
                     const SizedBox(height: 10),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 8.0,
+                      ),
                       child: Text(
                         'Recommended Articles',
                         style: TextStyle(
@@ -395,6 +428,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
   Widget _buildNavItem(int index, bool isDarkMode) {
     final bool isSelected = _selectedIndex == index;
     // If selected, keep white icon (on blue bg). If not, grey.
@@ -411,15 +445,17 @@ class _HomeScreenState extends State<HomeScreen> {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
-        padding: isSelected
-            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
-            : const EdgeInsets.all(8),
-        decoration: isSelected
-            ? BoxDecoration(
-          color: const Color(0xFF0075FF),
-          borderRadius: BorderRadius.circular(30),
-        )
-            : const BoxDecoration(),
+        padding:
+            isSelected
+                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+                : const EdgeInsets.all(8),
+        decoration:
+            isSelected
+                ? BoxDecoration(
+                  color: const Color(0xFF0075FF),
+                  borderRadius: BorderRadius.circular(30),
+                )
+                : const BoxDecoration(),
         child: Row(
           children: [
             SvgPicture.asset(
@@ -456,7 +492,10 @@ class _HomeScreenState extends State<HomeScreen> {
       child: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 26.0, vertical: 24.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 26.0,
+              vertical: 24.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -472,49 +511,112 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 32),
 
-                _buildDrawerItem(context, 'assets/images/trend.svg', 'Download Article', () {
-                  Navigator.pushNamed(context, '/trending');
-                }, textColor: textColor, iconColor: iconColor),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/trend.svg',
+                  'Download Article',
+                  () {
+                    Navigator.pushNamed(context, '/trending');
+                  },
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
                 const SizedBox(height: 20),
 
-                _buildDrawerItem(context, 'assets/images/saved_articles.svg', 'Saved Articles', () {
-                  Navigator.pushNamed(context, '/saved');
-                }, textColor: textColor, iconColor: iconColor),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/saved_articles.svg',
+                  'Saved Articles',
+                  () {
+                    Navigator.pushNamed(context, '/saved');
+                  },
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
                 const SizedBox(height: 20),
 
-                _buildDrawerItem(context, 'assets/images/world.svg', 'World', () {
-                  Navigator.pushNamed(context, '/world');
-                }, textColor: textColor, iconColor: iconColor),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/world.svg',
+                  'World',
+                  () {
+                    Navigator.pushNamed(context, '/world');
+                  },
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
                 const SizedBox(height: 20),
 
-                _buildDrawerItem(context, 'assets/images/entertain.svg', 'Entertainment', () {
-                  Navigator.pushNamed(context, '/entertainment');
-                }, textColor: textColor, iconColor: iconColor),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/entertain.svg',
+                  'Entertainment',
+                  () {
+                    Navigator.pushNamed(context, '/entertainment');
+                  },
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
                 const SizedBox(height: 20),
 
-                _buildDrawerItem(context, 'assets/images/economy.svg', 'Economy', () {
-                  Navigator.pushNamed(context, '/economy');
-                }, textColor: textColor, iconColor: iconColor),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/economy.svg',
+                  'Economy',
+                  () {
+                    Navigator.pushNamed(context, '/economy');
+                  },
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
                 const SizedBox(height: 20),
 
-                _buildDrawerItem(context, 'assets/images/science.svg', 'Science & Tech', () {
-                  Navigator.pushNamed(context, '/science');
-                }, textColor: textColor, iconColor: iconColor),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/science.svg',
+                  'Science & Tech',
+                  () {
+                    Navigator.pushNamed(context, '/science');
+                  },
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
                 const SizedBox(height: 20),
 
-                _buildDrawerItem(context, 'assets/images/edt.svg', 'Editorial', () {
-                  Navigator.pushNamed(context, '/travel');
-                }, textColor: textColor, iconColor: iconColor),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/edt.svg',
+                  'Editorial',
+                  () {
+                    Navigator.pushNamed(context, '/travel');
+                  },
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
                 const SizedBox(height: 20),
 
-                _buildDrawerItem(context, 'assets/images/english.svg', 'English Literature', () {
-                  Navigator.pushNamed(context, '/english');
-                }, textColor: textColor, iconColor: iconColor),
+                _buildDrawerItem(
+                  context,
+                  'assets/images/english.svg',
+                  'English Literature',
+                  () {
+                    Navigator.pushNamed(context, '/english');
+                  },
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
                 const SizedBox(height: 20),
 
-                _buildDrawerItem(context, Icons.privacy_tip_outlined, 'Privacy Policy', () {
-                  _launchPrivacyPolicy();
-                }, textColor: textColor, iconColor: iconColor),
+                _buildDrawerItem(
+                  context,
+                  Icons.privacy_tip_outlined,
+                  'Privacy Policy',
+                  () {
+                    _launchPrivacyPolicy();
+                  },
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
 
                 const SizedBox(height: 7),
 
@@ -531,7 +633,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _launchPrivacyPolicy() async {
-    final Uri url = Uri.parse('https://sites.google.com/view/crescendo-news/home');
+    final Uri url = Uri.parse(
+      'https://sites.google.com/view/crescendo-news/home',
+    );
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } else {
@@ -540,13 +644,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildDrawerItem(
-      BuildContext context,
-      dynamic icon,
-      String title,
-      VoidCallback onTap, {
-        Color iconColor = const Color(0xFF000000),
-        Color textColor = const Color(0xFF000000),
-      }) {
+    BuildContext context,
+    dynamic icon,
+    String title,
+    VoidCallback onTap, {
+    Color iconColor = const Color(0xFF000000),
+    Color textColor = const Color(0xFF000000),
+  }) {
     return InkWell(
       onTap: onTap,
       child: Row(
@@ -556,26 +660,23 @@ class _HomeScreenState extends State<HomeScreen> {
             height: 24,
             width: 24,
             child: Center(
-              child: icon is String
-                  ? (icon.endsWith(".svg")
-                  ? SvgPicture.asset(
-                icon,
-                height: 20,
-                width: 20,
-                color: iconColor,
-              )
-                  : Image.asset(
-                icon,
-                height: 20,
-                width: 20,
-                fit: BoxFit.contain,
-                color: iconColor,
-              ))
-                  : Icon(
-                icon,
-                size: 20,
-                color: iconColor,
-              ),
+              child:
+                  icon is String
+                      ? (icon.endsWith(".svg")
+                          ? SvgPicture.asset(
+                            icon,
+                            height: 20,
+                            width: 20,
+                            color: iconColor,
+                          )
+                          : Image.asset(
+                            icon,
+                            height: 20,
+                            width: 20,
+                            fit: BoxFit.contain,
+                            color: iconColor,
+                          ))
+                      : Icon(icon, size: 20, color: iconColor),
             ),
           ),
           const SizedBox(width: 16),
@@ -628,9 +729,9 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                    Icons.wifi_off_rounded,
-                    size: 40,
-                    color: isDarkMode ? Colors.white60 : Colors.grey[600]
+                  Icons.wifi_off_rounded,
+                  size: 40,
+                  color: isDarkMode ? Colors.white60 : Colors.grey[600],
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -665,12 +766,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     // Navigator.push(context, MaterialPageRoute(builder: (c) => YourDownloadPage()));
                   },
                   style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: isDarkMode ? Colors.white30 : Colors.black26),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    side: BorderSide(
+                      color: isDarkMode ? Colors.white30 : Colors.black26,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                   ),
                   child: Text(
                     "Go to Downloads",
-                    style: TextStyle(color: isDarkMode ? Colors.white : Colors.black),
+                    style: TextStyle(
+                      color: isDarkMode ? Colors.white : Colors.black,
+                    ),
                   ),
                 ),
               ],
@@ -679,7 +786,6 @@ class _HomeScreenState extends State<HomeScreen> {
           // ---------------------------------------------------------
           // END UPDATED SECTION
           // ---------------------------------------------------------
-
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(16.0),
@@ -709,7 +815,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => DetailTechPage(articleId: article.id),
+                          builder:
+                              (context) =>
+                                  DetailTechPage(articleId: article.id),
                         ),
                       );
                     },
@@ -727,8 +835,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
-                              placeholder: (context, url) => const Center(child: CircularProgressIndicator()),
-                              errorWidget: (context, url, error) => Image.asset('assets/images/default_image.png'),
+                              placeholder:
+                                  (context, url) => const Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                              errorWidget:
+                                  (context, url, error) => Image.asset(
+                                    'assets/images/default_image.png',
+                                  ),
                             ),
                           ),
                           Container(
@@ -743,7 +857,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: tagBgColor,
                                     borderRadius: BorderRadius.circular(30),
@@ -751,7 +868,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.local_fire_department, color: Colors.orange, size: 16),
+                                      const Icon(
+                                        Icons.local_fire_department,
+                                        color: Colors.orange,
+                                        size: 16,
+                                      ),
                                       const SizedBox(width: 4),
                                       Text(
                                         'trending #${index + 1}',
@@ -786,7 +907,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'By ${article.author}',
@@ -798,7 +920,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                     Text(
                                       DateFormat.yMMMd().format(
-                                        DateTime.fromMillisecondsSinceEpoch(article.createdAt),
+                                        DateTime.fromMillisecondsSinceEpoch(
+                                          article.createdAt,
+                                        ),
                                       ),
                                       style: const TextStyle(
                                         fontSize: 12,
@@ -835,6 +959,7 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
+
   Widget _buildLiteratureCard() {
     final textProvider = Provider.of<TextSizeProvider>(context);
 
@@ -863,7 +988,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min, // ← FIX OVERFLOW
                 children: [
-
                   Text(
                     'CLASSICS OF LITERATURE',
                     style: TextStyle(
@@ -889,7 +1013,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontSize: textProvider.textSize,
                             color: Colors.white,
                           ),
-                          maxLines: 3,        // ← increased line limit
+                          maxLines: 3, // ← increased line limit
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -907,7 +1031,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: Color(0xFF0075FF),
                             borderRadius: BorderRadius.circular(24),
@@ -948,11 +1074,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-
-
-
 class CategorySelector extends StatefulWidget {
-  const CategorySelector({Key? key}) : super(key: key);
+  const CategorySelector({super.key});
 
   @override
   _CategorySelectorState createState() => _CategorySelectorState();
@@ -960,7 +1083,12 @@ class CategorySelector extends StatefulWidget {
 
 class _CategorySelectorState extends State<CategorySelector> {
   int selectedIndex = 0;
-  final List<String> categories = ['For You', 'Sports', 'Politics', 'Technology'];
+  final List<String> categories = [
+    'For You',
+    'Sports',
+    'Politics',
+    'Technology',
+  ];
 
   Future<List<Sports>>? _sportsFuture;
   Future<List<Latest>>? _latestFuture;
@@ -977,16 +1105,18 @@ class _CategorySelectorState extends State<CategorySelector> {
   }
 
   // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
-  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+  Widget _buildErrorPlaceholder(
+    bool isDark,
+    double textSize,
+    BuildContext context,
+  ) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0),
       padding: const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
       decoration: BoxDecoration(
         color: isDark ? Colors.grey[900] : Colors.grey[200],
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? Colors.white10 : Colors.black12,
-        ),
+        border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -1026,7 +1156,9 @@ class _CategorySelectorState extends State<CategorySelector> {
             },
             style: OutlinedButton.styleFrom(
               side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: Text(
               "View Downloads",
@@ -1046,8 +1178,10 @@ class _CategorySelectorState extends State<CategorySelector> {
     final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
 
     // Define dynamic colors
-    final Color unselectedBgColor = isDark ? const Color(0xFF333333) : const Color(0xFFF6F5F8);
-    final Color unselectedTextColor = isDark ? Colors.grey[400]! : const Color(0xFF929290);
+    final Color unselectedBgColor =
+        isDark ? const Color(0xFF333333) : const Color(0xFFF6F5F8);
+    final Color unselectedTextColor =
+        isDark ? Colors.grey[400]! : const Color(0xFF929290);
     final Color infoTextColor = isDark ? Colors.white : Colors.black;
 
     return Column(
@@ -1066,29 +1200,41 @@ class _CategorySelectorState extends State<CategorySelector> {
                       setState(() {
                         selectedIndex = index;
                         // Avoid redundant fetching
-                        if (categories[index] == 'Sports' && _sportsFuture == null) {
+                        if (categories[index] == 'Sports' &&
+                            _sportsFuture == null) {
                           _sportsFuture = SportsRepository().getSports();
-                        } else if (categories[index] == 'For You' && _latestFuture == null) {
+                        } else if (categories[index] == 'For You' &&
+                            _latestFuture == null) {
                           _latestFuture = LatestRepository().getAllLatest();
-                        } else if (categories[index] == 'Technology' && _technologyFuture == null) {
-                          _technologyFuture = TechnologyRepository().getTechnologies();
-                        } else if (categories[index] == 'Politics' && _politicsFuture == null) {
+                        } else if (categories[index] == 'Technology' &&
+                            _technologyFuture == null) {
+                          _technologyFuture =
+                              TechnologyRepository().getTechnologies();
+                        } else if (categories[index] == 'Politics' &&
+                            _politicsFuture == null) {
                           _politicsFuture = PoliticsRepository().getPolitics();
                         }
                       });
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 10.0,
+                      ),
                       decoration: BoxDecoration(
                         // Blue if selected, otherwise dynamic grey based on theme
-                        color: isSelected ? const Color(0xFF0075FF) : unselectedBgColor,
+                        color:
+                            isSelected
+                                ? const Color(0xFF0075FF)
+                                : unselectedBgColor,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         categories[index],
                         style: TextStyle(
                           // White if selected, otherwise dynamic grey
-                          color: isSelected ? Colors.white : unselectedTextColor,
+                          color:
+                              isSelected ? Colors.white : unselectedTextColor,
                           fontFamily: "Bricolage_Grotesque",
                           fontWeight: FontWeight.w500,
                           fontSize: textProvider.textSize,
@@ -1112,9 +1258,18 @@ class _CategorySelectorState extends State<CategorySelector> {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
                 // MODIFIED: Show custom error placeholder
-                return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
+                return _buildErrorPlaceholder(
+                  isDark,
+                  textProvider.textSize,
+                  context,
+                );
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return Center(child: Text('No sports news found.', style: TextStyle(color: infoTextColor)));
+                return Center(
+                  child: Text(
+                    'No sports news found.',
+                    style: TextStyle(color: infoTextColor),
+                  ),
+                );
               } else {
                 return SportsList(
                   articles: snapshot.data!,
@@ -1135,9 +1290,18 @@ class _CategorySelectorState extends State<CategorySelector> {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
                 // MODIFIED: Show custom error placeholder
-                return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
+                return _buildErrorPlaceholder(
+                  isDark,
+                  textProvider.textSize,
+                  context,
+                );
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return Center(child: Text('No latest news found.', style: TextStyle(color: infoTextColor)));
+                return Center(
+                  child: Text(
+                    'No latest news found.',
+                    style: TextStyle(color: infoTextColor),
+                  ),
+                );
               } else {
                 return LatestList(
                   articles: snapshot.data!,
@@ -1158,9 +1322,18 @@ class _CategorySelectorState extends State<CategorySelector> {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
                 // MODIFIED: Show custom error placeholder
-                return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
+                return _buildErrorPlaceholder(
+                  isDark,
+                  textProvider.textSize,
+                  context,
+                );
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return Center(child: Text('No technology news found.', style: TextStyle(color: infoTextColor)));
+                return Center(
+                  child: Text(
+                    'No technology news found.',
+                    style: TextStyle(color: infoTextColor),
+                  ),
+                );
               } else {
                 return TechnologyList(
                   articles: snapshot.data!,
@@ -1181,9 +1354,18 @@ class _CategorySelectorState extends State<CategorySelector> {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
                 // MODIFIED: Show custom error placeholder
-                return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
+                return _buildErrorPlaceholder(
+                  isDark,
+                  textProvider.textSize,
+                  context,
+                );
               } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return Center(child: Text('No politics articles found.', style: TextStyle(color: infoTextColor)));
+                return Center(
+                  child: Text(
+                    'No politics articles found.',
+                    style: TextStyle(color: infoTextColor),
+                  ),
+                );
               } else {
                 return PoliticsList(
                   articles: snapshot.data!,
@@ -1202,7 +1384,7 @@ class SportsList extends StatelessWidget {
   final List<Sports> articles;
   final double? textSize; // global text size
 
-  const SportsList({Key? key, required this.articles, this.textSize}) : super(key: key);
+  const SportsList({super.key, required this.articles, this.textSize});
 
   @override
   Widget build(BuildContext context) {
@@ -1226,7 +1408,10 @@ class SportsList extends StatelessWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1239,12 +1424,17 @@ class SportsList extends StatelessWidget {
                           width: 90,
                           height: 90,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Container(
-                            width: 90,
-                            height: 90,
-                            color: Colors.grey.shade200,
-                            child: const Icon(Icons.broken_image, color: Colors.grey, size: 40),
-                          ),
+                          errorBuilder:
+                              (context, error, stackTrace) => Container(
+                                width: 90,
+                                height: 90,
+                                color: Colors.grey.shade200,
+                                child: const Icon(
+                                  Icons.broken_image,
+                                  color: Colors.grey,
+                                  size: 40,
+                                ),
+                              ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1258,7 +1448,11 @@ class SportsList extends StatelessWidget {
                               children: [
                                 const Padding(
                                   padding: EdgeInsets.only(right: 4.0),
-                                  child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                                  child: Icon(
+                                    Icons.circle,
+                                    size: 6,
+                                    color: Colors.grey,
+                                  ),
                                 ),
                                 Flexible(
                                   child: Text(
@@ -1333,23 +1527,28 @@ class SportsList extends StatelessWidget {
 
   static String _monthName(int month) {
     const months = [
-      'January','February','March','April','May','June',
-      'July','August','September','October','November','December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return months[month - 1];
   }
 }
 
-
 class PoliticsList extends StatelessWidget {
   final List<Politics> articles;
   final double? textSize; // Global text size
 
-  const PoliticsList({
-    Key? key,
-    required this.articles,
-    this.textSize,
-  }) : super(key: key);
+  const PoliticsList({super.key, required this.articles, this.textSize});
 
   @override
   Widget build(BuildContext context) {
@@ -1367,16 +1566,17 @@ class PoliticsList extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => DetailTechPage(
-                  articleId: article.id,
-                ),
+                builder: (context) => DetailTechPage(articleId: article.id),
               ),
             );
           },
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1491,8 +1691,18 @@ class PoliticsList extends StatelessWidget {
 
   static String _monthName(int month) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return months[month - 1];
   }
@@ -1502,11 +1712,7 @@ class LatestList extends StatelessWidget {
   final List<Latest> articles;
   final double? textSize; // Global text size
 
-  const LatestList({
-    Key? key,
-    required this.articles,
-    this.textSize,
-  }) : super(key: key);
+  const LatestList({super.key, required this.articles, this.textSize});
 
   @override
   Widget build(BuildContext context) {
@@ -1524,16 +1730,17 @@ class LatestList extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => DetailTechPage(
-                  articleId: article.id,
-                ),
+                builder: (context) => DetailTechPage(articleId: article.id),
               ),
             );
           },
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1546,12 +1753,17 @@ class LatestList extends StatelessWidget {
                           width: 90,
                           height: 90,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Container(
-                            width: 90,
-                            height: 90,
-                            color: Colors.grey.shade200,
-                            child: const Icon(Icons.broken_image, color: Colors.grey, size: 40),
-                          ),
+                          errorBuilder:
+                              (context, error, stackTrace) => Container(
+                                width: 90,
+                                height: 90,
+                                color: Colors.grey.shade200,
+                                child: const Icon(
+                                  Icons.broken_image,
+                                  color: Colors.grey,
+                                  size: 40,
+                                ),
+                              ),
                         ),
                       ),
 
@@ -1567,7 +1779,11 @@ class LatestList extends StatelessWidget {
                               children: [
                                 const Padding(
                                   padding: EdgeInsets.only(right: 4.0),
-                                  child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                                  child: Icon(
+                                    Icons.circle,
+                                    size: 6,
+                                    color: Colors.grey,
+                                  ),
                                 ),
                                 Flexible(
                                   child: Text(
@@ -1617,14 +1833,15 @@ class LatestList extends StatelessWidget {
                                 ),
                                 const Spacer(),
                                 Text(
-                                  _formatDate(article.createdAt),   // ⬅️ CORRECT NOW
+                                  _formatDate(
+                                    article.createdAt,
+                                  ), // ⬅️ CORRECT NOW
                                   style: TextStyle(
                                     fontSize: defaultTextSize - 2,
                                     color: Colors.grey,
                                     fontFamily: "Bricolage_Grotesque",
                                   ),
                                 ),
-
                               ],
                             ),
                           ],
@@ -1649,8 +1866,18 @@ class LatestList extends StatelessWidget {
 
   static String _monthName(int month) {
     const months = [
-      'January','February','March','April','May','June',
-      'July','August','September','October','November','December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return months[month - 1];
   }
@@ -1660,7 +1887,7 @@ class TechnologyList extends StatelessWidget {
   final List<Technology> articles;
   final double? textSize; // add global text size
 
-  const TechnologyList({Key? key, required this.articles, this.textSize}) : super(key: key);
+  const TechnologyList({super.key, required this.articles, this.textSize});
 
   @override
   Widget build(BuildContext context) {
@@ -1684,7 +1911,10 @@ class TechnologyList extends StatelessWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1696,18 +1926,24 @@ class TechnologyList extends StatelessWidget {
                           width: 90,
                           height: 90,
                           fit: BoxFit.cover,
-                          placeholder: (context, url) => Container(
-                            width: 90,
-                            height: 90,
-                            color: Colors.grey.shade200,
-                            child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                          ),
-                          errorWidget: (context, url, error) => Image.asset(
-                            'assets/images/entertain.png',
-                            width: 90,
-                            height: 90,
-                            fit: BoxFit.cover,
-                          ),
+                          placeholder:
+                              (context, url) => Container(
+                                width: 90,
+                                height: 90,
+                                color: Colors.grey.shade200,
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                          errorWidget:
+                              (context, url, error) => Image.asset(
+                                'assets/images/entertain.png',
+                                width: 90,
+                                height: 90,
+                                fit: BoxFit.cover,
+                              ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1719,7 +1955,11 @@ class TechnologyList extends StatelessWidget {
                               children: [
                                 const Padding(
                                   padding: EdgeInsets.only(right: 4.0),
-                                  child: Icon(Icons.circle, size: 6, color: Colors.grey),
+                                  child: Icon(
+                                    Icons.circle,
+                                    size: 6,
+                                    color: Colors.grey,
+                                  ),
                                 ),
                                 Flexible(
                                   child: Text(
@@ -1763,7 +2003,11 @@ class TechnologyList extends StatelessWidget {
                                 ),
                                 const Spacer(),
                                 Text(
-                                  _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                                  _formatDate(
+                                    DateTime.fromMillisecondsSinceEpoch(
+                                      article.createdAt,
+                                    ),
+                                  ),
                                   style: TextStyle(
                                     fontSize: defaultTextSize - 2,
                                     color: Colors.grey,
@@ -1792,29 +2036,36 @@ class TechnologyList extends StatelessWidget {
 
   static String _monthName(int month) {
     const months = [
-      'January','February','March','April','May','June',
-      'July','August','September','October','November','December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return months[month - 1];
   }
 }
 
-
-
 class ExpandedSection extends StatelessWidget {
   final Widget child;
   final bool expand;
 
-  const ExpandedSection({Key? key, required this.child, this.expand = false})
-      : super(key: key);
+  const ExpandedSection({super.key, required this.child, this.expand = false});
 
   @override
   Widget build(BuildContext context) {
     return expand
-        ? SizedBox(height: MediaQuery.of(context).size.height * 0.5, child: child)
+        ? SizedBox(
+          height: MediaQuery.of(context).size.height * 0.5,
+          child: child,
+        )
         : child;
   }
 }
-
-
-

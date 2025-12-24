@@ -66,8 +66,14 @@ class CatagoryScreen extends StatelessWidget {
     },
   ];
 
+  CatagoryScreen({super.key});
+
   // --- REUSABLE ERROR WIDGET FOR NO INTERNET (Adapted for this context) ---
-  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+  Widget _buildErrorPlaceholder(
+    bool isDark,
+    double textSize,
+    BuildContext context,
+  ) {
     // Define Dynamic Colors for the error placeholder
     final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
     final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
@@ -81,19 +87,13 @@ class CatagoryScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: errorBgColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? Colors.white10 : Colors.black12,
-          ),
+          border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(
-              Icons.wifi_off_rounded,
-              size: 40,
-              color: errorIconColor,
-            ),
+            Icon(Icons.wifi_off_rounded, size: 40, color: errorIconColor),
             const SizedBox(height: 12),
             Text(
               "Connection Error",
@@ -120,8 +120,12 @@ class CatagoryScreen extends StatelessWidget {
                 Navigator.pushNamed(context, '/downloads');
               },
               style: OutlinedButton.styleFrom(
-                side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                side: BorderSide(
+                  color: isDark ? Colors.white30 : Colors.black26,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               child: Text(
                 "View Downloads",
@@ -135,7 +139,6 @@ class CatagoryScreen extends StatelessWidget {
   }
   // ---------------------------------------------
 
-
   @override
   Widget build(BuildContext context) {
     final textProvider = Provider.of<TextSizeProvider>(context);
@@ -145,7 +148,8 @@ class CatagoryScreen extends StatelessWidget {
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
-    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchBarBg =
+        isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
     final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
     final Color searchInputColor = isDark ? Colors.white : Colors.black;
 
@@ -183,16 +187,24 @@ class CatagoryScreen extends StatelessWidget {
                         child: Row(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              child: Icon(
+                                Icons.search,
+                                color: searchHintColor,
+                              ), // Dynamic Icon Color
                             ),
                             Expanded(
                               child: TextField(
-                                style: TextStyle(color: searchInputColor), // Dynamic Input Text Color
+                                style: TextStyle(
+                                  color: searchInputColor,
+                                ), // Dynamic Input Text Color
                                 decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
                                   hintStyle: TextStyle(
-                                    color: searchHintColor, // Dynamic Hint Color
+                                    color:
+                                        searchHintColor, // Dynamic Hint Color
                                     fontSize: 16,
                                   ),
                                   border: InputBorder.none,
@@ -224,7 +236,10 @@ class CatagoryScreen extends StatelessWidget {
                     ),
                     // ADDED: Downloads Icon for consistent navigation access
                     IconButton(
-                      icon: Icon(Icons.download_for_offline_outlined, color: iconColor),
+                      icon: Icon(
+                        Icons.download_for_offline_outlined,
+                        color: iconColor,
+                      ),
                       onPressed: () {
                         Navigator.pushNamed(context, '/downloads');
                       },
@@ -240,12 +255,13 @@ class CatagoryScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: GridView.builder(
                     itemCount: categories.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      childAspectRatio: 0.75,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          childAspectRatio: 0.75,
+                        ),
                     itemBuilder: (context, index) {
                       final category = categories[index];
                       return buildCategoryCard(
@@ -253,7 +269,7 @@ class CatagoryScreen extends StatelessWidget {
                         category['title'],
                         category['subtitle'],
                         category['image'],
-                            () {
+                        () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -275,25 +291,20 @@ class CatagoryScreen extends StatelessWidget {
   }
 
   Widget buildCategoryCard(
-      BuildContext context,
-      String title,
-      String subtitle,
-      String imagePath,
-      VoidCallback onTap,
-      double textSize, // <-- global text size
-      ) {
+    BuildContext context,
+    String title,
+    String subtitle,
+    String imagePath,
+    VoidCallback onTap,
+    double textSize, // <-- global text size
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Stack(
           children: [
-            Positioned.fill(
-              child: Image.asset(
-                imagePath,
-                fit: BoxFit.cover,
-              ),
-            ),
+            Positioned.fill(child: Image.asset(imagePath, fit: BoxFit.cover)),
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(

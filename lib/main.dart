@@ -305,7 +305,7 @@ void main() async {
 
   // ✅ now safe to use
   if (fcmToken != null) {
-    registerTokenToBackend(deviceId, fcmToken!);
+    registerTokenToBackend(deviceId, fcmToken);
   }
 
   // --------------------------
@@ -395,6 +395,8 @@ void main() async {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(

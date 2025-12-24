@@ -10,7 +10,7 @@ import '../detail/detailScreen.dart';
 import '../../provider/TextSizeProvider.dart';
 
 class TechnologyScreen extends StatefulWidget {
-  const TechnologyScreen({Key? key}) : super(key: key);
+  const TechnologyScreen({super.key});
 
   @override
   _TechnologyScreenState createState() => _TechnologyScreenState();
@@ -39,11 +39,12 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
   void _onSearchChanged() {
     final query = _searchController.text.toLowerCase();
     setState(() {
-      _filteredArticles = _allArticles.where((article) {
-        return article.title.toLowerCase().contains(query) ||
-            article.author.toLowerCase().contains(query) ||
-            article.name.toLowerCase().contains(query);
-      }).toList();
+      _filteredArticles =
+          _allArticles.where((article) {
+            return article.title.toLowerCase().contains(query) ||
+                article.author.toLowerCase().contains(query) ||
+                article.name.toLowerCase().contains(query);
+          }).toList();
     });
   }
 
@@ -54,7 +55,11 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
   }
 
   // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
-  Widget _buildErrorPlaceholder(bool isDark, double textSize, BuildContext context) {
+  Widget _buildErrorPlaceholder(
+    bool isDark,
+    double textSize,
+    BuildContext context,
+  ) {
     // Define Dynamic Colors for the error placeholder
     final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
     final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
@@ -68,19 +73,13 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
         decoration: BoxDecoration(
           color: errorBgColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? Colors.white10 : Colors.black12,
-          ),
+          border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(
-              Icons.wifi_off_rounded,
-              size: 40,
-              color: errorIconColor,
-            ),
+            Icon(Icons.wifi_off_rounded, size: 40, color: errorIconColor),
             const SizedBox(height: 12),
             Text(
               "Connection Error",
@@ -107,8 +106,12 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
                 Navigator.pushNamed(context, '/downloads');
               },
               style: OutlinedButton.styleFrom(
-                side: BorderSide(color: isDark ? Colors.white30 : Colors.black26),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                side: BorderSide(
+                  color: isDark ? Colors.white30 : Colors.black26,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               child: Text(
                 "View Downloads",
@@ -132,7 +135,8 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
-    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchBarBg =
+        isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
     final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
 
     return Scaffold(
@@ -167,8 +171,13 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
                         child: Row(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              child: Icon(
+                                Icons.search,
+                                color: searchHintColor,
+                              ), // Dynamic Icon Color
                             ),
                             Expanded(
                               child: TextField(
@@ -180,7 +189,8 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
                                 decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
                                   hintStyle: TextStyle(
-                                    color: searchHintColor, // Dynamic Hint Color
+                                    color:
+                                        searchHintColor, // Dynamic Hint Color
                                     fontSize: textProvider.textSize,
                                   ),
                                   border: InputBorder.none,
@@ -219,7 +229,11 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
                       return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
                       // MODIFIED: Show custom error placeholder on failed fetch
-                      return _buildErrorPlaceholder(isDark, textProvider.textSize, context);
+                      return _buildErrorPlaceholder(
+                        isDark,
+                        textProvider.textSize,
+                        context,
+                      );
                     } else if (_filteredArticles.isEmpty) {
                       return Center(
                         child: Text(
@@ -257,29 +271,31 @@ class TechnologyList extends StatelessWidget {
   final bool isDarkMode; // Add this parameter
 
   const TechnologyList({
-    Key? key,
+    super.key,
     required this.articles,
     required this.textSize,
     required this.isDarkMode,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     // Define Dynamic Colors for the list items
     final Color titleColor = isDarkMode ? Colors.white : Colors.black;
     final Color subTextColor = isDarkMode ? Colors.grey[400]! : Colors.grey;
-    final Color dividerColor = isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
+    final Color dividerColor =
+        isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
 
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       itemCount: articles.length,
-      separatorBuilder: (_, __) => Divider(
-        height: 1,
-        thickness: 1,
-        indent: 16,
-        endIndent: 16,
-        color: dividerColor, // Dynamic Divider Color
-      ),
+      separatorBuilder:
+          (_, __) => Divider(
+            height: 1,
+            thickness: 1,
+            indent: 16,
+            endIndent: 16,
+            color: dividerColor, // Dynamic Divider Color
+          ),
       itemBuilder: (context, index) {
         final article = articles[index];
         return GestureDetector(
@@ -292,10 +308,15 @@ class TechnologyList extends StatelessWidget {
             );
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 8.0,
+            ),
             child: Row(
               // Change to center to vertically align the image and text block
-              crossAxisAlignment: CrossAxisAlignment.center, // <--- CHANGE FOR VERTICAL ALIGNMENT
+              crossAxisAlignment:
+                  CrossAxisAlignment
+                      .center, // <--- CHANGE FOR VERTICAL ALIGNMENT
               children: [
                 // Image
                 ClipRRect(
@@ -305,21 +326,40 @@ class TechnologyList extends StatelessWidget {
                     width: 90,
                     height: 90,
                     fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
-                      width: 90,
-                      height: 90,
-                      color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade200,
-                      child: Center(child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(subTextColor),
-                      )),
-                    ),
-                    errorWidget: (context, url, error) => Container( // Use a dynamic color container if asset is missing
-                      width: 90,
-                      height: 90,
-                      color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade300,
-                      child: Center(child: Icon(Icons.broken_image, size: 40, color: subTextColor)),
-                    ),
+                    placeholder:
+                        (context, url) => Container(
+                          width: 90,
+                          height: 90,
+                          color:
+                              isDarkMode
+                                  ? Colors.grey.shade800
+                                  : Colors.grey.shade200,
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                subTextColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                    errorWidget:
+                        (context, url, error) => Container(
+                          // Use a dynamic color container if asset is missing
+                          width: 90,
+                          height: 90,
+                          color:
+                              isDarkMode
+                                  ? Colors.grey.shade800
+                                  : Colors.grey.shade300,
+                          child: Center(
+                            child: Icon(
+                              Icons.broken_image,
+                              size: 40,
+                              color: subTextColor,
+                            ),
+                          ),
+                        ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -331,7 +371,11 @@ class TechnologyList extends StatelessWidget {
                       // Category
                       Row(
                         children: [
-                          Icon(Icons.circle, size: 6, color: subTextColor), // Dynamic Dot Color
+                          Icon(
+                            Icons.circle,
+                            size: 6,
+                            color: subTextColor,
+                          ), // Dynamic Dot Color
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -376,7 +420,11 @@ class TechnologyList extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                            _formatDate(
+                              DateTime.fromMillisecondsSinceEpoch(
+                                article.createdAt,
+                              ),
+                            ),
                             style: TextStyle(
                               fontSize: textSize - 2,
                               color: subTextColor, // Dynamic Subtext Color
@@ -401,8 +449,18 @@ class TechnologyList extends StatelessWidget {
 
   static String _monthName(int month) {
     const months = [
-      'January','February','March','April','May','June',
-      'July','August','September','October','November','December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return months[month - 1];
   }

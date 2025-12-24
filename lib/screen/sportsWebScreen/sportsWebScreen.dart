@@ -74,7 +74,7 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                     ),
                     _buildSportsArticles(),
                     const SizedBox(height: 24),
-                    Footer()
+                    Footer(),
                   ],
                 ),
               ),
@@ -121,130 +121,134 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          DetailWebTechPage(articleId: article.id),
+                      builder:
+                          (context) => DetailWebTechPage(articleId: article.id),
                     ),
                   );
                 },
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: showImageLayout
-                      ? Stack(
-                    fit: StackFit.expand,
-                    alignment: Alignment.bottomLeft,
-                    children: [
-                      CachedNetworkImage(
-                        imageUrl: article.imageUrl,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => const Center(
-                          child:
-                          CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        errorWidget: (_, __, ___) => Image.asset(
-                          'assets/images/back.png',
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: [
-                              Colors.black.withOpacity(0.7),
-                              Colors.transparent,
+                  child:
+                      showImageLayout
+                          ? Stack(
+                            fit: StackFit.expand,
+                            alignment: Alignment.bottomLeft,
+                            children: [
+                              CachedNetworkImage(
+                                imageUrl: article.imageUrl,
+                                fit: BoxFit.cover,
+                                placeholder:
+                                    (_, __) => const Center(
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                errorWidget:
+                                    (_, __, ___) => Image.asset(
+                                      'assets/images/back.png',
+                                      fit: BoxFit.cover,
+                                    ),
+                              ),
+                              Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter,
+                                    colors: [
+                                      Colors.black.withOpacity(0.7),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      article.title,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                        fontFamily: "Bricolage_Grotesque",
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'By ${article.author} • ${DateFormat.yMMMd().format(article.createdAt)}',
+                                      style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 12,
+                                        fontFamily: "Bricolage_Grotesque",
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              article.title,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                fontFamily: "Bricolage_Grotesque",
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                          )
+                          : Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFDFDFD), // ✅ updated
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Colors.black12,
+                                  blurRadius: 4,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'By ${article.author} • ${DateFormat.yMMMd().format(article.createdAt)}',
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                                fontFamily: "Bricolage_Grotesque",
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
-                      : Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFDFDFD), // ✅ updated
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black12,
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          article.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                            fontFamily: 'Bricolage_Grotesque',
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'By ${article.author} • ${DateFormat.yMMMd().format(article.createdAt)}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.black54,
-                            fontFamily: "Bricolage_Grotesque",
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 6),
-                        Expanded(
-                          child: Text(
-                            article.content,
-                            overflow: TextOverflow.fade,
-                            softWrap: true,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: Colors.black87,
-                              fontFamily: 'Bricolage_Grotesque',
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  article.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black,
+                                    fontFamily: 'Bricolage_Grotesque',
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'By ${article.author} • ${DateFormat.yMMMd().format(article.createdAt)}',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.black54,
+                                    fontFamily: "Bricolage_Grotesque",
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 6),
+                                Expanded(
+                                  child: Text(
+                                    article.content,
+                                    overflow: TextOverflow.fade,
+                                    softWrap: true,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.black87,
+                                      fontFamily: 'Bricolage_Grotesque',
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
               );
             },
@@ -253,10 +257,11 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
       },
     );
   }
+
   Widget _buildFooter(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
 
-    void _navigateSmooth(String route) {
+    void navigateSmooth(String route) {
       final currentRoute = ModalRoute.of(context)?.settings.name;
       if (currentRoute != route) {
         Navigator.of(context).pushNamedAndRemoveUntil(route, (r) => false);
@@ -278,7 +283,8 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
             children: [
               // LEFT COLUMN
               SizedBox(
-                width: screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
+                width:
+                    screenWidth > 800 ? screenWidth * 0.5 : screenWidth * 0.9,
                 child: Padding(
                   padding: const EdgeInsets.only(left: 20),
                   child: Column(
@@ -304,11 +310,14 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.water_drop,
-                                  color: AppColors.textFooterMuted, size: 16),
+                              const Icon(
+                                Icons.water_drop,
+                                color: AppColors.textFooterMuted,
+                                size: 16,
+                              ),
                               const SizedBox(width: 8),
                               InkWell(
-                                onTap: () => _navigateSmooth('/copyright'),
+                                onTap: () => navigateSmooth('/copyright'),
                                 child: const Text(
                                   'Copyright © 2025 - crescendo news | The Crescendo News app is the official mobile application of Crescendo News',
                                   style: TextStyle(
@@ -327,8 +336,10 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                                   const url =
                                       'https://www.instagram.com/crescendo212?igsh=eG13eWw1ODM2d3pp';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url),
-                                        mode: LaunchMode.externalApplication);
+                                    await launchUrl(
+                                      Uri.parse(url),
+                                      mode: LaunchMode.externalApplication,
+                                    );
                                   }
                                 },
                                 child: SvgPicture.asset(
@@ -342,8 +353,10 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                                 onTap: () async {
                                   const url = 'https://x.com/asim_awan955194';
                                   if (await canLaunchUrl(Uri.parse(url))) {
-                                    await launchUrl(Uri.parse(url),
-                                        mode: LaunchMode.externalApplication);
+                                    await launchUrl(
+                                      Uri.parse(url),
+                                      mode: LaunchMode.externalApplication,
+                                    );
                                   }
                                 },
                                 child: SvgPicture.asset(
@@ -404,13 +417,18 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.email,
-                            color: AppColors.textFooterMuted, size: 16),
+                        Icon(
+                          Icons.email,
+                          color: AppColors.textFooterMuted,
+                          size: 16,
+                        ),
                         SizedBox(width: 8),
                         Text(
                           'lumencluster@gmail.com',
                           style: TextStyle(
-                              color: AppColors.textFooterMuted, fontSize: 13),
+                            color: AppColors.textFooterMuted,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
@@ -418,13 +436,18 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.phone,
-                            color: AppColors.textFooterMuted, size: 16),
+                        Icon(
+                          Icons.phone,
+                          color: AppColors.textFooterMuted,
+                          size: 16,
+                        ),
                         SizedBox(width: 8),
                         Text(
                           '+447940935860',
                           style: TextStyle(
-                              color: AppColors.textFooterMuted, fontSize: 13),
+                            color: AppColors.textFooterMuted,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
@@ -437,18 +460,13 @@ class _SportsWebScreenState extends State<SportsWebScreen> {
       ),
     );
   }
-
 }
 
 class FooterCategory extends StatelessWidget {
   final String text;
   final String route;
 
-  const FooterCategory({
-    super.key,
-    required this.text,
-    required this.route,
-  });
+  const FooterCategory({super.key, required this.text, required this.route});
 
   @override
   Widget build(BuildContext context) {

@@ -8,7 +8,7 @@ import 'home/HomeScreen.dart';
 import 'detail/detailScreen.dart';
 
 class BookmarkPage extends StatefulWidget {
-  const BookmarkPage({Key? key}) : super(key: key);
+  const BookmarkPage({super.key});
 
   @override
   _BookmarkPageState createState() => _BookmarkPageState();
@@ -17,14 +17,18 @@ class BookmarkPage extends StatefulWidget {
 class _BookmarkPageState extends State<BookmarkPage> {
   String _searchQuery = '';
 
-
   @override
   Widget build(BuildContext context) {
-    final bookmarkedArticles = context.watch<BookmarkProvider>().bookmarkedArticles;
-    final filteredArticles = bookmarkedArticles
-        .where((article) =>
-        article.title.toLowerCase().contains(_searchQuery.toLowerCase()))
-        .toList();
+    final bookmarkedArticles =
+        context.watch<BookmarkProvider>().bookmarkedArticles;
+    final filteredArticles =
+        bookmarkedArticles
+            .where(
+              (article) => article.title.toLowerCase().contains(
+                _searchQuery.toLowerCase(),
+              ),
+            )
+            .toList();
 
     final textProvider = Provider.of<TextSizeProvider>(context);
     final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
@@ -32,7 +36,8 @@ class _BookmarkPageState extends State<BookmarkPage> {
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
-    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchBarBg =
+        isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
     final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
     final Color subTextColor = isDark ? Colors.grey[400]! : Colors.grey;
     final Color dividerColor = isDark ? Colors.grey[800]! : Colors.grey;
@@ -57,7 +62,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
                       Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(builder: (context) => HomeScreen()),
-                            (route) => false,
+                        (route) => false,
                       );
                     },
                   ),
@@ -73,7 +78,9 @@ class _BookmarkPageState extends State<BookmarkPage> {
                         child: Row(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
                               child: Icon(Icons.search, color: searchHintColor),
                             ),
                             Expanded(
@@ -117,136 +124,160 @@ class _BookmarkPageState extends State<BookmarkPage> {
             ),
 
             Expanded(
-              child: filteredArticles.isEmpty
-                  ? (_searchQuery.isEmpty
-                  ? const SizedBox.shrink() // Removed error placeholder
-                  : Center(
-                child: Text(
-                  'No matching articles found.',
-                  style: TextStyle(
-                    fontSize: textProvider.textSize,
-                    color: subTextColor,
-                  ),
-                ),
-              ))
-                  : ListView.builder(
-                itemCount: filteredArticles.length,
-                itemBuilder: (context, index) {
-                  final article = filteredArticles[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Column(
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.network(
-                                article.imageUrl,
-                                height: 75,
-                                width: 75,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(
-                                  height: 75,
-                                  width: 75,
-                                  color: isDark
-                                      ? Colors.grey.shade800
-                                      : Colors.grey.shade200,
-                                  child: Icon(Icons.broken_image, color: subTextColor),
-                                ),
+              child:
+                  filteredArticles.isEmpty
+                      ? (_searchQuery.isEmpty
+                          ? const SizedBox.shrink() // Removed error placeholder
+                          : Center(
+                            child: Text(
+                              'No matching articles found.',
+                              style: TextStyle(
+                                fontSize: textProvider.textSize,
+                                color: subTextColor,
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          DetailTechPage(articleId: article.id),
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                          ))
+                      : ListView.builder(
+                        itemCount: filteredArticles.length,
+                        itemBuilder: (context, index) {
+                          final article = filteredArticles[index];
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Column(
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Text(
-                                      article.name,
-                                      style: TextStyle(
-                                        fontSize: textProvider.textSize - 4,
-                                        color: subTextColor,
-                                        fontFamily: "Bricolage_Grotesque",
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.network(
+                                        article.imageUrl,
+                                        height: 75,
+                                        width: 75,
+                                        fit: BoxFit.cover,
+                                        errorBuilder:
+                                            (_, __, ___) => Container(
+                                              height: 75,
+                                              width: 75,
+                                              color:
+                                                  isDark
+                                                      ? Colors.grey.shade800
+                                                      : Colors.grey.shade200,
+                                              child: Icon(
+                                                Icons.broken_image,
+                                                color: subTextColor,
+                                              ),
+                                            ),
                                       ),
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      article.title,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: textProvider.textSize,
-                                        fontWeight: FontWeight.bold,
-                                        decoration: TextDecoration.underline,
-                                        decorationColor: textColor,
-                                        color: textColor,
-                                        fontFamily: "Bricolage_Grotesque",
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder:
+                                                  (_) => DetailTechPage(
+                                                    articleId: article.id,
+                                                  ),
+                                            ),
+                                          );
+                                        },
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              article.name,
+                                              style: TextStyle(
+                                                fontSize:
+                                                    textProvider.textSize - 4,
+                                                color: subTextColor,
+                                                fontFamily:
+                                                    "Bricolage_Grotesque",
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              article.title,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: textProvider.textSize,
+                                                fontWeight: FontWeight.bold,
+                                                decoration:
+                                                    TextDecoration.underline,
+                                                decorationColor: textColor,
+                                                color: textColor,
+                                                fontFamily:
+                                                    "Bricolage_Grotesque",
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  'By ${article.author}',
+                                                  style: TextStyle(
+                                                    fontSize:
+                                                        textProvider.textSize -
+                                                        2,
+                                                    color: subTextColor,
+                                                  ),
+                                                ),
+                                                const Spacer(),
+                                                Text(
+                                                  _formatDate(
+                                                    DateTime.fromMillisecondsSinceEpoch(
+                                                      article.createdAt,
+                                                    ),
+                                                  ),
+                                                  style: TextStyle(
+                                                    fontSize:
+                                                        textProvider.textSize -
+                                                        2,
+                                                    color: subTextColor,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          'By ${article.author}',
-                                          style: TextStyle(
-                                            fontSize: textProvider.textSize - 2,
-                                            color: subTextColor,
+                                    const SizedBox(width: 8),
+                                    GestureDetector(
+                                      onTap: () {
+                                        context
+                                            .read<BookmarkProvider>()
+                                            .removeBookmark(article.id);
+
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Removed from bookmarks",
+                                            ),
+                                            duration: Duration(seconds: 1),
                                           ),
-                                        ),
-                                        const Spacer(),
-                                        Text(
-                                          _formatDate(DateTime.fromMillisecondsSinceEpoch(
-                                              article.createdAt)),
-                                          style: TextStyle(
-                                            fontSize: textProvider.textSize - 2,
-                                            color: subTextColor,
-                                          ),
-                                        ),
-                                      ],
+                                        );
+                                      },
+                                      child: SvgPicture.asset(
+                                        'assets/images/saved.svg',
+                                        height: 24,
+                                        width: 24,
+                                      ),
                                     ),
                                   ],
                                 ),
-                              ),
+                                Divider(thickness: 1, color: dividerColor),
+                              ],
                             ),
-                            const SizedBox(width: 8),
-                            GestureDetector(
-                              onTap: () {
-                                context
-                                    .read<BookmarkProvider>()
-                                    .removeBookmark(article.id);
-
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Removed from bookmarks"),
-                                    duration: Duration(seconds: 1),
-                                  ),
-                                );
-                              },
-                              child: SvgPicture.asset(
-                                'assets/images/saved.svg',
-                                height: 24,
-                                width: 24,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Divider(thickness: 1, color: dividerColor),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                          );
+                        },
+                      ),
             ),
           ],
         ),
@@ -256,8 +287,18 @@ class _BookmarkPageState extends State<BookmarkPage> {
 
   String _formatDate(DateTime date) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return "${months[date.month - 1]} ${date.day}, ${date.year}";
   }

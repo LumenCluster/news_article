@@ -10,7 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'home/HomeScreen.dart';
 
 class DownloadScreen extends StatefulWidget {
-  const DownloadScreen({Key? key}) : super(key: key);
+  const DownloadScreen({super.key});
 
   @override
   State<DownloadScreen> createState() => _DownloadScreenState();
@@ -49,7 +49,8 @@ class _DownloadScreenState extends State<DownloadScreen> {
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
-    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchBarBg =
+        isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
     final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
     final Color subTextColor = isDark ? Colors.grey[500]! : Colors.grey;
     final Color deleteIconColor = isDark ? Colors.red.shade300 : Colors.red;
@@ -76,18 +77,23 @@ class _DownloadScreenState extends State<DownloadScreen> {
             final downloads = snapshot.data!;
 
             // 🔍 FILTER ARTICLES BASED ON SEARCH
-            final filteredDownloads = downloads.where((article) {
-              final title = article.title.toLowerCase();
-              final author = article.author.toLowerCase();
+            final filteredDownloads =
+                downloads.where((article) {
+                  final title = article.title.toLowerCase();
+                  final author = article.author.toLowerCase();
 
-              return title.contains(searchQuery) || author.contains(searchQuery);
-            }).toList();
+                  return title.contains(searchQuery) ||
+                      author.contains(searchQuery);
+                }).toList();
 
             return RefreshIndicator(
               onRefresh: _refresh,
               color: textColor,
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 children: [
                   // ----------------- TOP BAR -----------------
                   Row(
@@ -99,11 +105,12 @@ class _DownloadScreenState extends State<DownloadScreen> {
                           height: 24,
                           color: iconColor,
                         ),
-                        onPressed: () => Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(builder: (_) => HomeScreen()),
+                        onPressed:
+                            () => Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(builder: (_) => HomeScreen()),
                               (route) => false,
-                        ),
+                            ),
                       ),
 
                       Expanded(
@@ -118,8 +125,13 @@ class _DownloadScreenState extends State<DownloadScreen> {
                             child: Row(
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                                  child: Icon(Icons.search, color: searchHintColor),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  child: Icon(
+                                    Icons.search,
+                                    color: searchHintColor,
+                                  ),
                                 ),
                                 Expanded(
                                   child: TextField(
@@ -132,7 +144,10 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                       ),
                                       border: InputBorder.none,
                                     ),
-                                    style: TextStyle(fontSize: textSize, color: textColor),
+                                    style: TextStyle(
+                                      fontSize: textSize,
+                                      color: textColor,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -185,12 +200,19 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                 width: 60,
                                 height: 60,
                                 fit: BoxFit.cover,
-                                errorWidget: (_, __, ___) => Container(
-                                  width: 60,
-                                  height: 60,
-                                  color: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
-                                  child: Icon(Icons.broken_image, color: subTextColor),
-                                ),
+                                errorWidget:
+                                    (_, __, ___) => Container(
+                                      width: 60,
+                                      height: 60,
+                                      color:
+                                          isDark
+                                              ? Colors.grey.shade800
+                                              : Colors.grey.shade300,
+                                      child: Icon(
+                                        Icons.broken_image,
+                                        color: subTextColor,
+                                      ),
+                                    ),
                               ),
                             ),
 
@@ -202,8 +224,10 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) =>
-                                          OfflineArticleDetailScreen(article: article),
+                                      builder:
+                                          (_) => OfflineArticleDetailScreen(
+                                            article: article,
+                                          ),
                                     ),
                                   );
                                 },
@@ -243,8 +267,11 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                           ),
                                         ),
                                         const Spacer(),
-                                        const Icon(Icons.check_circle,
-                                            size: 12, color: Colors.green),
+                                        const Icon(
+                                          Icons.check_circle,
+                                          size: 12,
+                                          color: Colors.green,
+                                        ),
                                         const SizedBox(width: 3),
                                         Text(
                                           "Offline reading",
@@ -267,15 +294,19 @@ class _DownloadScreenState extends State<DownloadScreen> {
                               child: Center(
                                 child: InkWell(
                                   onTap: () async {
-                                    await DownloadHelper.deleteArticle(article.id);
+                                    await DownloadHelper.deleteArticle(
+                                      article.id,
+                                    );
                                     _refresh();
                                   },
                                   child: SvgPicture.asset(
                                     'assets/images/delete.svg',
                                     width: 18,
                                     height: 18,
-                                    colorFilter:
-                                    ColorFilter.mode(deleteIconColor, BlendMode.srcIn),
+                                    colorFilter: ColorFilter.mode(
+                                      deleteIconColor,
+                                      BlendMode.srcIn,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -291,7 +322,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                         ),
                       ],
                     );
-                  }).toList(),
+                  }),
                 ],
               ),
             );

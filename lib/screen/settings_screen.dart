@@ -122,9 +122,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     setState(() {
       if (Platform.isAndroid) {
-        appVersion = "${info.version}";
+        appVersion = info.version;
       } else if (Platform.isIOS) {
-        appVersion = "${info.version}";
+        appVersion = info.version;
       } else {
         appVersion = info.version;
       }
@@ -676,7 +676,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Switch(
               value: trailing.value,
               onChanged: trailing.onChanged,
-              activeColor: const Color(0xFF0075FF), // thumb color
+              activeThumbColor: const Color(0xFF0075FF), // thumb color
               activeTrackColor: const Color(
                 0xFF0075FF,
               ).withOpacity(0.4), // track color

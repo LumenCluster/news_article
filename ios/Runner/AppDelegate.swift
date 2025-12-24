@@ -11,7 +11,7 @@ import UserNotifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-
+    HomeWidgetPlugin.setAppGroupId("group.com.lumencluster.crescendo")
     FirebaseConfiguration.shared.setLoggerLevel(.debug)
     FirebaseApp.configure()
     print("🔥 Firebase Configured")

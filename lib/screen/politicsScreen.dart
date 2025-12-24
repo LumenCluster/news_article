@@ -10,7 +10,7 @@ import '../provider/TextSizeProvider.dart'; // <-- import your provider
 import 'detail/detailScreen.dart';
 
 class PoliticsScreen extends StatefulWidget {
-  const PoliticsScreen({Key? key}) : super(key: key);
+  const PoliticsScreen({super.key});
 
   @override
   _PoliticsScreenState createState() => _PoliticsScreenState();
@@ -31,14 +31,16 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
 
   Future<List<Politics>> _fetchArticles() async {
     try {
-      final articles = await PoliticsRepository()
-          .getPolitics()
-          .timeout(const Duration(seconds: 15));
+      final articles = await PoliticsRepository().getPolitics().timeout(
+        const Duration(seconds: 15),
+      );
       _allArticles = articles;
       _filteredArticles = articles;
       return articles;
     } on TimeoutException {
-      throw Exception("Request timed out. Please check your internet connection.");
+      throw Exception(
+        "Request timed out. Please check your internet connection.",
+      );
     } catch (e) {
       throw Exception("Failed to load articles: $e");
     }
@@ -47,11 +49,12 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
   void _onSearchChanged() {
     final query = _searchController.text.toLowerCase();
     setState(() {
-      _filteredArticles = _allArticles.where((article) {
-        return article.title.toLowerCase().contains(query) ||
-            article.author.toLowerCase().contains(query) ||
-            article.name.toLowerCase().contains(query);
-      }).toList();
+      _filteredArticles =
+          _allArticles.where((article) {
+            return article.title.toLowerCase().contains(query) ||
+                article.author.toLowerCase().contains(query) ||
+                article.name.toLowerCase().contains(query);
+          }).toList();
     });
   }
 
@@ -70,7 +73,8 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
-    final Color searchBarBg = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
+    final Color searchBarBg =
+        isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
     final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
     final Color searchInputColor = isDark ? Colors.white : Colors.black;
 
@@ -106,17 +110,25 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
                         child: Row(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Icon(Icons.search, color: searchHintColor), // Dynamic Icon Color
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              child: Icon(
+                                Icons.search,
+                                color: searchHintColor,
+                              ), // Dynamic Icon Color
                             ),
                             Expanded(
                               child: TextField(
                                 controller: _searchController,
-                                style: TextStyle(color: searchInputColor), // Dynamic Input Text Color
+                                style: TextStyle(
+                                  color: searchInputColor,
+                                ), // Dynamic Input Text Color
                                 decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
                                   hintStyle: TextStyle(
-                                    color: searchHintColor, // Dynamic Hint Color
+                                    color:
+                                        searchHintColor, // Dynamic Hint Color
                                     fontSize: textProvider.textSize,
                                   ),
                                   border: InputBorder.none,
@@ -150,7 +162,9 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
                   future: _politicsFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return Center(child: CircularProgressIndicator(color: textColor));
+                      return Center(
+                        child: CircularProgressIndicator(color: textColor),
+                      );
                     } else if (snapshot.hasError) {
                       return Center(
                         child: Column(
@@ -171,13 +185,16 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
                                   _politicsFuture = _fetchArticles(); // retry
                                 });
                               },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    isDark ? Colors.red.shade900 : Colors.red,
+                                foregroundColor: Colors.white,
+                              ),
                               child: Text(
                                 "Retry",
-                                style: TextStyle(fontSize: textProvider.textSize),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: isDark ? Colors.red.shade900 : Colors.red,
-                                foregroundColor: Colors.white,
+                                style: TextStyle(
+                                  fontSize: textProvider.textSize,
+                                ),
                               ),
                             ),
                           ],
@@ -187,14 +204,18 @@ class _PoliticsScreenState extends State<PoliticsScreen> {
                       return Center(
                         child: Text(
                           'No matching politics articles found.',
-                          style: TextStyle(fontSize: textProvider.textSize, color: textColor),
+                          style: TextStyle(
+                            fontSize: textProvider.textSize,
+                            color: textColor,
+                          ),
                         ),
                       );
                     } else {
                       return PoliticsList(
-                          articles: _filteredArticles,
-                          textSize: textProvider.textSize,
-                          isDarkMode: isDark); // Pass dark mode state
+                        articles: _filteredArticles,
+                        textSize: textProvider.textSize,
+                        isDarkMode: isDark,
+                      ); // Pass dark mode state
                     }
                   },
                 ),
@@ -213,30 +234,32 @@ class PoliticsList extends StatelessWidget {
   final bool isDarkMode; // Add this parameter
 
   const PoliticsList({
-    Key? key,
+    super.key,
     required this.articles,
     required this.textSize,
     required this.isDarkMode,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     // Define Dynamic Colors for the list items
     final Color titleColor = isDarkMode ? Colors.white : Colors.black;
     final Color subTextColor = isDarkMode ? Colors.grey[400]! : Colors.grey;
-    final Color dividerColor = isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
+    final Color dividerColor =
+        isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
 
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       shrinkWrap: false,
       itemCount: articles.length,
-      separatorBuilder: (_, __) => Divider(
-        height: 1,
-        thickness: 1,
-        indent: 16,
-        endIndent: 16,
-        color: dividerColor, // Dynamic Divider Color
-      ),
+      separatorBuilder:
+          (_, __) => Divider(
+            height: 1,
+            thickness: 1,
+            indent: 16,
+            endIndent: 16,
+            color: dividerColor, // Dynamic Divider Color
+          ),
       itemBuilder: (context, index) {
         final article = articles[index];
         return GestureDetector(
@@ -249,10 +272,15 @@ class PoliticsList extends StatelessWidget {
             );
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 8.0,
+            ),
             child: Row(
               // Change to center to vertically align the image and text block
-              crossAxisAlignment: CrossAxisAlignment.center, // <--- CHANGE FOR VERTICAL ALIGNMENT
+              crossAxisAlignment:
+                  CrossAxisAlignment
+                      .center, // <--- CHANGE FOR VERTICAL ALIGNMENT
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -261,12 +289,20 @@ class PoliticsList extends StatelessWidget {
                     width: 90,
                     height: 90,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: 90,
-                      height: 90,
-                      color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade200, // Dynamic Error BG
-                      child: Icon(Icons.broken_image, size: 40, color: subTextColor), // Dynamic Error Icon
-                    ),
+                    errorBuilder:
+                        (context, error, stackTrace) => Container(
+                          width: 90,
+                          height: 90,
+                          color:
+                              isDarkMode
+                                  ? Colors.grey.shade800
+                                  : Colors.grey.shade200, // Dynamic Error BG
+                          child: Icon(
+                            Icons.broken_image,
+                            size: 40,
+                            color: subTextColor,
+                          ), // Dynamic Error Icon
+                        ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -277,7 +313,11 @@ class PoliticsList extends StatelessWidget {
                       // Category
                       Row(
                         children: [
-                          Icon(Icons.circle, size: 6, color: subTextColor), // Dynamic Dot Color
+                          Icon(
+                            Icons.circle,
+                            size: 6,
+                            color: subTextColor,
+                          ), // Dynamic Dot Color
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -304,7 +344,8 @@ class PoliticsList extends StatelessWidget {
                           fontFamily: "Bricolage_Grotesque",
                           decoration: TextDecoration.underline,
                           color: titleColor, // Dynamic Title Color
-                          decorationColor: titleColor, // Dynamic Underline Color
+                          decorationColor:
+                              titleColor, // Dynamic Underline Color
                         ),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
@@ -326,7 +367,11 @@ class PoliticsList extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            _formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)),
+                            _formatDate(
+                              DateTime.fromMillisecondsSinceEpoch(
+                                article.createdAt,
+                              ),
+                            ),
                             style: TextStyle(
                               fontSize: textSize - 2,
                               color: subTextColor, // Dynamic Subtext Color
@@ -351,8 +396,18 @@ class PoliticsList extends StatelessWidget {
 
   static String _monthName(int month) {
     const months = [
-      'January','February','March','April','May','June',
-      'July','August','September','October','November','December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return months[month - 1];
   }

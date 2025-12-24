@@ -21,6 +21,8 @@ import '../screen/technology/technologyScreen.dart';
 import '../provider/TextSizeProvider.dart';
 
 class SearchPage extends StatefulWidget {
+  const SearchPage({super.key});
+
   @override
   _SearchPageState createState() => _SearchPageState();
 }

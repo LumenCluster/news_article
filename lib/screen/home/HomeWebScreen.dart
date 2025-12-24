@@ -33,7 +33,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HomeWebScreen extends StatefulWidget {
-  const HomeWebScreen({Key? key}) : super(key: key);
+  const HomeWebScreen({super.key});
 
   @override
   State<HomeWebScreen> createState() => _HomeWebScreenState();
@@ -54,9 +54,8 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
   final PageController _trendingPageController = PageController();
   final TextEditingController _searchController = TextEditingController();
 
-
   bool _isSearching = false;
-  int _currentTrendingPage = 0;
+  final int _currentTrendingPage = 0;
   List<SearchResult> _allArticles = [];
   List<SearchResult> _filteredArticles = [];
 
@@ -94,16 +93,21 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     ]);
 
     final all = <SearchResult>[
-      ...(results[0] as List<Trending>)
-          .map((e) => SearchResult(id: e.id, title: e.title, description: e.content)),
-      ...(results[1] as List<English>)
-          .map((e) => SearchResult(id: e.id, title: e.title, description: e.content)),
-      ...(results[2] as List<Technology>)
-          .map((e) => SearchResult(id: e.id, title: e.title, description: e.content)),
-      ...(results[3] as List<Latest>)
-          .map((e) => SearchResult(id: e.id, title: e.title, description: e.content)),
-      ...(results[4] as List<Sports>)
-          .map((e) => SearchResult(id: e.id, title: e.title, description: e.content)),
+      ...(results[0] as List<Trending>).map(
+        (e) => SearchResult(id: e.id, title: e.title, description: e.content),
+      ),
+      ...(results[1] as List<English>).map(
+        (e) => SearchResult(id: e.id, title: e.title, description: e.content),
+      ),
+      ...(results[2] as List<Technology>).map(
+        (e) => SearchResult(id: e.id, title: e.title, description: e.content),
+      ),
+      ...(results[3] as List<Latest>).map(
+        (e) => SearchResult(id: e.id, title: e.title, description: e.content),
+      ),
+      ...(results[4] as List<Sports>).map(
+        (e) => SearchResult(id: e.id, title: e.title, description: e.content),
+      ),
     ];
 
     setState(() {
@@ -116,10 +120,11 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     final query = _searchController.text.toLowerCase().trim();
     setState(() {
       _isSearching = query.isNotEmpty;
-      _filteredArticles = _allArticles.where((article) {
-        return article.title.toLowerCase().contains(query) ||
-            article.description.toLowerCase().contains(query);
-      }).toList();
+      _filteredArticles =
+          _allArticles.where((article) {
+            return article.title.toLowerCase().contains(query) ||
+                article.description.toLowerCase().contains(query);
+          }).toList();
     });
   }
 
@@ -192,17 +197,23 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                             ),
                             onSubmitted: (query) {
                               setState(() {
-                                _filteredArticles = _allArticles
-                                    .where((article) => article.title
-                                    .toLowerCase()
-                                    .contains(query.toLowerCase()))
-                                    .toList();
+                                _filteredArticles =
+                                    _allArticles
+                                        .where(
+                                          (article) => article.title
+                                              .toLowerCase()
+                                              .contains(query.toLowerCase()),
+                                        )
+                                        .toList();
                               });
                             },
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close, color: Colors.black), // 👈 black close
+                          icon: const Icon(
+                            Icons.close,
+                            color: Colors.black,
+                          ), // 👈 black close
                           onPressed: () {
                             setState(() {
                               _searchController.clear();
@@ -226,22 +237,25 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                           color: Colors.black, // 👈 dropdown text black
                           fontFamily: 'Bricolage_Grotesque',
                         ),
-                        icon: const Icon(Icons.arrow_drop_down, color: Colors.black), // 👈 black icon
+                        icon: const Icon(
+                          Icons.arrow_drop_down,
+                          color: Colors.black,
+                        ), // 👈 black icon
                         hint: const Text(
                           "Categories",
                           style: TextStyle(
                             color: Colors.black,
                             fontFamily: 'Bricolage_Grotesque',
                             fontSize: 25,
-
                           ),
                         ),
-                        items: tabs.map((tab) {
-                          return DropdownMenuItem<String>(
-                            value: tab,
-                            child: Text(tab),
-                          );
-                        }).toList(),
+                        items:
+                            tabs.map((tab) {
+                              return DropdownMenuItem<String>(
+                                value: tab,
+                                child: Text(tab),
+                              );
+                            }).toList(),
                         onChanged: (value) {
                           if (value != null) {
                             setState(() {
@@ -255,7 +269,10 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
 
                     // Search icon
                     IconButton(
-                      icon: const Icon(Icons.search, color: Colors.black), // 👈 black search
+                      icon: const Icon(
+                        Icons.search,
+                        color: Colors.black,
+                      ), // 👈 black search
                       onPressed: () {
                         setState(() {
                           _isSearching = true;
@@ -271,16 +288,12 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     );
   }
 
-
   Widget _getTabContent() {
     // If user is searching
     if (_isSearching) {
       if (_filteredArticles.isEmpty) {
         return const Center(
-          child: Text(
-            'No results found.',
-            style: TextStyle(fontSize: 16),
-          ),
+          child: Text('No results found.', style: TextStyle(fontSize: 16)),
         );
       }
 
@@ -397,7 +410,10 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                           children: [
                             Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 16,
+                              ),
                               color: Colors.white,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -422,11 +438,14 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                             children: [
                               const SizedBox(height: 24),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
                                 child: Container(
                                   color: const Color(0xFFFDFDFD),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       _buildSportsNewsHeader(),
                                       const SizedBox(height: 8),
@@ -446,8 +465,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                   // ✅ Only show footer when data is ready
                   if (_latestNewsLoaded && _sportsNewsLoaded)
                     // _buildFooter(context),
-                    Footer()
-
+                    Footer(),
                 ],
               ),
             ),
@@ -463,7 +481,6 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     _searchController.dispose();
     super.dispose();
   }
-
 
   Widget _buildSportsArticles() {
     return FutureBuilder<List<Sports>>(
@@ -513,14 +530,17 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) =>
-                            DetailWebTechPage(articleId: article.id),
+                        builder:
+                            (context) =>
+                                DetailWebTechPage(articleId: article.id),
                       ),
                     );
                   },
                   child: Container(
                     margin: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFDFDFD), // ✅ plain box
@@ -538,19 +558,23 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                             width: 120,
                             height: 120,
                             fit: BoxFit.cover,
-                            placeholder: (context, url) => const SizedBox(
-                              width: 120,
-                              height: 120,
-                              child: Center(
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            ),
-                            errorWidget: (context, url, error) => Image.asset(
-                              'assets/images/entertain.png',
-                              width: 120,
-                              height: 120,
-                              fit: BoxFit.cover,
-                            ),
+                            placeholder:
+                                (context, url) => const SizedBox(
+                                  width: 120,
+                                  height: 120,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                ),
+                            errorWidget:
+                                (context, url, error) => Image.asset(
+                                  'assets/images/entertain.png',
+                                  width: 120,
+                                  height: 120,
+                                  fit: BoxFit.cover,
+                                ),
                           ),
                         ),
 
@@ -595,8 +619,9 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                                   ),
                                   const Spacer(),
                                   Text(
-                                    DateFormat("MMM d, yyyy")
-                                        .format(article.createdAt),
+                                    DateFormat(
+                                      "MMM d, yyyy",
+                                    ).format(article.createdAt),
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: Colors.grey,
@@ -631,43 +656,29 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     );
   }
 
-
   Widget _buildLatestNewsHeader() {
     return Row(
       children: [
         const Text(
           'Latest News',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(width: 8),
-        const Expanded(
-          child: Divider(
-            thickness: 1,
-            color: Colors.grey,
-          ),
-        ),
+        const Expanded(child: Divider(thickness: 1, color: Colors.grey)),
       ],
     );
   }
-
 
   Widget _buildSportsNewsHeader() {
     return Row(
       children: [
         const Text(
           'Sports Headlines',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
       ],
     );
   }
-
 
   Widget _buildLatestArticles() {
     return FutureBuilder<List<Latest>>(
@@ -695,7 +706,7 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
 
         final articles = snapshot.data!;
         final limitedArticles =
-        articles.length > 6 ? articles.sublist(0, 6) : articles;
+            articles.length > 6 ? articles.sublist(0, 6) : articles;
 
         return Padding(
           padding: const EdgeInsets.only(
@@ -719,115 +730,122 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
               final showImageLayout = (index ~/ 2) % 2 == 0;
 
               return GestureDetector(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => DetailWebTechPage(articleId: article.id),
-                  ),
-                ),
+                onTap:
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder:
+                            (_) => DetailWebTechPage(articleId: article.id),
+                      ),
+                    ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: showImageLayout
-                  // ───────────── IMAGE CARD ─────────────
-                      ? Stack(
-                    fit: StackFit.expand,
-                    alignment: Alignment.bottomLeft,
-                    children: [
-                      CachedNetworkImage(
-                        imageUrl: article.imageUrl,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => const Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        errorWidget: (_, __, ___) => Image.asset(
-                          'assets/images/default_image.png',
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: [
-                              Colors.black.withOpacity(0.75),
-                              Colors.transparent,
+                  child:
+                      showImageLayout
+                          // ───────────── IMAGE CARD ─────────────
+                          ? Stack(
+                            fit: StackFit.expand,
+                            alignment: Alignment.bottomLeft,
+                            children: [
+                              CachedNetworkImage(
+                                imageUrl: article.imageUrl,
+                                fit: BoxFit.cover,
+                                placeholder:
+                                    (_, __) => const Center(
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                errorWidget:
+                                    (_, __, ___) => Image.asset(
+                                      'assets/images/default_image.png',
+                                      fit: BoxFit.cover,
+                                    ),
+                              ),
+                              Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter,
+                                    colors: [
+                                      Colors.black.withOpacity(0.75),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      article.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                        fontFamily: 'Bricolage_Grotesque',
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${article.author} • ${article.createdAt}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 12,
+                                        fontFamily: 'Bricolage_Grotesque',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              article.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                fontFamily: 'Bricolage_Grotesque',
-                              ),
+                          )
+                          // ───────────── TEXT-ONLY CARD ─────────────
+                          : Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFDFDFD),
+                              borderRadius: BorderRadius.circular(10),
+                              // ⛔ Removed shadow completely
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${article.author} • ${article.createdAt}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                                fontFamily: 'Bricolage_Grotesque',
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
-                  // ───────────── TEXT-ONLY CARD ─────────────
-                      : Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFDFDFD),
-                      borderRadius: BorderRadius.circular(10),
-                      // ⛔ Removed shadow completely
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          article.title,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                            fontFamily: 'Bricolage_Grotesque',
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Expanded(
-                          child: Text(
-                            article.content,
-                            maxLines: 6,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Colors.black87,
-                              fontFamily: 'Bricolage_Grotesque',
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  article.title,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                    fontFamily: 'Bricolage_Grotesque',
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Expanded(
+                                  child: Text(
+                                    article.content,
+                                    maxLines: 6,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.black87,
+                                      fontFamily: 'Bricolage_Grotesque',
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
               );
             },
@@ -1030,8 +1048,6 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
   //     ),
   //   );
   // }
-
-
 }
 
 class FooterCategory extends StatelessWidget {
@@ -1045,7 +1061,9 @@ class FooterCategory extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4), // spacing between items
+        padding: const EdgeInsets.symmetric(
+          vertical: 4,
+        ), // spacing between items
         child: Text(
           text,
           style: const TextStyle(color: Colors.white, fontSize: 13),
@@ -1054,5 +1072,3 @@ class FooterCategory extends StatelessWidget {
     );
   }
 }
-
-
