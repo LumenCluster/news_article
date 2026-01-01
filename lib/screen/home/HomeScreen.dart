@@ -32,7 +32,6 @@ import '../notification.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:home_widget/home_widget.dart'; // ✅ ADDED
 
 import '../catagory_screen.dart'; // Ensure this import exists if CategorySelector is in a separate file
 
@@ -70,6 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedCategory = '';
   bool _widgetUpdated = false; // prevents multiple widget updates
   late Future<List<Trending>> _trendingNewsFuture;
+  Future<List<Technology>>? _technologyFuture;
 
   final List<String> _labels = ['Home', 'Search', 'Download', 'Settings'];
 
@@ -81,6 +81,8 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
   bool personalizedAlerts = false;
   List<String> selectedCategories = [];
+  bool _sportsWidgetUpdated = false;
+  bool _technologyWidgetUpdated = false;
 
   @override
   void initState() {
@@ -88,25 +90,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _sportsFuture = SportsRepository().getSports();
+    _technologyFuture = TechnologyRepository().getTechnologies();
 
     _loadUserPreferences(); // ✅ LOAD SETTINGS
   }
-  // ================== ✅ ADDED FUNCTION ==================
-  Future<void> _sendTrendingToWidget(Trending article) async {
-    await HomeWidget.saveWidgetData<String>(
-      'widget_title',
-      article.title,
-    );
 
-    await HomeWidget.saveWidgetData<String>(
-      'widget_author',
-      article.author,
-    );
 
-    await HomeWidget.updateWidget(
-      iOSName: 'HomeWidget',
-    );
-  }
 
   Future<void> _loadUserPreferences() async {
     final prefs = await SharedPreferences.getInstance();
@@ -447,7 +436,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 // After Changes
+
+
+// real one
+
+
   Widget _buildTrendingNews(bool isDarkMode) {
+    // For the "trending" tag inside the image card
     final tagBgColor = isDarkMode ? Colors.grey[800] : Colors.white;
     final tagTextColor = isDarkMode ? Colors.white : Colors.black;
     final textProvider = Provider.of<TextSizeProvider>(context);
@@ -460,8 +455,83 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: EdgeInsets.all(16.0),
             child: Center(child: CircularProgressIndicator()),
           );
+
+          // ---------------------------------------------------------
+          // UPDATED SECTION: Handle No Internet / Error State
+          // ---------------------------------------------------------
         } else if (snapshot.hasError) {
-          return const SizedBox(height: 220);
+          return Container(
+            height: 220, // Fixed height to match the slider look
+            width: double.infinity,
+            margin: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              color: isDarkMode ? Colors.grey[900] : Colors.grey[200],
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: isDarkMode ? Colors.white10 : Colors.black12,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.wifi_off_rounded,
+                  size: 40,
+                  color: isDarkMode ? Colors.white60 : Colors.grey[600],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  "No Internet Connection",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: textProvider.textSize,
+                    color: isDarkMode ? Colors.white : Colors.black,
+                    fontFamily: "Bricolage_Grotesque",
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    "Go to download screen to see your downloaded articles",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: textProvider.textSize * 0.9,
+                      color: isDarkMode ? Colors.white70 : Colors.black54,
+                      fontFamily: "Bricolage_Grotesque",
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Optional: Add a button to navigate directly
+                OutlinedButton(
+                  onPressed: () {
+                    // Navigate to your Download Screen here
+                    Navigator.pushNamed(context, '/downloads');
+
+                    // Navigator.push(context, MaterialPageRoute(builder: (c) => YourDownloadPage()));
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(
+                      color: isDarkMode ? Colors.white30 : Colors.black26,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                  child: Text(
+                    "Go to Downloads",
+                    style: TextStyle(
+                      color: isDarkMode ? Colors.white : Colors.black,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+          // ---------------------------------------------------------
+          // END UPDATED SECTION
+          // ---------------------------------------------------------
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(16.0),
@@ -471,13 +541,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
         final news = snapshot.data!;
 
-        // ================== ✅ ADDED (LOGIC ONLY) ==================
-        if (!_widgetUpdated && news.isNotEmpty) {
-          _widgetUpdated = true;
-          _sendTrendingToWidget(news.first);
-        }
-        // ==========================================================
-
         return Column(
           children: [
             SizedBox(
@@ -486,7 +549,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 controller: _trendingPageController,
                 itemCount: news.length,
                 onPageChanged: (index) {
-                  setState(() => _currentTrendingPage = index);
+                  setState(() {
+                    _currentTrendingPage = index;
+                  });
                 },
                 itemBuilder: (context, index) {
                   final article = news[index];
@@ -496,7 +561,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
+                          builder:
+                              (context) =>
                               DetailTechPage(articleId: article.id),
                         ),
                       );
@@ -515,8 +581,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
-                              errorWidget: (c, u, e) =>
-                                  Image.asset('assets/images/default_image.png'),
+                              placeholder:
+                                  (context, url) => const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                              errorWidget:
+                                  (context, url, error) => Image.asset(
+                                'assets/images/default_image.png',
+                              ),
                             ),
                           ),
                           Container(
@@ -562,6 +634,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 const Spacer(),
                                 Text(
+                                  article.name,
+                                  style: TextStyle(
+                                    fontSize: textProvider.textSize,
+                                    color: Colors.white70,
+                                    fontFamily: "Bricolage_Grotesque",
+                                  ),
+                                ),
+                                Text(
                                   article.title,
                                   style: TextStyle(
                                     color: Colors.white,
@@ -572,16 +652,31 @@ class _HomeScreenState extends State<HomeScreen> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 6),
-                                Text(
-                                  DateFormat.yMMMd().format(
-                                    DateTime.fromMillisecondsSinceEpoch(
-                                      article.createdAt,
+                                Row(
+                                  mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'By ${article.author}',
+                                      style: TextStyle(
+                                        fontSize: textProvider.textSize,
+                                        color: Colors.white70,
+                                        fontFamily: "Bricolage_Grotesque",
+                                      ),
                                     ),
-                                  ),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.white70,
-                                  ),
+                                    Text(
+                                      DateFormat.yMMMd().format(
+                                        DateTime.fromMillisecondsSinceEpoch(
+                                          article.createdAt,
+                                        ),
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.white70,
+                                        fontFamily: "Bricolage_Grotesque",
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
@@ -598,6 +693,8 @@ class _HomeScreenState extends State<HomeScreen> {
               controller: _trendingPageController,
               count: news.length,
               effect: const WormEffect(
+                dotColor: Colors.grey,
+                activeDotColor: Colors.blue,
                 dotHeight: 8,
                 dotWidth: 8,
                 spacing: 6,
@@ -608,275 +705,6 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-
-
-// real one
-
-
-//   Widget _buildTrendingNews(bool isDarkMode) {
-//     // For the "trending" tag inside the image card
-//     final tagBgColor = isDarkMode ? Colors.grey[800] : Colors.white;
-//     final tagTextColor = isDarkMode ? Colors.white : Colors.black;
-//     final textProvider = Provider.of<TextSizeProvider>(context);
-//
-//     return FutureBuilder<List<Trending>>(
-//       future: _trendingNewsFuture,
-//       builder: (context, snapshot) {
-//         if (snapshot.connectionState == ConnectionState.waiting) {
-//           return const Padding(
-//             padding: EdgeInsets.all(16.0),
-//             child: Center(child: CircularProgressIndicator()),
-//           );
-//
-//           // ---------------------------------------------------------
-//           // UPDATED SECTION: Handle No Internet / Error State
-//           // ---------------------------------------------------------
-//         } else if (snapshot.hasError) {
-//           return Container(
-//             height: 220, // Fixed height to match the slider look
-//             width: double.infinity,
-//             margin: const EdgeInsets.all(16.0),
-//             decoration: BoxDecoration(
-//               color: isDarkMode ? Colors.grey[900] : Colors.grey[200],
-//               borderRadius: BorderRadius.circular(20),
-//               border: Border.all(
-//                 color: isDarkMode ? Colors.white10 : Colors.black12,
-//               ),
-//             ),
-//             child: Column(
-//               mainAxisAlignment: MainAxisAlignment.center,
-//               children: [
-//                 Icon(
-//                   Icons.wifi_off_rounded,
-//                   size: 40,
-//                   color: isDarkMode ? Colors.white60 : Colors.grey[600],
-//                 ),
-//                 const SizedBox(height: 12),
-//                 Text(
-//                   "No Internet Connection",
-//                   style: TextStyle(
-//                     fontWeight: FontWeight.bold,
-//                     fontSize: textProvider.textSize,
-//                     color: isDarkMode ? Colors.white : Colors.black,
-//                     fontFamily: "Bricolage_Grotesque",
-//                   ),
-//                 ),
-//                 const SizedBox(height: 8),
-//                 Padding(
-//                   padding: const EdgeInsets.symmetric(horizontal: 24),
-//                   child: Text(
-//                     "Go to download screen to see your downloaded articles",
-//                     textAlign: TextAlign.center,
-//                     style: TextStyle(
-//                       fontSize: textProvider.textSize * 0.9,
-//                       color: isDarkMode ? Colors.white70 : Colors.black54,
-//                       fontFamily: "Bricolage_Grotesque",
-//                     ),
-//                   ),
-//                 ),
-//                 const SizedBox(height: 12),
-//                 // Optional: Add a button to navigate directly
-//                 OutlinedButton(
-//                   onPressed: () {
-//                     // Navigate to your Download Screen here
-//                     Navigator.pushNamed(context, '/downloads');
-//
-//                     // Navigator.push(context, MaterialPageRoute(builder: (c) => YourDownloadPage()));
-//                   },
-//                   style: OutlinedButton.styleFrom(
-//                     side: BorderSide(
-//                       color: isDarkMode ? Colors.white30 : Colors.black26,
-//                     ),
-//                     shape: RoundedRectangleBorder(
-//                       borderRadius: BorderRadius.circular(20),
-//                     ),
-//                   ),
-//                   child: Text(
-//                     "Go to Downloads",
-//                     style: TextStyle(
-//                       color: isDarkMode ? Colors.white : Colors.black,
-//                     ),
-//                   ),
-//                 ),
-//               ],
-//             ),
-//           );
-//           // ---------------------------------------------------------
-//           // END UPDATED SECTION
-//           // ---------------------------------------------------------
-//         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-//           return const Padding(
-//             padding: EdgeInsets.all(16.0),
-//             child: Text('No trending news available.'),
-//           );
-//         }
-//
-//         final news = snapshot.data!;
-//
-//         return Column(
-//           children: [
-//             SizedBox(
-//               height: 220,
-//               child: PageView.builder(
-//                 controller: _trendingPageController,
-//                 itemCount: news.length,
-//                 onPageChanged: (index) {
-//                   setState(() {
-//                     _currentTrendingPage = index;
-//                   });
-//                 },
-//                 itemBuilder: (context, index) {
-//                   final article = news[index];
-//
-//                   return GestureDetector(
-//                     onTap: () {
-//                       Navigator.push(
-//                         context,
-//                         MaterialPageRoute(
-//                           builder:
-//                               (context) =>
-//                               DetailTechPage(articleId: article.id),
-//                         ),
-//                       );
-//                     },
-//                     child: Container(
-//                       margin: const EdgeInsets.only(right: 12),
-//                       decoration: BoxDecoration(
-//                         borderRadius: BorderRadius.circular(20),
-//                       ),
-//                       child: Stack(
-//                         children: [
-//                           ClipRRect(
-//                             borderRadius: BorderRadius.circular(20),
-//                             child: CachedNetworkImage(
-//                               imageUrl: article.imageUrl,
-//                               width: double.infinity,
-//                               height: double.infinity,
-//                               fit: BoxFit.cover,
-//                               placeholder:
-//                                   (context, url) => const Center(
-//                                 child: CircularProgressIndicator(),
-//                               ),
-//                               errorWidget:
-//                                   (context, url, error) => Image.asset(
-//                                 'assets/images/default_image.png',
-//                               ),
-//                             ),
-//                           ),
-//                           Container(
-//                             decoration: BoxDecoration(
-//                               borderRadius: BorderRadius.circular(20),
-//                               color: Colors.black.withOpacity(0.4),
-//                             ),
-//                           ),
-//                           Padding(
-//                             padding: const EdgeInsets.all(12.0),
-//                             child: Column(
-//                               crossAxisAlignment: CrossAxisAlignment.start,
-//                               children: [
-//                                 Container(
-//                                   padding: const EdgeInsets.symmetric(
-//                                     horizontal: 10,
-//                                     vertical: 4,
-//                                   ),
-//                                   decoration: BoxDecoration(
-//                                     color: tagBgColor,
-//                                     borderRadius: BorderRadius.circular(30),
-//                                   ),
-//                                   child: Row(
-//                                     mainAxisSize: MainAxisSize.min,
-//                                     children: [
-//                                       const Icon(
-//                                         Icons.local_fire_department,
-//                                         color: Colors.orange,
-//                                         size: 16,
-//                                       ),
-//                                       const SizedBox(width: 4),
-//                                       Text(
-//                                         'trending #${index + 1}',
-//                                         style: TextStyle(
-//                                           fontWeight: FontWeight.bold,
-//                                           fontSize: textProvider.textSize,
-//                                           fontFamily: "Bricolage_Grotesque",
-//                                           color: tagTextColor,
-//                                         ),
-//                                       ),
-//                                     ],
-//                                   ),
-//                                 ),
-//                                 const Spacer(),
-//                                 Text(
-//                                   article.name,
-//                                   style: TextStyle(
-//                                     fontSize: textProvider.textSize,
-//                                     color: Colors.white70,
-//                                     fontFamily: "Bricolage_Grotesque",
-//                                   ),
-//                                 ),
-//                                 Text(
-//                                   article.title,
-//                                   style: TextStyle(
-//                                     color: Colors.white,
-//                                     fontWeight: FontWeight.bold,
-//                                     fontSize: textProvider.textSize,
-//                                   ),
-//                                   maxLines: 2,
-//                                   overflow: TextOverflow.ellipsis,
-//                                 ),
-//                                 const SizedBox(height: 6),
-//                                 Row(
-//                                   mainAxisAlignment:
-//                                   MainAxisAlignment.spaceBetween,
-//                                   children: [
-//                                     Text(
-//                                       'By ${article.author}',
-//                                       style: TextStyle(
-//                                         fontSize: textProvider.textSize,
-//                                         color: Colors.white70,
-//                                         fontFamily: "Bricolage_Grotesque",
-//                                       ),
-//                                     ),
-//                                     Text(
-//                                       DateFormat.yMMMd().format(
-//                                         DateTime.fromMillisecondsSinceEpoch(
-//                                           article.createdAt,
-//                                         ),
-//                                       ),
-//                                       style: const TextStyle(
-//                                         fontSize: 12,
-//                                         color: Colors.white70,
-//                                         fontFamily: "Bricolage_Grotesque",
-//                                       ),
-//                                     ),
-//                                   ],
-//                                 ),
-//                               ],
-//                             ),
-//                           ),
-//                         ],
-//                       ),
-//                     ),
-//                   );
-//                 },
-//               ),
-//             ),
-//             const SizedBox(height: 10),
-//             SmoothPageIndicator(
-//               controller: _trendingPageController,
-//               count: news.length,
-//               effect: const WormEffect(
-//                 dotColor: Colors.grey,
-//                 activeDotColor: Colors.blue,
-//                 dotHeight: 8,
-//                 dotWidth: 8,
-//                 spacing: 6,
-//               ),
-//             ),
-//           ],
-//         );
-//       },
-//     );
-//   }
 
   Widget _buildNavItem(int index, bool isDarkMode) {
     final bool isSelected = _selectedIndex == index;
@@ -965,7 +793,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   'assets/images/trend.svg',
                   'Download Article',
                   () {
-                    Navigator.pushNamed(context, '/trending');
+                    Navigator.pushNamed(context, '/downloads');
                   },
                   textColor: textColor,
                   iconColor: iconColor,
@@ -1274,10 +1102,9 @@ class _CategorySelectorState extends State<CategorySelector> {
     'Politics',
     'Technology',
   ];
-
+  Future<List<Technology>>? _technologyFuture;
   Future<List<Sports>>? _sportsFuture;
   Future<List<Latest>>? _latestFuture;
-  Future<List<Technology>>? _technologyFuture;
   Future<List<Politics>>? _politicsFuture;
 
   @override
@@ -1564,6 +1391,177 @@ class _CategorySelectorState extends State<CategorySelector> {
     );
   }
 }
+class TechnologyList extends StatelessWidget {
+  final List<Technology> articles;
+  final double? textSize; // add global text size
+
+  const TechnologyList({super.key, required this.articles, this.textSize});
+
+  @override
+  Widget build(BuildContext context) {
+    final double defaultTextSize = textSize ?? 14; // fallback
+
+    return ListView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: articles.length,
+      itemBuilder: (context, index) {
+        final article = articles[index];
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailTechPage(articleId: article.id),
+              ),
+            );
+          },
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: CachedNetworkImage(
+                          imageUrl: article.imageUrl,
+                          width: 90,
+                          height: 90,
+                          fit: BoxFit.cover,
+                          placeholder:
+                              (context, url) => Container(
+                            width: 90,
+                            height: 90,
+                            color: Colors.grey.shade200,
+                            child: const Center(
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            ),
+                          ),
+                          errorWidget:
+                              (context, url, error) => Image.asset(
+                            'assets/images/entertain.png',
+                            width: 90,
+                            height: 90,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Padding(
+                                  padding: EdgeInsets.only(right: 4.0),
+                                  child: Icon(
+                                    Icons.circle,
+                                    size: 6,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    article.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: defaultTextSize - 2,
+                                      color: Colors.grey,
+                                      fontWeight: FontWeight.w500,
+                                      fontFamily: "Bricolage_Grotesque",
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              article.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: defaultTextSize + 2,
+                                fontFamily: "Bricolage_Grotesque",
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    'By ${article.author}',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: defaultTextSize - 2,
+                                      color: Colors.grey,
+                                      fontFamily: "Bricolage_Grotesque",
+                                    ),
+                                  ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  _formatDate(
+                                    DateTime.fromMillisecondsSinceEpoch(
+                                      article.createdAt,
+                                    ),
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: defaultTextSize - 2,
+                                    color: Colors.grey,
+                                    fontFamily: "Bricolage_Grotesque",
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  static String _formatDate(DateTime date) =>
+      "${_monthName(date.month)} ${date.day}, ${date.year}";
+
+  static String _monthName(int month) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return months[month - 1];
+  }
+}
+
+
 
 class SportsList extends StatelessWidget {
   final List<Sports> articles;
@@ -1611,15 +1609,15 @@ class SportsList extends StatelessWidget {
                           fit: BoxFit.cover,
                           errorBuilder:
                               (context, error, stackTrace) => Container(
-                                width: 90,
-                                height: 90,
-                                color: Colors.grey.shade200,
-                                child: const Icon(
-                                  Icons.broken_image,
-                                  color: Colors.grey,
-                                  size: 40,
-                                ),
-                              ),
+                            width: 90,
+                            height: 90,
+                            color: Colors.grey.shade200,
+                            child: const Icon(
+                              Icons.broken_image,
+                              color: Colors.grey,
+                              size: 40,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -2068,175 +2066,6 @@ class LatestList extends StatelessWidget {
   }
 }
 
-class TechnologyList extends StatelessWidget {
-  final List<Technology> articles;
-  final double? textSize; // add global text size
-
-  const TechnologyList({super.key, required this.articles, this.textSize});
-
-  @override
-  Widget build(BuildContext context) {
-    final double defaultTextSize = textSize ?? 14; // fallback
-
-    return ListView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: articles.length,
-      itemBuilder: (context, index) {
-        final article = articles[index];
-        return GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id),
-              ),
-            );
-          },
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: CachedNetworkImage(
-                          imageUrl: article.imageUrl,
-                          width: 90,
-                          height: 90,
-                          fit: BoxFit.cover,
-                          placeholder:
-                              (context, url) => Container(
-                                width: 90,
-                                height: 90,
-                                color: Colors.grey.shade200,
-                                child: const Center(
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                              ),
-                          errorWidget:
-                              (context, url, error) => Image.asset(
-                                'assets/images/entertain.png',
-                                width: 90,
-                                height: 90,
-                                fit: BoxFit.cover,
-                              ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Padding(
-                                  padding: EdgeInsets.only(right: 4.0),
-                                  child: Icon(
-                                    Icons.circle,
-                                    size: 6,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    article.name,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: defaultTextSize - 2,
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.w500,
-                                      fontFamily: "Bricolage_Grotesque",
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              article.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: defaultTextSize + 2,
-                                fontFamily: "Bricolage_Grotesque",
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    'By ${article.author}',
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: defaultTextSize - 2,
-                                      color: Colors.grey,
-                                      fontFamily: "Bricolage_Grotesque",
-                                    ),
-                                  ),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  _formatDate(
-                                    DateTime.fromMillisecondsSinceEpoch(
-                                      article.createdAt,
-                                    ),
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: defaultTextSize - 2,
-                                    color: Colors.grey,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  static String _formatDate(DateTime date) =>
-      "${_monthName(date.month)} ${date.day}, ${date.year}";
-
-  static String _monthName(int month) {
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-    return months[month - 1];
-  }
-}
 
 class ExpandedSection extends StatelessWidget {
   final Widget child;
