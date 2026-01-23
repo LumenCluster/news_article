@@ -1,8 +1,8 @@
 //
 //  AppIntent.swift
-//  crescendowiget
+//  CrescendoNewsWidget
 //
-//  Created by Farwah Mehmood on 1/21/26.
+//  Created by Farwah Mehmood on 1/23/26.
 //
 
 import WidgetKit

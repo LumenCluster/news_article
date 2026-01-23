@@ -1,15 +1,15 @@
 //
-//  crescendowigetLiveActivity.swift
-//  crescendowiget
+//  CrescendoNewsWidgetLiveActivity.swift
+//  CrescendoNewsWidget
 //
-//  Created by Farwah Mehmood on 1/21/26.
+//  Created by Farwah Mehmood on 1/23/26.
 //
 
 import ActivityKit
 import WidgetKit
 import SwiftUI
 
-struct crescendowigetAttributes: ActivityAttributes {
+struct CrescendoNewsWidgetAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
         // Dynamic stateful properties about your activity go here!
         var emoji: String
@@ -19,9 +19,9 @@ struct crescendowigetAttributes: ActivityAttributes {
     var name: String
 }
 
-struct crescendowigetLiveActivity: Widget {
+struct CrescendoNewsWidgetLiveActivity: Widget {
     var body: some WidgetConfiguration {
-        ActivityConfiguration(for: crescendowigetAttributes.self) { context in
+        ActivityConfiguration(for: CrescendoNewsWidgetAttributes.self) { context in
             // Lock screen/banner UI goes here
             VStack {
                 Text("Hello \(context.state.emoji)")
@@ -56,25 +56,25 @@ struct crescendowigetLiveActivity: Widget {
     }
 }
 
-extension crescendowigetAttributes {
-    fileprivate static var preview: crescendowigetAttributes {
-        crescendowigetAttributes(name: "World")
+extension CrescendoNewsWidgetAttributes {
+    fileprivate static var preview: CrescendoNewsWidgetAttributes {
+        CrescendoNewsWidgetAttributes(name: "World")
     }
 }
 
-extension crescendowigetAttributes.ContentState {
-    fileprivate static var smiley: crescendowigetAttributes.ContentState {
-        crescendowigetAttributes.ContentState(emoji: "😀")
+extension CrescendoNewsWidgetAttributes.ContentState {
+    fileprivate static var smiley: CrescendoNewsWidgetAttributes.ContentState {
+        CrescendoNewsWidgetAttributes.ContentState(emoji: "😀")
      }
      
-     fileprivate static var starEyes: crescendowigetAttributes.ContentState {
-         crescendowigetAttributes.ContentState(emoji: "🤩")
+     fileprivate static var starEyes: CrescendoNewsWidgetAttributes.ContentState {
+         CrescendoNewsWidgetAttributes.ContentState(emoji: "🤩")
      }
 }
 
-#Preview("Notification", as: .content, using: crescendowigetAttributes.preview) {
-   crescendowigetLiveActivity()
+#Preview("Notification", as: .content, using: CrescendoNewsWidgetAttributes.preview) {
+   CrescendoNewsWidgetLiveActivity()
 } contentStates: {
-    crescendowigetAttributes.ContentState.smiley
-    crescendowigetAttributes.ContentState.starEyes
+    CrescendoNewsWidgetAttributes.ContentState.smiley
+    CrescendoNewsWidgetAttributes.ContentState.starEyes
 }

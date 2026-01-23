@@ -13,6 +13,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 // ================= DEVICE / BACKEND =================
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 // ================= PROVIDERS =================
 import 'provider/bookmark_provider.dart';
@@ -111,7 +112,7 @@ void main() async {
   await Firebase.initializeApp();
 
   FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
-
+  saveHeadline();
   runApp(const MyApp());
 }
 
@@ -288,4 +289,10 @@ class MyApp extends StatelessWidget {
       ),
     );
   }
+}
+
+//widget work
+Future<void> saveHeadline() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString("headline", "Breaking: Flutter Widgets on iOS!");
 }

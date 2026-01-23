@@ -1,21 +1,16 @@
 //
-//  crescendowigetControl.swift
-//  crescendowiget
+//  CrescendoNewsWidgetControl.swift
+//  CrescendoNewsWidget
 //
-//  Created by Farwah Mehmood on 1/21/26.
+//  Created by Farwah Mehmood on 1/23/26.
 //
 
-#if os(iOS)
-#if canImport(WidgetKit)
-#if canImport(AppIntents)
-
-import WidgetKit
-import SwiftUI
 import AppIntents
+import SwiftUI
+import WidgetKit
 
-@available(iOSApplicationExtension 18.0, *)
-struct crescendowigetControl: ControlWidget {
-    static let kind: String = "com.news.updates.crescendo.crescendowiget"
+struct CrescendoNewsWidgetControl: ControlWidget {
+    static let kind: String = "com.news.updates.crescendo.CrescendoNewsWidget"
 
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(
@@ -35,8 +30,7 @@ struct crescendowigetControl: ControlWidget {
     }
 }
 
-@available(iOSApplicationExtension 18.0, *)
-extension crescendowigetControl {
+extension CrescendoNewsWidgetControl {
     struct Value {
         var isRunning: Bool
         var name: String
@@ -44,12 +38,12 @@ extension crescendowigetControl {
 
     struct Provider: AppIntentControlValueProvider {
         func previewValue(configuration: TimerConfiguration) -> Value {
-            crescendowigetControl.Value(isRunning: false, name: configuration.timerName)
+            CrescendoNewsWidgetControl.Value(isRunning: false, name: configuration.timerName)
         }
 
         func currentValue(configuration: TimerConfiguration) async throws -> Value {
             let isRunning = true // Check if the timer is running
-            return crescendowigetControl.Value(isRunning: isRunning, name: configuration.timerName)
+            return CrescendoNewsWidgetControl.Value(isRunning: isRunning, name: configuration.timerName)
         }
     }
 }
@@ -81,6 +75,3 @@ struct StartTimerIntent: SetValueIntent {
         return .result()
     }
 }
-#endif
-#endif
-#endif

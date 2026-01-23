@@ -1,2 +1,5 @@
+#include "Pods-Runner/Pods-Runner.debug.xcconfig"   # for Debug
+#include "Pods-Runner/Pods-Runner.release.xcconfig" # for Release
+#include "Pods-Runner/Pods-Runner.profile.xcconfig" # for Profile
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
 #include "Generated.xcconfig"
