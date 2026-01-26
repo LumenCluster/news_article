@@ -11,18 +11,22 @@ import '../provider/ThemeProvider.dart';
 import '../DownloadHelper.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen
+    extends StatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  State<SettingsScreen> createState() =>
+      _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState
+    extends State<SettingsScreen> {
   // Notification State
   bool breakingNews = false;
   bool personalizedAlerts = false;
-  String appVersion = ""; // ← APP VERSION VARIABLE
+  String appVersion =
+      ""; // ← APP VERSION VARIABLE
   // Category List
   List<String> selectedCategories = [];
   final List<String> allCategories = [
@@ -46,12 +50,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _loadStorageSize(); // ← Load offline storage on startup
   }
 
-  Future<void> _loadPreferences() async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<void>
+  _loadPreferences() async {
+    final prefs =
+        await SharedPreferences.getInstance();
     setState(() {
-      breakingNews = prefs.getBool('breakingNews') ?? false;
-      personalizedAlerts = prefs.getBool('personalizedAlerts') ?? false;
-      selectedCategories = prefs.getStringList('selectedCategories') ?? [];
+      breakingNews =
+          prefs.getBool(
+            'breakingNews',
+          ) ??
+          false;
+      personalizedAlerts =
+          prefs.getBool(
+            'personalizedAlerts',
+          ) ??
+          false;
+      selectedCategories =
+          prefs.getStringList(
+            'selectedCategories',
+          ) ??
+          [];
     });
 
     // ⭐ NEW: Call update after loading to ensure FCM is in sync with saved state
@@ -59,46 +77,77 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _updateFirebaseTopics();
   }
 
-  Future<void> _savePreferences() async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<void>
+  _savePreferences() async {
+    final prefs =
+        await SharedPreferences.getInstance();
 
-    await prefs.setBool('breakingNews', breakingNews);
-    await prefs.setBool('personalizedAlerts', personalizedAlerts);
-    await prefs.setStringList('selectedCategories', selectedCategories);
+    await prefs.setBool(
+      'breakingNews',
+      breakingNews,
+    );
+    await prefs.setBool(
+      'personalizedAlerts',
+      personalizedAlerts,
+    );
+    await prefs.setStringList(
+      'selectedCategories',
+      selectedCategories,
+    );
 
     // Update FCM topics
     await _updateFirebaseTopics();
 
     // ⭐ Handle Breaking News toggle: send/unregister token immediately
-    final deviceId = await getUniqueDeviceId();
-    final messaging = FirebaseMessaging.instance;
+    final deviceId =
+        await getUniqueDeviceId();
+    final messaging =
+        FirebaseMessaging.instance;
 
     if (breakingNews) {
-      final fcmToken = await messaging.getToken();
+      final fcmToken =
+          await messaging.getToken();
       if (fcmToken != null) {
-        registerTokenToBackend(deviceId, fcmToken);
+        registerTokenToBackend(
+          deviceId,
+          fcmToken,
+        );
       }
     } else {
       // Unsubscribe from all topics
-      for (String category in allCategories) {
-        await messaging.unsubscribeFromTopic(category.toLowerCase());
+      for (String category
+          in allCategories) {
+        await messaging
+            .unsubscribeFromTopic(
+              category.toLowerCase(),
+            );
       }
       // Optionally remove token from backend
-      registerTokenToBackend(deviceId, "");
+      registerTokenToBackend(
+        deviceId,
+        "",
+      );
     }
 
     // Notify parent screen
   }
 
   /// Subscribe/unsubscribe user to selected categories
-  Future<void> _updateFirebaseTopics() async {
-    FirebaseMessaging messaging = FirebaseMessaging.instance;
+  Future<void>
+  _updateFirebaseTopics() async {
+    FirebaseMessaging messaging =
+        FirebaseMessaging.instance;
 
-    for (String category in allCategories) {
-      String topic = category.toLowerCase();
+    for (String category
+        in allCategories) {
+      String topic =
+          category.toLowerCase();
 
       final bool shouldSubscribe =
-          personalizedAlerts && selectedCategories.contains(category);
+          personalizedAlerts &&
+          selectedCategories.contains(
+            category,
+          );
 
       // if (shouldSubscribe) {
       //   await messaging.subscribeToTopic(topic);
@@ -111,13 +160,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// Load offline storage size
-  Future<void> _loadStorageSize() async {
-    final size = await DownloadHelper.getTotalOfflineSize();
+  Future<void>
+  _loadStorageSize() async {
+    final size =
+        await DownloadHelper.getTotalOfflineSize();
     setState(() => offlineBytes = size);
   }
 
   Future<void> _loadAppVersion() async {
-    final info = await PackageInfo.fromPlatform();
+    final info =
+        await PackageInfo.fromPlatform();
 
     setState(() {
       if (Platform.isAndroid) {
@@ -141,18 +193,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textProvider = Provider.of<TextSizeProvider>(context);
-    final themeProvider = Provider.of<ThemeProvider>(context);
+    final textProvider =
+        Provider.of<TextSizeProvider>(
+          context,
+        );
+    final themeProvider =
+        Provider.of<ThemeProvider>(
+          context,
+        );
 
-    final double textSize = textProvider.textSize;
-    final bool isDark = themeProvider.isDarkMode;
+    final double textSize =
+        textProvider.textSize;
+    final bool isDark =
+        themeProvider.isDarkMode;
 
-    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
-    final Color cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-    final Color textColor = isDark ? Colors.white : Colors.black;
-    final Color subTextColor = isDark ? Colors.grey[400]! : Colors.grey;
-    final Color borderColor = isDark ? Colors.grey[800]! : Colors.grey.shade300;
-    final Color activeColor = const Color(0xFF4A90E2);
+    final Color bgColor =
+        isDark
+            ? const Color(0xFF121212)
+            : Colors.white;
+    final Color cardColor =
+        isDark
+            ? const Color(0xFF1E1E1E)
+            : Colors.white;
+    final Color textColor =
+        isDark
+            ? Colors.white
+            : Colors.black;
+    final Color subTextColor =
+        isDark
+            ? Colors.grey[400]!
+            : Colors.grey;
+    final Color borderColor =
+        isDark
+            ? Colors.grey[800]!
+            : Colors.grey.shade300;
+    final Color activeColor =
+        const Color(0xFF4A90E2);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -167,29 +243,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
             color: textColor,
           ),
         ),
-        leading: BackButton(color: textColor),
+        leading: BackButton(
+          color: textColor,
+        ),
       ),
 
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(
+          16,
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
           children: [
             // ---------------- APPEARANCE ----------------
-            sectionTitle("Appearance", textSize, textColor),
+            sectionTitle(
+              "Appearance",
+              textSize,
+              textColor,
+            ),
 
             _settingTile(
-              context: context, // ✅ Add this
+              context:
+                  context, // ✅ Add this
               title: "Dark Mode",
               subtitle: null,
               textSize: textSize,
               textColor: textColor,
-              subTextColor: subTextColor,
+              subTextColor:
+                  subTextColor,
               cardColor: cardColor,
               borderColor: borderColor,
               trailing: Switch(
-                value: themeProvider.isDarkMode,
-                onChanged: (value) => themeProvider.toggleTheme(value),
+                value:
+                    themeProvider
+                        .isDarkMode,
+                onChanged:
+                    (
+                      value,
+                    ) => themeProvider
+                        .toggleTheme(
+                          value,
+                        ),
               ),
             ),
 
@@ -355,43 +450,73 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Container(
               decoration: BoxDecoration(
                 color: cardColor,
-                border: Border.all(color: borderColor),
-                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: borderColor,
+                ),
+                borderRadius:
+                    BorderRadius.circular(
+                      16,
+                    ),
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment:
+                    CrossAxisAlignment
+                        .start,
+                mainAxisSize:
+                    MainAxisSize.min,
                 children: [
                   // 1. Header Text
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                    padding:
+                        const EdgeInsets.fromLTRB(
+                          16,
+                          16,
+                          16,
+                          4,
+                        ),
                     child: Text(
                       "Support And Legal",
                       style: TextStyle(
-                        fontSize: textSize,
-                        fontWeight: FontWeight.w600,
-                        color: textColor,
+                        fontSize:
+                            textSize,
+                        fontWeight:
+                            FontWeight
+                                .w600,
+                        color:
+                            textColor,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(
+                    height: 10,
+                  ),
 
                   // 2. Contact Support
                   ListTile(
                     // vertical: -4 is the maximum compaction for ListTile
-                    visualDensity: const VisualDensity(
-                      horizontal: 0,
-                      vertical: -4,
-                    ),
+                    visualDensity:
+                        const VisualDensity(
+                          horizontal: 0,
+                          vertical: -4,
+                        ),
                     dense: true,
-                    minVerticalPadding: 0,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    minVerticalPadding:
+                        0,
+                    contentPadding:
+                        const EdgeInsets.symmetric(
+                          horizontal:
+                              16,
+                        ),
                     title: Text(
                       "Contact Support",
                       style: TextStyle(
-                        fontSize: textSize,
-                        color: textColor,
-                        fontWeight: FontWeight.w400,
+                        fontSize:
+                            textSize,
+                        color:
+                            textColor,
+                        fontWeight:
+                            FontWeight
+                                .w400,
                       ),
                     ),
                     onTap: () {
@@ -406,33 +531,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                   // 3. Privacy Policy
                   ListTile(
-                    visualDensity: const VisualDensity(
-                      horizontal: 0,
-                      vertical: -4,
-                    ),
+                    visualDensity:
+                        const VisualDensity(
+                          horizontal: 0,
+                          vertical: -4,
+                        ),
                     dense: true,
-                    minVerticalPadding: 0,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    minVerticalPadding:
+                        0,
+                    contentPadding:
+                        const EdgeInsets.symmetric(
+                          horizontal:
+                              16,
+                        ),
                     title: Text(
                       "Privacy Policy",
                       style: TextStyle(
-                        fontSize: textSize,
-                        color: textColor,
-                        fontWeight: FontWeight.w400,
+                        fontSize:
+                            textSize,
+                        color:
+                            textColor,
+                        fontWeight:
+                            FontWeight
+                                .w400,
                       ),
                     ),
-                    onTap: _launchPrivacyPolicy,
+                    onTap:
+                        _launchPrivacyPolicy,
                   ),
 
                   // Bottom padding
-                  const SizedBox(height: 12),
+                  const SizedBox(
+                    height: 12,
+                  ),
                 ],
               ),
             ),
 
             const SizedBox(height: 20),
 
-            _appVersionCard(textSize, cardColor, borderColor, textColor),
+            _appVersionCard(
+              textSize,
+              cardColor,
+              borderColor,
+              textColor,
+            ),
 
             const SizedBox(height: 40),
           ],
@@ -451,54 +594,92 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: cardColor, // ✔ theme-based background
+          backgroundColor:
+              cardColor, // ✔ theme-based background
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius:
+                BorderRadius.circular(
+                  12,
+                ),
           ),
 
           title: Text(
             "Contact Support",
             style: TextStyle(
               fontSize: textSize + 2,
-              fontWeight: FontWeight.bold,
+              fontWeight:
+                  FontWeight.bold,
               color: textColor,
             ),
           ),
 
           content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize:
+                MainAxisSize.min,
+            crossAxisAlignment:
+                CrossAxisAlignment
+                    .start,
             children: [
               Text(
                 "If you need assistance, feel free to contact us:",
-                style: TextStyle(fontSize: textSize, color: textColor),
+                style: TextStyle(
+                  fontSize: textSize,
+                  color: textColor,
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(
+                height: 12,
+              ),
 
               // Email
               Row(
                 children: [
-                  Icon(Icons.email_outlined, size: 20, color: textColor),
-                  const SizedBox(width: 8),
+                  Icon(
+                    Icons
+                        .email_outlined,
+                    size: 20,
+                    color: textColor,
+                  ),
+                  const SizedBox(
+                    width: 8,
+                  ),
                   Expanded(
                     child: Text(
                       "lumencluster@gmail.com",
-                      style: TextStyle(fontSize: textSize, color: textColor),
+                      style: TextStyle(
+                        fontSize:
+                            textSize,
+                        color:
+                            textColor,
+                      ),
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(
+                height: 10,
+              ),
 
               // Phone
               Row(
                 children: [
-                  Icon(Icons.phone_outlined, size: 20, color: textColor),
-                  const SizedBox(width: 8),
+                  Icon(
+                    Icons
+                        .phone_outlined,
+                    size: 20,
+                    color: textColor,
+                  ),
+                  const SizedBox(
+                    width: 8,
+                  ),
                   Text(
                     "+447940935860",
-                    style: TextStyle(fontSize: textSize, color: textColor),
+                    style: TextStyle(
+                      fontSize:
+                          textSize,
+                      color: textColor,
+                    ),
                   ),
                 ],
               ),
@@ -507,10 +688,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed:
+                  () =>
+                      Navigator.of(
+                        context,
+                      ).pop(),
               child: Text(
                 "Close",
-                style: TextStyle(fontSize: textSize, color: textColor),
+                style: TextStyle(
+                  fontSize: textSize,
+                  color: textColor,
+                ),
               ),
             ),
           ],
@@ -524,15 +712,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
       'https://sites.google.com/view/crescendo-news/home',
     );
     if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
+      await launchUrl(
+        url,
+        mode:
+            LaunchMode
+                .externalApplication,
+      );
     } else {
       print('Could not launch $url');
     }
   }
 
-  Widget sectionTitle(String text, double size, Color color) {
+  Widget sectionTitle(
+    String text,
+    double size,
+    Color color,
+  ) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(
+        bottom: 12,
+      ),
       child: Text(
         text,
         style: TextStyle(
@@ -551,26 +750,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color textColor,
     Color subTextColor,
   ) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color activeColor = const Color(0xFF0075FF);
+    final bool isDark =
+        Theme.of(context).brightness ==
+        Brightness.dark;
+    final Color activeColor =
+        const Color(0xFF0075FF);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor),
+        borderRadius:
+            BorderRadius.circular(12),
+        border: Border.all(
+          color: borderColor,
+        ),
       ),
 
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
         children: [
           Text(
             "Select Topics to Follow:",
             style: TextStyle(
               fontSize: textSize,
-              fontWeight: FontWeight.w600,
+              fontWeight:
+                  FontWeight.w600,
               color: textColor,
             ),
           ),
@@ -581,38 +788,77 @@ class _SettingsScreenState extends State<SettingsScreen> {
             spacing: 8,
             runSpacing: 8,
             children:
-                allCategories.map((category) {
-                  final bool isSelected = selectedCategories.contains(category);
+                allCategories.map((
+                  category,
+                ) {
+                  final bool
+                  isSelected =
+                      selectedCategories
+                          .contains(
+                            category,
+                          );
 
                   return FilterChip(
                     label: Text(
                       category,
                       style: TextStyle(
-                        fontSize: textSize - 2,
-                        color: isSelected ? Colors.white : textColor,
+                        fontSize:
+                            textSize -
+                            2,
+                        color:
+                            isSelected
+                                ? Colors
+                                    .white
+                                : textColor,
                         fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.normal,
+                            isSelected
+                                ? FontWeight
+                                    .bold
+                                : FontWeight
+                                    .normal,
                       ),
                     ),
-                    selected: isSelected,
-                    selectedColor: activeColor,
+                    selected:
+                        isSelected,
+                    selectedColor:
+                        activeColor,
                     backgroundColor:
-                        isDark ? Colors.grey[800] : Colors.grey[200],
-                    checkmarkColor: Colors.white,
+                        isDark
+                            ? Colors
+                                .grey[800]
+                            : Colors
+                                .grey[200],
+                    checkmarkColor:
+                        Colors.white,
 
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius:
+                          BorderRadius.circular(
+                            20,
+                          ),
                       side: BorderSide(
-                        color: isSelected ? Colors.transparent : borderColor,
+                        color:
+                            isSelected
+                                ? Colors
+                                    .transparent
+                                : borderColor,
                       ),
                     ),
 
-                    onSelected: (bool selected) {
+                    onSelected: (
+                      bool selected,
+                    ) {
                       setState(() {
                         if (selected) {
-                          selectedCategories.add(category);
+                          selectedCategories
+                              .add(
+                                category,
+                              );
                         } else {
-                          selectedCategories.remove(category);
+                          selectedCategories
+                              .remove(
+                                category,
+                              );
                         }
                       });
 
@@ -638,23 +884,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required Color subTextColor,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding:
+          const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor),
+        borderRadius:
+            BorderRadius.circular(12),
+        border: Border.all(
+          color: borderColor,
+        ),
       ),
       child: Row(
         children: [
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+                  CrossAxisAlignment
+                      .start,
               children: [
                 Text(
                   title,
                   style: TextStyle(
                     fontSize: textSize,
-                    fontWeight: FontWeight.w500,
+                    fontWeight:
+                        FontWeight.w500,
                     color: textColor,
                   ),
                 ),
@@ -662,8 +918,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: textSize - 2,
-                      color: subTextColor,
+                      fontSize:
+                          textSize - 2,
+                      color:
+                          subTextColor,
                     ),
                   ),
               ],
@@ -674,11 +932,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (trailing is Switch)
             Switch(
               value: trailing.value,
-              onChanged: trailing.onChanged,
-              activeThumbColor: const Color(0xFF0075FF), // thumb color
-              activeTrackColor: const Color(
-                0xFF0075FF,
-              ).withOpacity(0.4), // track color
+              onChanged:
+                  trailing.onChanged,
+              //activeThumbColor: const Color(0xFF0075FF), // thumb color
+              activeTrackColor:
+                  const Color(
+                    0xFF0075FF,
+                  ).withOpacity(
+                    0.4,
+                  ), // track color
             )
           else
             trailing,
@@ -694,42 +956,81 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color borderColor,
     Color textColor,
     Color subTextColor,
-    bool isDark, // pass the current theme
+    bool
+    isDark, // pass the current theme
   ) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      padding:
+          const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 18,
+          ),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor),
+        borderRadius:
+            BorderRadius.circular(12),
+        border: Border.all(
+          color: borderColor,
+        ),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              Text("A", style: TextStyle(fontSize: 12, color: textColor)),
+              Text(
+                "A",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: textColor,
+                ),
+              ),
               const Spacer(),
-              Text("A", style: TextStyle(fontSize: 20, color: textColor)),
+              Text(
+                "A",
+                style: TextStyle(
+                  fontSize: 20,
+                  color: textColor,
+                ),
+              ),
             ],
           ),
           SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: isDark ? Colors.white : Colors.black,
-              inactiveTrackColor: (isDark ? Colors.white54 : Colors.black26),
-              thumbColor: isDark ? Colors.white : Colors.black,
-              overlayColor: (isDark ? Colors.white12 : Colors.black12),
+            data: SliderTheme.of(
+              context,
+            ).copyWith(
+              activeTrackColor:
+                  isDark
+                      ? Colors.white
+                      : Colors.black,
+              inactiveTrackColor:
+                  (isDark
+                      ? Colors.white54
+                      : Colors.black26),
+              thumbColor:
+                  isDark
+                      ? Colors.white
+                      : Colors.black,
+              overlayColor:
+                  (isDark
+                      ? Colors.white12
+                      : Colors.black12),
               trackHeight: 4,
             ),
             child: Slider(
               value: textSize,
               min: 12,
               max: 23,
-              onChanged: (v) => provider.updateSize(v),
+              onChanged:
+                  (v) => provider
+                      .updateSize(v),
             ),
           ),
           Text(
             "Current Size : ${textSize.toInt()}px",
-            style: TextStyle(fontSize: 11, color: subTextColor),
+            style: TextStyle(
+              fontSize: 11,
+              color: subTextColor,
+            ),
           ),
         ],
       ),
@@ -747,24 +1048,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor),
+        borderRadius:
+            BorderRadius.circular(12),
+        border: Border.all(
+          color: borderColor,
+        ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
         children: [
           // Title
           LayoutBuilder(
-            builder: (context, constraints) {
+            builder: (
+              context,
+              constraints,
+            ) {
               return Text(
                 "Offline Data",
                 style: TextStyle(
                   fontSize: textSize,
-                  fontWeight: FontWeight.bold,
+                  fontWeight:
+                      FontWeight.bold,
                   color: textColor,
                 ),
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                overflow:
+                    TextOverflow
+                        .ellipsis,
               );
             },
           ),
@@ -772,14 +1083,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           // Storage Info
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment:
+                MainAxisAlignment
+                    .spaceBetween,
             children: [
               Flexible(
                 child: Text(
                   "Storage Used",
-                  style: TextStyle(fontSize: textSize - 1, color: subTextColor),
+                  style: TextStyle(
+                    fontSize:
+                        textSize - 1,
+                    color: subTextColor,
+                  ),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  overflow:
+                      TextOverflow
+                          .ellipsis,
                 ),
               ),
               Flexible(
@@ -787,12 +1106,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   "${formatBytes(offlineBytes)} / 5 GB",
                   style: TextStyle(
                     fontSize: textSize,
-                    fontWeight: FontWeight.w600,
+                    fontWeight:
+                        FontWeight.w600,
                     color: textColor,
                   ),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
+                  overflow:
+                      TextOverflow
+                          .ellipsis,
+                  textAlign:
+                      TextAlign.right,
                 ),
               ),
             ],
@@ -813,26 +1136,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding:
+                  const EdgeInsets.symmetric(
+                    vertical: 12,
+                  ),
               decoration: BoxDecoration(
-                color: const Color(0xFFE54848),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(
+                  0xFFE54848,
+                ),
+                borderRadius:
+                    BorderRadius.circular(
+                      8,
+                    ),
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment:
+                    MainAxisAlignment
+                        .center,
                 children: [
-                  const Icon(Icons.delete, color: Colors.white, size: 18),
-                  const SizedBox(width: 6),
+                  const Icon(
+                    Icons.delete,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                  const SizedBox(
+                    width: 6,
+                  ),
                   Flexible(
                     child: Text(
                       "Clear Saved Data",
                       style: TextStyle(
-                        fontSize: textSize,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
+                        fontSize:
+                            textSize,
+                        color:
+                            Colors
+                                .white,
+                        fontWeight:
+                            FontWeight
+                                .w600,
                       ),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      overflow:
+                          TextOverflow
+                              .ellipsis,
                     ),
                   ),
                 ],
@@ -852,23 +1198,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color cardColor,
     int offlineBytes,
   ) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final bool isDark =
+        Theme.of(context).brightness ==
+        Brightness.dark;
 
     return showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF1E1E1E) : cardColor,
+          backgroundColor:
+              isDark
+                  ? const Color(
+                    0xFF1E1E1E,
+                  )
+                  : cardColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius:
+                BorderRadius.circular(
+                  12,
+                ),
           ),
 
           title: Text(
             "Clear Saved Content?",
             style: TextStyle(
               fontSize: textSize + 2,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : textColor,
+              fontWeight:
+                  FontWeight.w600,
+              color:
+                  isDark
+                      ? Colors.white
+                      : textColor,
             ),
           ),
 
@@ -877,19 +1237,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
             "You can always re-download content later.",
             style: TextStyle(
               fontSize: textSize,
-              color: isDark ? Colors.white70 : subTextColor,
+              color:
+                  isDark
+                      ? Colors.white70
+                      : subTextColor,
             ),
           ),
 
           actions: [
             // Cancel Button
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed:
+                  () =>
+                      Navigator.of(
+                        context,
+                      ).pop(),
               child: Text(
                 "Cancel",
                 style: TextStyle(
                   fontSize: textSize,
-                  color: isDark ? Colors.white : textColor,
+                  color:
+                      isDark
+                          ? Colors.white
+                          : textColor,
                 ),
               ),
             ),
@@ -898,17 +1268,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor:
-                    isDark ? const Color(0xFF0A84FF) : const Color(0xFF007BFF),
+                    isDark
+                        ? const Color(
+                          0xFF0A84FF,
+                        )
+                        : const Color(
+                          0xFF007BFF,
+                        ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius:
+                      BorderRadius.circular(
+                        8,
+                      ),
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 10,
-                ),
+                padding:
+                    const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
               ),
               onPressed: () async {
-                Navigator.of(context).pop();
+                Navigator.of(
+                  context,
+                ).pop();
 
                 await DownloadHelper.clearAllDownloads();
                 await _loadStorageSize();
@@ -918,7 +1300,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: TextStyle(
                   fontSize: textSize,
                   color: Colors.white,
-                  fontWeight: FontWeight.bold,
+                  fontWeight:
+                      FontWeight.bold,
                 ),
               ),
             ),
@@ -938,20 +1321,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }) {
     return InkWell(
       onTap: onTap, // ✔ Now tap works
-      borderRadius: BorderRadius.circular(12),
+      borderRadius:
+          BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        margin: const EdgeInsets.only(bottom: 10),
+        padding:
+            const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+        margin: const EdgeInsets.only(
+          bottom: 10,
+        ),
         decoration: BoxDecoration(
           color: cardColor,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: borderColor),
+          borderRadius:
+              BorderRadius.circular(12),
+          border: Border.all(
+            color: borderColor,
+          ),
         ),
         child: Row(
           children: [
-            Text(text, style: TextStyle(fontSize: textSize, color: textColor)),
+            Text(
+              text,
+              style: TextStyle(
+                fontSize: textSize,
+                color: textColor,
+              ),
+            ),
             const Spacer(),
-            Icon(Icons.arrow_forward_ios, size: 12, color: textColor),
+            Icon(
+              Icons.arrow_forward_ios,
+              size: 12,
+              color: textColor,
+            ),
           ],
         ),
       ),
@@ -965,24 +1368,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color textColor,
   ) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+      padding:
+          const EdgeInsets.symmetric(
+            vertical: 14,
+            horizontal: 16,
+          ),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor),
+        borderRadius:
+            BorderRadius.circular(12),
+        border: Border.all(
+          color: borderColor,
+        ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment:
+            MainAxisAlignment
+                .spaceBetween,
         children: [
           Text(
             "App Version",
-            style: TextStyle(fontSize: textSize, color: textColor),
+            style: TextStyle(
+              fontSize: textSize,
+              color: textColor,
+            ),
           ),
 
           // Show "Loading..." until version is loaded
           Text(
-            appVersion.isEmpty ? "Loading..." : appVersion,
-            style: TextStyle(fontSize: textSize, color: textColor),
+            appVersion.isEmpty
+                ? "Loading..."
+                : appVersion,
+            style: TextStyle(
+              fontSize: textSize,
+              color: textColor,
+            ),
           ),
         ],
       ),
