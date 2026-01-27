@@ -53,34 +53,35 @@ struct Provider: TimelineProvider {
     }
 }
 
-// MARK: - Widget View
 struct CrescendoNewsWidgetEntryView: View {
     var entry: Provider.Entry
 
     var body: some View {
         ZStack {
-            Color.white
+            Color.black
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 6) {
 
-                // MARK: - Header
+                // Header
                 HStack {
                     Text("Breaking News")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundColor(.red)
 
                     Spacer()
 
                     Text("CRESCENDO")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundColor(.black)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundColor(.white)
                 }
 
-                // MARK: - Articles
+                // Articles
                 if entry.articles.isEmpty {
+
                     Text("No trending news")
-                    .font(.system(size: 13))
+                    .font(.system(size: 11))
                     .foregroundColor(.gray)
+
                 } else {
 
                     let topArticles = Array(entry.articles.prefix(2))
@@ -88,21 +89,24 @@ struct CrescendoNewsWidgetEntryView: View {
                     ForEach(topArticles.indices, id: \.self) { index in
                         let article = topArticles[index]
 
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: 2) {
 
                             Text(article["title"] as? String ?? "")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(.black)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.white)
                             .lineLimit(2)
 
-                            Divider()
+                            if index != topArticles.count - 1 {
+                                Divider()
+                                .background(Color.white.opacity(0.2))
+                            }
                         }
                     }
                 }
 
-                Spacer()
+                Spacer(minLength: 0)
             }
-            .padding(12)
+            .padding(8)   // Reduced side spacing
         }
     }
 }
