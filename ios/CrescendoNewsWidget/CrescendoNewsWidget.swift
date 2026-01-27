@@ -1,55 +1,96 @@
 import WidgetKit
 import SwiftUI
 
+// MARK: - Timeline Entry
 struct NewsEntry: TimelineEntry {
     let date: Date
-    let headline: String
+    let articles: [[String: Any]]
 }
 
+// MARK: - Provider
 struct Provider: TimelineProvider {
+
     func placeholder(in context: Context) -> NewsEntry {
-        NewsEntry(date: Date(), headline: "Loading...")
+        NewsEntry(date: Date(), articles: sampleArticles())
     }
 
     func getSnapshot(in context: Context, completion: @escaping (NewsEntry) -> ()) {
-        let entry = NewsEntry(date: Date(), headline: loadHeadline())
-        completion(entry)
+        completion(
+            NewsEntry(
+                date: Date(),
+                articles: loadArticles()
+            )
+        )
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NewsEntry>) -> ()) {
-        let entry = NewsEntry(date: Date(), headline: loadHeadline())
-        let timeline = Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(60)))
+        let entry = NewsEntry(
+            date: Date(),
+            articles: loadArticles()
+        )
+
+        // Refresh every 5 minutes (Apple-safe)
+        let timeline = Timeline(
+            entries: [entry],
+            policy: .after(Date().addingTimeInterval(300))
+        )
+
         completion(timeline)
     }
 
-    private func loadHeadline() -> String {
+    // MARK: - Load from App Group
+    private func loadArticles() -> [[String: Any]] {
         let defaults = UserDefaults(suiteName: "group.com.news.crescendowidget")
-        return defaults?.string(forKey: "headline") ?? "No news yet"
+        return defaults?.array(forKey: "trending_articles") as? [[String: Any]] ?? []
+    }
+
+    // MARK: - Placeholder data
+    private func sampleArticles() -> [[String: Any]] {
+        [
+            ["title": "Top Trending News", "author": "Crescendo"],
+            ["title": "Latest Updates from Around the World", "author": "Crescendo"]
+        ]
     }
 }
 
-struct CrescendoNewsWidgetEntryView : View {
+// MARK: - Widget View
+struct CrescendoNewsWidgetEntryView: View {
     var entry: Provider.Entry
 
     var body: some View {
         ZStack {
             Color.purple
-            VStack {
+
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Crescendo News")
-                    .font(.headline)
-                    .foregroundColor(.white)
-                Text(entry.headline)
-                    .font(.body)
-                    .foregroundColor(.white)
-                    .multilineTextAlignment(.center)
+                .font(.headline)
+                .foregroundColor(.white)
+
+                if entry.articles.isEmpty {
+                    Text("No trending news yet")
+                    .font(.subheadline)
+                    .foregroundColor(.white.opacity(0.8))
+                } else {
+                    ForEach(entry.articles.prefix(2), id: \.self) { article in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(article["title"] as? String ?? "")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundColor(.white)
+                            .lineLimit(2)
+
+                            Text(article["author"] as? String ?? "")
+                            .font(.system(size: 12))
+                            .foregroundColor(.white.opacity(0.7))
+                        }
+                    }
+                }
             }
             .padding()
         }
     }
 }
 
-
-
+// MARK: - Widget Configuration
 struct CrescendoNewsWidget: Widget {
     let kind: String = "CrescendoNewsWidget"
 
@@ -58,7 +99,7 @@ struct CrescendoNewsWidget: Widget {
             CrescendoNewsWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Crescendo News")
-        .description("Shows the latest headline from the app.")
+        .description("Shows the top trending news articles.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

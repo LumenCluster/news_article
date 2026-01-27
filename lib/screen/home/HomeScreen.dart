@@ -12,6 +12,7 @@ import '../../../model/trending.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+import '../../MethodChannel.dart';
 import '../../model/SportsModel.dart';
 import '../../model/latest.dart';
 import '../../model/politics.dart';
@@ -64,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<List<Trending>> _trendingNewsFuture;
   Future<List<Technology>>? _technologyFuture;
 
-  final List<String> _labels = ['Home', 'Search', 'Download', 'Settings'];
+  final List<String> _labels = ['Home', 'Search', 'ForYou', 'Settings'];
 
   final List<String> _iconPaths = [
     'assets/images/home.svg',
@@ -84,6 +85,12 @@ class _HomeScreenState extends State<HomeScreen> {
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _sportsFuture = SportsRepository().getSports();
     _technologyFuture = TechnologyRepository().getTechnologies();
+
+    _trendingNewsFuture.then((news) {
+      if (news.isNotEmpty) {
+        _updateTrendingWidget(news);
+      }
+    });
 
     _loadUserPreferences(); // ✅ LOAD SETTINGS
   }
@@ -426,12 +433,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-  // After Changes
 
-  // real one
 
   Widget _buildTrendingNews(bool isDarkMode) {
-    // For the "trending" tag inside the image card
     final tagBgColor = isDarkMode ? Colors.grey[800] : Colors.white;
     final tagTextColor = isDarkMode ? Colors.white : Colors.black;
     final textProvider = Provider.of<TextSizeProvider>(context);
@@ -439,18 +443,18 @@ class _HomeScreenState extends State<HomeScreen> {
     return FutureBuilder<List<Trending>>(
       future: _trendingNewsFuture,
       builder: (context, snapshot) {
+        // ---------------- LOADING ----------------
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Padding(
             padding: EdgeInsets.all(16.0),
             child: Center(child: CircularProgressIndicator()),
           );
+        }
 
-          // ---------------------------------------------------------
-          // UPDATED SECTION: Handle No Internet / Error State
-          // ---------------------------------------------------------
-        } else if (snapshot.hasError) {
+        // ---------------- ERROR / NO INTERNET ----------------
+        if (snapshot.hasError) {
           return Container(
-            height: 220, // Fixed height to match the slider look
+            height: 220,
             width: double.infinity,
             margin: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
@@ -492,44 +496,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Optional: Add a button to navigate directly
                 OutlinedButton(
                   onPressed: () {
-                    // Navigate to your Download Screen here
                     Navigator.pushNamed(context, '/downloads');
-
-                    // Navigator.push(context, MaterialPageRoute(builder: (c) => YourDownloadPage()));
                   },
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(
-                      color: isDarkMode ? Colors.white30 : Colors.black26,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
-                  child: Text(
-                    "Go to Downloads",
-                    style: TextStyle(
-                      color: isDarkMode ? Colors.white : Colors.black,
-                    ),
-                  ),
+                  child: const Text("Go to Downloads"),
                 ),
               ],
             ),
           );
-          // ---------------------------------------------------------
-          // END UPDATED SECTION
-          // ---------------------------------------------------------
-        } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+        }
+
+        // ---------------- EMPTY ----------------
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(16.0),
             child: Text('No trending news available.'),
           );
         }
 
-        final news = snapshot.data!;
+        final List<Trending> news = snapshot.data!;
 
+        // ---------------- UPDATE iOS WIDGET (ONCE) ----------------
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _updateTrendingWidget(news);
+        });
+
+        // ---------------- UI ----------------
         return Column(
           children: [
             SizedBox(
@@ -550,9 +543,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder:
-                              (context) =>
-                                  DetailTechPage(articleId: article.id),
+                          builder: (_) =>
+                              DetailTechPage(articleId: article.id),
                         ),
                       );
                     },
@@ -570,14 +562,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
-                              placeholder:
-                                  (context, url) => const Center(
-                                    child: CircularProgressIndicator(),
-                                  ),
-                              errorWidget:
-                                  (context, url, error) => Image.asset(
-                                    'assets/images/default_image.png',
-                                  ),
+                              placeholder: (_, __) => const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                              errorWidget: (_, __, ___) =>
+                                  Image.asset('assets/images/default_image.png'),
                             ),
                           ),
                           Container(
@@ -614,7 +603,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: textProvider.textSize,
-                                          fontFamily: "Bricolage_Grotesque",
+                                          fontFamily:
+                                          "Bricolage_Grotesque",
                                           color: tagTextColor,
                                         ),
                                       ),
@@ -627,7 +617,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   style: TextStyle(
                                     fontSize: textProvider.textSize,
                                     color: Colors.white70,
-                                    fontFamily: "Bricolage_Grotesque",
+                                    fontFamily:
+                                    "Bricolage_Grotesque",
                                   ),
                                 ),
                                 Text(
@@ -643,14 +634,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const SizedBox(height: 6),
                                 Row(
                                   mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                  MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'By ${article.author}',
                                       style: TextStyle(
                                         fontSize: textProvider.textSize,
                                         color: Colors.white70,
-                                        fontFamily: "Bricolage_Grotesque",
+                                        fontFamily:
+                                        "Bricolage_Grotesque",
                                       ),
                                     ),
                                     Text(
@@ -662,7 +654,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       style: const TextStyle(
                                         fontSize: 12,
                                         color: Colors.white70,
-                                        fontFamily: "Bricolage_Grotesque",
+                                        fontFamily:
+                                        "Bricolage_Grotesque",
                                       ),
                                     ),
                                   ],
@@ -693,6 +686,28 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
     );
+  }
+
+
+  Future<void> _updateTrendingWidget(List<Trending> news) async {
+    if (news.length < 2) return;
+
+    final widgetArticles = news.take(2).map((article) {
+      return {
+        "id": article.id,
+        "title": article.title,
+        "author": article.author,
+      };
+    }).toList();
+
+    try {
+      await widgetChannel.invokeMethod(
+        'updateTrendingWidget',
+        widgetArticles,
+      );
+    } catch (e) {
+      debugPrint("Widget update failed: $e");
+    }
   }
 
   Widget _buildNavItem(int index, bool isDarkMode) {

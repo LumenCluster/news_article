@@ -112,7 +112,6 @@ void main() async {
   await Firebase.initializeApp();
 
   FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
-  saveHeadline();
   runApp(const MyApp());
 }
 

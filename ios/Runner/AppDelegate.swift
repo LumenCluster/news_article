@@ -3,48 +3,89 @@ import Flutter
 import FirebaseCore
 import FirebaseMessaging
 import UserNotifications
+import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, MessagingDelegate {
 
-  override func application(
+    override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-   
-    FirebaseConfiguration.shared.setLoggerLevel(.debug)
-    FirebaseApp.configure()
-    print("🔥 Firebase Configured")
-  
-    // Set delegates
-    UNUserNotificationCenter.current().delegate = self
-    Messaging.messaging().delegate = self
+    ) -> Bool {
 
-   
-    // Register for APNs
-    application.registerForRemoteNotifications()
+        // ---------------- FIREBASE ----------------
+        FirebaseConfiguration.shared.setLoggerLevel(.debug)
+        FirebaseApp.configure()
+        print("🔥 Firebase Configured")
 
-    GeneratedPluginRegistrant.register(with: self)
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
+        // ---------------- NOTIFICATION DELEGATES ----------------
+        UNUserNotificationCenter.current().delegate = self
+        Messaging.messaging().delegate = self
 
-  // MARK: - APNs Token
-  override func application(_ application: UIApplication,
-                            didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-      print("📡 APNs token received")
-      Messaging.messaging().apnsToken = deviceToken
-      super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
-  }
+        // Register for APNs
+        application.registerForRemoteNotifications()
 
-  // MARK: - FCM Token
-  func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-      print("🔥 FCM Token: \(fcmToken ?? "")")
-  }
+        // ---------------- FLUTTER METHOD CHANNEL (WIDGET) ----------------
+        if let controller = window?.rootViewController as? FlutterViewController {
 
- override func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                     willPresent notification: UNNotification,
-                                     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-    completionHandler([.alert, .sound, .badge])
-}
+            let widgetChannel = FlutterMethodChannel(
+                name: "news_widget",
+                binaryMessenger: controller.binaryMessenger
+            )
 
+            widgetChannel.setMethodCallHandler { call, result in
+
+                // -------- UPDATE TRENDING WIDGET --------
+                if call.method == "updateTrendingWidget" {
+
+                    guard let articles = call.arguments as? [[String: Any]] else {
+                        result(false)
+                        return
+                    }
+
+                    // Save to App Group
+                    let defaults = UserDefaults(suiteName: "group.com.news.crescendowidget")
+                    defaults?.set(articles, forKey: "trending_articles")
+
+                    // Refresh widget
+                    WidgetCenter.shared.reloadAllTimelines()
+
+                    result(true)
+                } else {
+                    result(FlutterMethodNotImplemented)
+                }
+            }
+        }
+
+        GeneratedPluginRegistrant.register(with: self)
+        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+
+    // ---------------- APNs TOKEN ----------------
+    override func application(
+    _ application: UIApplication,
+    didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+    ) {
+        print("📡 APNs token received")
+        Messaging.messaging().apnsToken = deviceToken
+        super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
+    }
+
+    // ---------------- FCM TOKEN ----------------
+    func messaging(
+    _ messaging: Messaging,
+    didReceiveRegistrationToken fcmToken: String?
+    ) {
+        print("🔥 FCM Token: \(fcmToken ?? "")")
+    }
+
+    // ---------------- FOREGROUND NOTIFICATIONS ----------------
+    override func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    willPresent notification: UNNotification,
+    withCompletionHandler completionHandler:
+    @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.alert, .sound, .badge])
+    }
 }
