@@ -12,28 +12,21 @@ import '../../../model/trending.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import '../../main.dart';
 import '../../model/SportsModel.dart';
-import '../../model/detail_technology.dart';
 import '../../model/latest.dart';
 import '../../model/politics.dart';
 import '../../provider/TextSizeProvider.dart';
 import '../../provider/ThemeProvider.dart';
 import '../../repository/SportsRepository.dart';
 import '../../repository/politics_repository.dart';
-import '../DownloadScreen.dart';
 import '../ForYouScreen.dart';
 import '../settings_screen.dart';
 import '../world/TrendingScreen.dart';
-import '../bookmark.dart';
 import '../detail/detailScreen.dart';
 import '../English/englishScreen.dart';
 import '../notification.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-import '../catagory_screen.dart'; // Ensure this import exists if CategorySelector is in a separate file
+// Ensure this import exists if CategorySelector is in a separate file
 
 void main() {
   runApp(MyApp());
@@ -67,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool showSports = false;
   late Future<List<Sports>> _sportsFuture;
   String selectedCategory = '';
-  bool _widgetUpdated = false; // prevents multiple widget updates
+  final bool _widgetUpdated = false; // prevents multiple widget updates
   late Future<List<Trending>> _trendingNewsFuture;
   Future<List<Technology>>? _technologyFuture;
 
@@ -81,8 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
   bool personalizedAlerts = false;
   List<String> selectedCategories = [];
-  bool _sportsWidgetUpdated = false;
-  bool _technologyWidgetUpdated = false;
+  final bool _sportsWidgetUpdated = false;
+  final bool _technologyWidgetUpdated = false;
 
   @override
   void initState() {
@@ -94,8 +87,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     _loadUserPreferences(); // ✅ LOAD SETTINGS
   }
-
-
 
   Future<void> _loadUserPreferences() async {
     final prefs = await SharedPreferences.getInstance();
@@ -435,11 +426,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-// After Changes
+  // After Changes
 
-
-// real one
-
+  // real one
 
   Widget _buildTrendingNews(bool isDarkMode) {
     // For the "trending" tag inside the image card
@@ -563,7 +552,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         MaterialPageRoute(
                           builder:
                               (context) =>
-                              DetailTechPage(articleId: article.id),
+                                  DetailTechPage(articleId: article.id),
                         ),
                       );
                     },
@@ -583,12 +572,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               fit: BoxFit.cover,
                               placeholder:
                                   (context, url) => const Center(
-                                child: CircularProgressIndicator(),
-                              ),
+                                    child: CircularProgressIndicator(),
+                                  ),
                               errorWidget:
                                   (context, url, error) => Image.asset(
-                                'assets/images/default_image.png',
-                              ),
+                                    'assets/images/default_image.png',
+                                  ),
                             ),
                           ),
                           Container(
@@ -654,7 +643,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const SizedBox(height: 6),
                                 Row(
                                   mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'By ${article.author}',
@@ -971,7 +960,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
 
   Widget _buildLiteratureCard() {
     final textProvider = Provider.of<TextSizeProvider>(context);
@@ -1391,6 +1379,7 @@ class _CategorySelectorState extends State<CategorySelector> {
     );
   }
 }
+
 class TechnologyList extends StatelessWidget {
   final List<Technology> articles;
   final double? textSize; // add global text size
@@ -1436,22 +1425,22 @@ class TechnologyList extends StatelessWidget {
                           fit: BoxFit.cover,
                           placeholder:
                               (context, url) => Container(
-                            width: 90,
-                            height: 90,
-                            color: Colors.grey.shade200,
-                            child: const Center(
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
+                                width: 90,
+                                height: 90,
+                                color: Colors.grey.shade200,
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
                           errorWidget:
                               (context, url, error) => Image.asset(
-                            'assets/images/entertain.png',
-                            width: 90,
-                            height: 90,
-                            fit: BoxFit.cover,
-                          ),
+                                'assets/images/entertain.png',
+                                width: 90,
+                                height: 90,
+                                fit: BoxFit.cover,
+                              ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1561,8 +1550,6 @@ class TechnologyList extends StatelessWidget {
   }
 }
 
-
-
 class SportsList extends StatelessWidget {
   final List<Sports> articles;
   final double? textSize; // global text size
@@ -1609,15 +1596,15 @@ class SportsList extends StatelessWidget {
                           fit: BoxFit.cover,
                           errorBuilder:
                               (context, error, stackTrace) => Container(
-                            width: 90,
-                            height: 90,
-                            color: Colors.grey.shade200,
-                            child: const Icon(
-                              Icons.broken_image,
-                              color: Colors.grey,
-                              size: 40,
-                            ),
-                          ),
+                                width: 90,
+                                height: 90,
+                                color: Colors.grey.shade200,
+                                child: const Icon(
+                                  Icons.broken_image,
+                                  color: Colors.grey,
+                                  size: 40,
+                                ),
+                              ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -2065,7 +2052,6 @@ class LatestList extends StatelessWidget {
     return months[month - 1];
   }
 }
-
 
 class ExpandedSection extends StatelessWidget {
   final Widget child;

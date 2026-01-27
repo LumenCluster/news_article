@@ -9,7 +9,6 @@ import '../provider/ThemeProvider.dart';
 
 import 'package:article_news/screen/English/englishScreen.dart';
 import 'package:article_news/screen/entertainment/entertainmentScreen.dart';
-import 'package:article_news/screen/latestScreen.dart';
 import 'package:article_news/screen/politicsScreen.dart';
 import 'package:article_news/screen/sportsWebScreen/sportsScreen.dart';
 import 'package:article_news/screen/technology/technologyScreen.dart';

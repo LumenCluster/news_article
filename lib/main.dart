@@ -4,7 +4,6 @@ import 'dart:io' show Platform;
 import 'package:article_news/screen/notification.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 // ================= FIREBASE =================
 import 'package:firebase_core/firebase_core.dart';
@@ -14,6 +13,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 // ================= DEVICE / BACKEND =================
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 // ================= PROVIDERS =================
 import 'provider/bookmark_provider.dart';
@@ -42,7 +42,6 @@ import 'screen/detail/detailScreen.dart';
 import 'screen/detail/detailWebScreen.dart';
 
 // ================= CATEGORY SCREENS =================
-import 'screen/world/TrendingScreen.dart';
 import 'screen/world/TrendingWebScreen.dart';
 import 'screen/travel/TravelScreen.dart';
 import 'screen/travel/travelWebScreen.dart';
@@ -63,19 +62,19 @@ import 'politicsWebScreen.dart';
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-FlutterLocalNotificationsPlugin();
+    FlutterLocalNotificationsPlugin();
 
 const String kAndroidChannelId = 'my_channel';
 const String kAndroidChannelName = 'App Notifications';
 const String kAndroidChannelDescription = 'Used for article notifications';
 
 final AndroidNotificationChannel androidNotificationChannel =
-AndroidNotificationChannel(
-  kAndroidChannelId,
-  kAndroidChannelName,
-  description: kAndroidChannelDescription,
-  importance: Importance.max,
-);
+    AndroidNotificationChannel(
+      kAndroidChannelId,
+      kAndroidChannelName,
+      description: kAndroidChannelDescription,
+      importance: Importance.max,
+    );
 
 // ================= DEVICE ID =================
 Future<String> getUniqueDeviceId() async {
@@ -112,9 +111,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
 
-
   FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
-
+  saveHeadline();
   runApp(const MyApp());
 }
 
@@ -141,32 +139,40 @@ class MyApp extends StatelessWidget {
             navigatorKey: navigatorKey,
             debugShowCheckedModeBanner: false,
             themeMode: theme.themeMode,
-            theme: ThemeData(brightness: Brightness.light, textTheme: textTheme),
-            darkTheme:
-            ThemeData(brightness: Brightness.dark, textTheme: textTheme),
+            theme: ThemeData(
+              brightness: Brightness.light,
+              textTheme: textTheme,
+            ),
+            darkTheme: ThemeData(
+              brightness: Brightness.dark,
+              textTheme: textTheme,
+            ),
 
             // ================= ROUTES =================
             initialRoute: '/',
             routes: {
               '/': (_) => SplashScreen(),
 
-              '/home': (_) => ResponsiveLayout(
-                mobileBody: HomeScreen(),
-                tabletBody: HomeWebScreen(),
-                desktopBody: HomeWebScreen(),
-              ),
+              '/home':
+                  (_) => ResponsiveLayout(
+                    mobileBody: HomeScreen(),
+                    tabletBody: HomeWebScreen(),
+                    desktopBody: HomeWebScreen(),
+                  ),
 
-              '/foryou': (_) => ResponsiveLayout(
-                mobileBody: ForYouScreen(),
-                tabletBody: HomeWebScreen(),
-                desktopBody: HomeWebScreen(),
-              ),
+              '/foryou':
+                  (_) => ResponsiveLayout(
+                    mobileBody: ForYouScreen(),
+                    tabletBody: HomeWebScreen(),
+                    desktopBody: HomeWebScreen(),
+                  ),
 
-              '/interest': (_) => ResponsiveLayout(
-                mobileBody: SelectInterestsScreen(),
-                tabletBody: SelectInterestsScreen(),
-                desktopBody: HomeWebScreen(),
-              ),
+              '/interest':
+                  (_) => ResponsiveLayout(
+                    mobileBody: SelectInterestsScreen(),
+                    tabletBody: SelectInterestsScreen(),
+                    desktopBody: HomeWebScreen(),
+                  ),
 
               '/contact': (_) => ContactUsPage(),
               '/privacy': (_) => PrivacyScreen(),
@@ -181,90 +187,100 @@ class MyApp extends StatelessWidget {
                 case '/detail':
                   final id = settings.arguments as int;
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: DetailTechPage(articleId: id),
-                      tabletBody: DetailWebTechPage(articleId: id),
-                      desktopBody: DetailWebTechPage(articleId: id),
-                    ),
+                    builder:
+                        (_) => ResponsiveLayout(
+                          mobileBody: DetailTechPage(articleId: id),
+                          tabletBody: DetailWebTechPage(articleId: id),
+                          desktopBody: DetailWebTechPage(articleId: id),
+                        ),
                   );
 
                 case '/trending':
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: TrendingScreen(),
-                      tabletBody: WorldScreen(),
-                      desktopBody: WorldScreen(),
-                    ),
+                    builder:
+                        (_) => ResponsiveLayout(
+                          mobileBody: TrendingScreen(),
+                          tabletBody: WorldScreen(),
+                          desktopBody: WorldScreen(),
+                        ),
                   );
 
                 case '/sports':
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: SportsScreen(),
-                      tabletBody: SportsWebScreen(),
-                      desktopBody: SportsWebScreen(),
-                    ),
+                    builder:
+                        (_) => ResponsiveLayout(
+                          mobileBody: SportsScreen(),
+                          tabletBody: SportsWebScreen(),
+                          desktopBody: SportsWebScreen(),
+                        ),
                   );
 
                 case '/politics':
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: PoliticsScreen(),
-                      tabletBody: PoliticsWebScreen(),
-                      desktopBody: PoliticsWebScreen(),
-                    ),
+                    builder:
+                        (_) => ResponsiveLayout(
+                          mobileBody: PoliticsScreen(),
+                          tabletBody: PoliticsWebScreen(),
+                          desktopBody: PoliticsWebScreen(),
+                        ),
                   );
 
                 case '/entertainment':
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: EntertainmentScreen(),
-                      tabletBody: EntertainmentWebScreen(),
-                      desktopBody: EntertainmentWebScreen(),
-                    ),
+                    builder:
+                        (_) => ResponsiveLayout(
+                          mobileBody: EntertainmentScreen(),
+                          tabletBody: EntertainmentWebScreen(),
+                          desktopBody: EntertainmentWebScreen(),
+                        ),
                   );
 
                 case '/economy':
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: EconomyScreen(),
-                      tabletBody: EconomyWebScreen(),
-                      desktopBody: EconomyWebScreen(),
-                    ),
+                    builder:
+                        (_) => ResponsiveLayout(
+                          mobileBody: EconomyScreen(),
+                          tabletBody: EconomyWebScreen(),
+                          desktopBody: EconomyWebScreen(),
+                        ),
                   );
 
                 case '/science':
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: TechnologyScreen(),
-                      tabletBody: TechnologyWebScreen(),
-                      desktopBody: TechnologyWebScreen(),
-                    ),
+                    builder:
+                        (_) => ResponsiveLayout(
+                          mobileBody: TechnologyScreen(),
+                          tabletBody: TechnologyWebScreen(),
+                          desktopBody: TechnologyWebScreen(),
+                        ),
                   );
 
                 case '/travel':
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: TravelScreen(),
-                      tabletBody: TravelWebScreen(),
-                      desktopBody: TravelWebScreen(),
-                    ),
+                    builder:
+                        (_) => ResponsiveLayout(
+                          mobileBody: TravelScreen(),
+                          tabletBody: TravelWebScreen(),
+                          desktopBody: TravelWebScreen(),
+                        ),
                   );
 
                 case '/english':
                   return MaterialPageRoute(
-                    builder: (_) => ResponsiveLayout(
-                      mobileBody: EnglishScreen(),
-                      tabletBody: EnglishWebScreen(),
-                      desktopBody: EnglishWebScreen(),
-                    ),
+                    builder:
+                        (_) => ResponsiveLayout(
+                          mobileBody: EnglishScreen(),
+                          tabletBody: EnglishWebScreen(),
+                          desktopBody: EnglishWebScreen(),
+                        ),
                   );
 
                 default:
                   return MaterialPageRoute(
-                    builder: (_) => const Scaffold(
-                      body: Center(child: Text('Page not found')),
-                    ),
+                    builder:
+                        (_) => const Scaffold(
+                          body: Center(child: Text('Page not found')),
+                        ),
                   );
               }
             },
@@ -273,4 +289,10 @@ class MyApp extends StatelessWidget {
       ),
     );
   }
+}
+
+//widget work
+Future<void> saveHeadline() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString("headline", "Breaking: Flutter Widgets on iOS!");
 }
