@@ -67,7 +67,7 @@ struct CrescendoNewsWidgetEntryView: View {
                 .foregroundColor(.white)
 
                 if entry.articles.isEmpty {
-                    Text("No trending news yet")
+                    Text("No trending news ")
                     .font(.subheadline)
                     .foregroundColor(.white.opacity(0.8))
                 } else {
