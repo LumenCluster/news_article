@@ -58,20 +58,20 @@ struct CrescendoNewsWidgetEntryView: View {
 
     var body: some View {
         ZStack {
-            Color.black
+//            Color.black
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading) {
 
                 // Header
-                HStack {
+                VStack {
                     Text("Breaking News")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 12))
                     .foregroundColor(.red)
 
                     Spacer()
 
                     Text("CRESCENDO")
-                    .font(.system(size: 12, weight: .bold))
+//                    .font(.system(size: 12))
                     .foregroundColor(.white)
                 }
 
@@ -79,7 +79,7 @@ struct CrescendoNewsWidgetEntryView: View {
                 if entry.articles.isEmpty {
 
                     Text("No trending news")
-                    .font(.system(size: 11))
+//                    .font(.system(size: 11))
                     .foregroundColor(.gray)
 
                 } else {
@@ -92,7 +92,7 @@ struct CrescendoNewsWidgetEntryView: View {
                         VStack(alignment: .leading, spacing: 2) {
 
                             Text(article["title"] as? String ?? "")
-                            .font(.system(size: 12, weight: .medium))
+//                            .font(.system(size: 12, weight: .medium))
                             .foregroundColor(.white)
                             .lineLimit(2)
 
@@ -106,7 +106,7 @@ struct CrescendoNewsWidgetEntryView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(8)   // Reduced side spacing
+            .padding(2)   // Reduced side spacing
         }
     }
 }
