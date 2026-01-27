@@ -14,7 +14,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 // ================= DEVICE / BACKEND =================
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:http/http.dart' as http;
-import 'package:home_widget/home_widget.dart';
 
 // ================= PROVIDERS =================
 import 'provider/bookmark_provider.dart';
