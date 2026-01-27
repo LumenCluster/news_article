@@ -71,16 +71,19 @@ struct CrescendoNewsWidgetEntryView: View {
                     .font(.subheadline)
                     .foregroundColor(.white.opacity(0.8))
                 } else {
-                    ForEach(entry.articles.prefix(2), id: \.self) { article in
+                    let topArticles = Array(entry.articles.prefix(2))
+                    ForEach(topArticles.indices, id: \.self) { index in
+                        let article = topArticles[index]
+
                         VStack(alignment: .leading, spacing: 2) {
                             Text(article["title"] as? String ?? "")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(.white)
-                            .lineLimit(2)
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundColor(.white)
+                                .lineLimit(2)
 
                             Text(article["author"] as? String ?? "")
-                            .font(.system(size: 12))
-                            .foregroundColor(.white.opacity(0.7))
+                                .font(.system(size: 12))
+                                .foregroundColor(.white.opacity(0.7))
                         }
                     }
                 }

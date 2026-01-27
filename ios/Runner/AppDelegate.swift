@@ -48,7 +48,11 @@ import WidgetKit
                     defaults?.set(articles, forKey: "trending_articles")
 
                     // Refresh widget
-                    WidgetCenter.shared.reloadAllTimelines()
+                    //WidgetCenter.shared.reloadAllTimelines()
+                    
+                    if #available(iOS 14.0, *) {
+                        WidgetCenter.shared.reloadAllTimelines()
+                    }
 
                     result(true)
                 } else {
