@@ -59,36 +59,50 @@ struct CrescendoNewsWidgetEntryView: View {
 
     var body: some View {
         ZStack {
-            Color.purple
+            Color.white
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Crescendo News")
-                .font(.headline)
-                .foregroundColor(.white)
+            VStack(alignment: .leading, spacing: 10) {
 
+                // MARK: - Header
+                HStack {
+                    Text("Breaking News")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundColor(.red)
+
+                    Spacer()
+
+                    Text("CRESCENDO")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.black)
+                }
+
+                // MARK: - Articles
                 if entry.articles.isEmpty {
-                    Text("No trending news ")
-                    .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.8))
+                    Text("No trending news")
+                    .font(.system(size: 13))
+                    .foregroundColor(.gray)
                 } else {
+
                     let topArticles = Array(entry.articles.prefix(2))
+
                     ForEach(topArticles.indices, id: \.self) { index in
                         let article = topArticles[index]
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(article["title"] as? String ?? "")
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundColor(.white)
-                                .lineLimit(2)
+                        VStack(alignment: .leading, spacing: 4) {
 
-                            Text(article["author"] as? String ?? "")
-                                .font(.system(size: 12))
-                                .foregroundColor(.white.opacity(0.7))
+                            Text(article["title"] as? String ?? "")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(.black)
+                            .lineLimit(2)
+
+                            Divider()
                         }
                     }
                 }
+
+                Spacer()
             }
-            .padding()
+            .padding(12)
         }
     }
 }
