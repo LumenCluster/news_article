@@ -8,21 +8,29 @@
 
 /* Begin PBXBuildFile section */
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		258AF3292F256B6400B30772 /* CrescendoNewsWidgetExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = EE39D7F32F233A59000E3B09 /* CrescendoNewsWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		637D07A1B502C22EFF96B897 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B70F763F4F7A6BE72A0C6BD8 /* Pods_RunnerTests.framework */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
-		E7ABC9340C2A12B2DE2D4CD0 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C12BE6BBC058BAB5DC4DE357 /* Pods_Runner.framework */; };
-		EE2349732EFC08EC00E991AA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EE2349532EFC087200E991AA /* WidgetKit.framework */; };
-		EE2349742EFC08EC00E991AA /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EE2349552EFC087300E991AA /* SwiftUI.framework */; };
-		EE2349852EFC08F000E991AA /* HomeWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EE2349722EFC08EC00E991AA /* HomeWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BF89F292102682D8514DB031 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4D867608A676625AAEBDA3D /* Pods_Runner.framework */; };
+		EAFF5A6A793EF20CA0224C45 /* Pods_CrescendoNewsWidgetExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BA7A034366BDD2E9F7E76B74 /* Pods_CrescendoNewsWidgetExtension.framework */; };
+		EE39D7F42F233A59000E3B09 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EE2349532EFC087200E991AA /* WidgetKit.framework */; };
+		EE39D7F52F233A59000E3B09 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EE2349552EFC087300E991AA /* SwiftUI.framework */; };
 		EE3F2B3C2EEC335500F647E7 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = EE3F2B3B2EEC335500F647E7 /* GoogleService-Info.plist */; };
-		F05C2F1A564F3CE23C441D83 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 684AFA28EDEAE4B39089D303 /* Pods_RunnerTests.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		258AF30A2F25635E00B30772 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE39D7F22F233A59000E3B09;
+			remoteInfo = CrescendoNewsWidgetExtension;
+		};
 		331C8085294A63A400263BE5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
@@ -30,16 +38,20 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
-		EE2349832EFC08F000E991AA /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = EE2349712EFC08EC00E991AA;
-			remoteInfo = HomeWidgetExtension;
-		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		258AF3282F256AE600B30772 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				258AF3292F256B6400B30772 /* CrescendoNewsWidgetExtension.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -50,31 +62,20 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		EE2349682EFC087900E991AA /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				EE2349852EFC08F000E991AA /* HomeWidgetExtension.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		0BCB0E114A60B82135678A9A /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
-		684AFA28EDEAE4B39089D303 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		6CD8E9C6265DE1806F7D4CB2 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
+		3E6C7467C65140FEE8C8C38D /* Pods-CrescendoNewsWidgetExtension.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CrescendoNewsWidgetExtension.profile.xcconfig"; path = "Target Support Files/Pods-CrescendoNewsWidgetExtension/Pods-CrescendoNewsWidgetExtension.profile.xcconfig"; sourceTree = "<group>"; };
+		4DF4D762269318A06B2FAFFE /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		7CECF61EC8C4EC841A4C2595 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -82,33 +83,47 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		C12BE6BBC058BAB5DC4DE357 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		C45A3EC59C312711F5A2B9DF /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
-		D52431DA41709688CBF4EE00 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
-		D95EA336CFF693506A6FC8D5 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		AF30000217F1EDC2E55CB42A /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
+		B70F763F4F7A6BE72A0C6BD8 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		BA7A034366BDD2E9F7E76B74 /* Pods_CrescendoNewsWidgetExtension.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_CrescendoNewsWidgetExtension.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		D1BADD90CCA94DF448B25441 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
+		DDB95967E9BE090BEABDD99A /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		EE2349532EFC087200E991AA /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		EE2349552EFC087300E991AA /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
-		EE2349722EFC08EC00E991AA /* HomeWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HomeWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		EE23498B2EFC25F700E991AA /* HomeWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HomeWidgetExtension.entitlements; sourceTree = "<group>"; };
+		EE39D7F32F233A59000E3B09 /* CrescendoNewsWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CrescendoNewsWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		EE39D80C2F233BA6000E3B09 /* CrescendoNewsWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CrescendoNewsWidgetExtension.entitlements; sourceTree = "<group>"; };
 		EE3F2B3A2EEB0FEF00F647E7 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		EE3F2B3B2EEC335500F647E7 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		EE48F3932EEAD8BD009C2C92 /* RunnerRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RunnerRelease.entitlements; sourceTree = "<group>"; };
-		F3E3B644EBEA00889F2D3CD6 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
+		EEBD46B4A3FE78D243DBB131 /* Pods-CrescendoNewsWidgetExtension.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CrescendoNewsWidgetExtension.debug.xcconfig"; path = "Target Support Files/Pods-CrescendoNewsWidgetExtension/Pods-CrescendoNewsWidgetExtension.debug.xcconfig"; sourceTree = "<group>"; };
+		F4D867608A676625AAEBDA3D /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		F60E2B8C370EA4B23A651EFB /* Pods-CrescendoNewsWidgetExtension.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CrescendoNewsWidgetExtension.release.xcconfig"; path = "Target Support Files/Pods-CrescendoNewsWidgetExtension/Pods-CrescendoNewsWidgetExtension.release.xcconfig"; sourceTree = "<group>"; };
+		FE7D78EA981D765C5E5BA111 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		EE2349862EFC08F000E991AA /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		EE39D80A2F233A5F000E3B09 /* Exceptions for "CrescendoNewsWidget" folder in "CrescendoNewsWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = EE2349712EFC08EC00E991AA /* HomeWidgetExtension */;
+			target = EE39D7F22F233A59000E3B09 /* CrescendoNewsWidgetExtension */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		EE2349572EFC087300E991AA /* HomeWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = HomeWidget; sourceTree = "<group>"; };
-		EE2349752EFC08EC00E991AA /* HomeWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (EE2349862EFC08F000E991AA /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = HomeWidget; sourceTree = "<group>"; };
+		EE39D7F62F233A59000E3B09 /* CrescendoNewsWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				EE39D80A2F233A5F000E3B09 /* Exceptions for "CrescendoNewsWidget" folder in "CrescendoNewsWidgetExtension" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = CrescendoNewsWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -116,7 +131,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E7ABC9340C2A12B2DE2D4CD0 /* Pods_Runner.framework in Frameworks */,
+				BF89F292102682D8514DB031 /* Pods_Runner.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -124,16 +139,17 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F05C2F1A564F3CE23C441D83 /* Pods_RunnerTests.framework in Frameworks */,
+				637D07A1B502C22EFF96B897 /* Pods_RunnerTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		EE23496F2EFC08EC00E991AA /* Frameworks */ = {
+		EE39D7F02F233A59000E3B09 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EE2349742EFC08EC00E991AA /* SwiftUI.framework in Frameworks */,
-				EE2349732EFC08EC00E991AA /* WidgetKit.framework in Frameworks */,
+				EE39D7F52F233A59000E3B09 /* SwiftUI.framework in Frameworks */,
+				EE39D7F42F233A59000E3B09 /* WidgetKit.framework in Frameworks */,
+				EAFF5A6A793EF20CA0224C45 /* Pods_CrescendoNewsWidgetExtension.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -151,12 +167,15 @@
 		355F73DB016A779916CF974B /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				D95EA336CFF693506A6FC8D5 /* Pods-Runner.debug.xcconfig */,
-				6CD8E9C6265DE1806F7D4CB2 /* Pods-Runner.release.xcconfig */,
-				C45A3EC59C312711F5A2B9DF /* Pods-Runner.profile.xcconfig */,
-				0BCB0E114A60B82135678A9A /* Pods-RunnerTests.debug.xcconfig */,
-				D52431DA41709688CBF4EE00 /* Pods-RunnerTests.release.xcconfig */,
-				F3E3B644EBEA00889F2D3CD6 /* Pods-RunnerTests.profile.xcconfig */,
+				7CECF61EC8C4EC841A4C2595 /* Pods-Runner.debug.xcconfig */,
+				4DF4D762269318A06B2FAFFE /* Pods-Runner.release.xcconfig */,
+				AF30000217F1EDC2E55CB42A /* Pods-Runner.profile.xcconfig */,
+				FE7D78EA981D765C5E5BA111 /* Pods-RunnerTests.debug.xcconfig */,
+				DDB95967E9BE090BEABDD99A /* Pods-RunnerTests.release.xcconfig */,
+				D1BADD90CCA94DF448B25441 /* Pods-RunnerTests.profile.xcconfig */,
+				EEBD46B4A3FE78D243DBB131 /* Pods-CrescendoNewsWidgetExtension.debug.xcconfig */,
+				F60E2B8C370EA4B23A651EFB /* Pods-CrescendoNewsWidgetExtension.release.xcconfig */,
+				3E6C7467C65140FEE8C8C38D /* Pods-CrescendoNewsWidgetExtension.profile.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -175,11 +194,10 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
-				EE23498B2EFC25F700E991AA /* HomeWidgetExtension.entitlements */,
+				EE39D80C2F233BA6000E3B09 /* CrescendoNewsWidgetExtension.entitlements */,
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
-				EE2349572EFC087300E991AA /* HomeWidget */,
-				EE2349752EFC08EC00E991AA /* HomeWidget */,
+				EE39D7F62F233A59000E3B09 /* CrescendoNewsWidget */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				355F73DB016A779916CF974B /* Pods */,
@@ -192,7 +210,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
-				EE2349722EFC08EC00E991AA /* HomeWidgetExtension.appex */,
+				EE39D7F32F233A59000E3B09 /* CrescendoNewsWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -218,10 +236,11 @@
 		C6E8CBC6EBD50CC8DF5D6D32 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				C12BE6BBC058BAB5DC4DE357 /* Pods_Runner.framework */,
-				684AFA28EDEAE4B39089D303 /* Pods_RunnerTests.framework */,
 				EE2349532EFC087200E991AA /* WidgetKit.framework */,
 				EE2349552EFC087300E991AA /* SwiftUI.framework */,
+				F4D867608A676625AAEBDA3D /* Pods_Runner.framework */,
+				B70F763F4F7A6BE72A0C6BD8 /* Pods_RunnerTests.framework */,
+				BA7A034366BDD2E9F7E76B74 /* Pods_CrescendoNewsWidgetExtension.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -233,7 +252,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
 			buildPhases = (
-				08110325E59752F7CB1909A3 /* [CP] Check Pods Manifest.lock */,
+				101EDC925A53EC770DA12DBD /* [CP] Check Pods Manifest.lock */,
 				331C807D294A63A400263BE5 /* Sources */,
 				331C807F294A63A400263BE5 /* Resources */,
 				C63B6E68BB74DBBB52CF3CB1 /* Frameworks */,
@@ -252,47 +271,46 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
 			buildPhases = (
-				6D54135629A3EAC494D102F6 /* [CP] Check Pods Manifest.lock */,
+				9CAA2673758919FEFD73D2D0 /* [CP] Check Pods Manifest.lock */,
 				9740EEB61CF901F6004384FC /* Run Script */,
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				258AF3282F256AE600B30772 /* Embed App Extensions */,
+				509732E11B57D28FB2B60724 /* [CP] Embed Pods Frameworks */,
+				7ACB3E95B4334C1CD1A3D78F /* [CP] Copy Pods Resources */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
-				32A5DFD2496EFE805FBC542A /* [CP] Embed Pods Frameworks */,
-				7D6F21FC79566F9136187E36 /* [CP] Copy Pods Resources */,
-				EE2349682EFC087900E991AA /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				EE2349842EFC08F000E991AA /* PBXTargetDependency */,
+				258AF30B2F25635E00B30772 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
 		};
-		EE2349712EFC08EC00E991AA /* HomeWidgetExtension */ = {
+		EE39D7F22F233A59000E3B09 /* CrescendoNewsWidgetExtension */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EE2349872EFC08F000E991AA /* Build configuration list for PBXNativeTarget "HomeWidgetExtension" */;
+			buildConfigurationList = EE39D80B2F233A5F000E3B09 /* Build configuration list for PBXNativeTarget "CrescendoNewsWidgetExtension" */;
 			buildPhases = (
-				EE23496E2EFC08EC00E991AA /* Sources */,
-				EE23496F2EFC08EC00E991AA /* Frameworks */,
-				EE2349702EFC08EC00E991AA /* Resources */,
+				EFD1E004AC54909B6EACFC53 /* [CP] Check Pods Manifest.lock */,
+				EE39D7EF2F233A59000E3B09 /* Sources */,
+				EE39D7F02F233A59000E3B09 /* Frameworks */,
+				EE39D7F12F233A59000E3B09 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				EE2349752EFC08EC00E991AA /* HomeWidget */,
+				EE39D7F62F233A59000E3B09 /* CrescendoNewsWidget */,
 			);
-			name = HomeWidgetExtension;
-			packageProductDependencies = (
-			);
-			productName = HomeWidgetExtension;
-			productReference = EE2349722EFC08EC00E991AA /* HomeWidgetExtension.appex */;
+			name = CrescendoNewsWidgetExtension;
+			productName = CrescendoNewsWidgetExtension;
+			productReference = EE39D7F32F233A59000E3B09 /* CrescendoNewsWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -314,7 +332,7 @@
 						CreatedOnToolsVersion = 7.3.1;
 						LastSwiftMigration = 1100;
 					};
-					EE2349712EFC08EC00E991AA = {
+					EE39D7F22F233A59000E3B09 = {
 						CreatedOnToolsVersion = 16.2;
 					};
 				};
@@ -334,7 +352,7 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
-				EE2349712EFC08EC00E991AA /* HomeWidgetExtension */,
+				EE39D7F22F233A59000E3B09 /* CrescendoNewsWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -359,7 +377,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		EE2349702EFC08EC00E991AA /* Resources */ = {
+		EE39D7F12F233A59000E3B09 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -369,7 +387,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		08110325E59752F7CB1909A3 /* [CP] Check Pods Manifest.lock */ = {
+		101EDC925A53EC770DA12DBD /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -391,7 +409,23 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		32A5DFD2496EFE805FBC542A /* [CP] Embed Pods Frameworks */ = {
+		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
+			);
+			name = "Thin Binary";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin\n";
+		};
+		509732E11B57D28FB2B60724 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -408,45 +442,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
-			);
-			name = "Thin Binary";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
-		};
-		6D54135629A3EAC494D102F6 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Runner-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		7D6F21FC79566F9136187E36 /* [CP] Copy Pods Resources */ = {
+		7ACB3E95B4334C1CD1A3D78F /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -478,6 +474,50 @@
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
 		};
+		9CAA2673758919FEFD73D2D0 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Runner-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		EFD1E004AC54909B6EACFC53 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-CrescendoNewsWidgetExtension-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -498,7 +538,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		EE23496E2EFC08EC00E991AA /* Sources */ = {
+		EE39D7EF2F233A59000E3B09 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -508,15 +548,15 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		258AF30B2F25635E00B30772 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EE39D7F22F233A59000E3B09 /* CrescendoNewsWidgetExtension */;
+			targetProxy = 258AF30A2F25635E00B30772 /* PBXContainerItemProxy */;
+		};
 		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
-		};
-		EE2349842EFC08F000E991AA /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = EE2349712EFC08EC00E991AA /* HomeWidgetExtension */;
-			targetProxy = EE2349832EFC08F000E991AA /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -586,6 +626,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
@@ -624,7 +665,7 @@
 		};
 		331C8088294A63A400263BE5 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0BCB0E114A60B82135678A9A /* Pods-RunnerTests.debug.xcconfig */;
+			baseConfigurationReference = FE7D78EA981D765C5E5BA111 /* Pods-RunnerTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -643,7 +684,7 @@
 		};
 		331C8089294A63A400263BE5 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = D52431DA41709688CBF4EE00 /* Pods-RunnerTests.release.xcconfig */;
+			baseConfigurationReference = DDB95967E9BE090BEABDD99A /* Pods-RunnerTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -660,7 +701,7 @@
 		};
 		331C808A294A63A400263BE5 /* Profile */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = F3E3B644EBEA00889F2D3CD6 /* Pods-RunnerTests.profile.xcconfig */;
+			baseConfigurationReference = D1BADD90CCA94DF448B25441 /* Pods-RunnerTests.profile.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -728,6 +769,7 @@
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -779,6 +821,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -848,8 +891,9 @@
 			};
 			name = Release;
 		};
-		EE2349882EFC08F000E991AA /* Debug */ = {
+		EE39D8072F233A5F000E3B09 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = EEBD46B4A3FE78D243DBB131 /* Pods-CrescendoNewsWidgetExtension.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -858,9 +902,9 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = "$(inherited)\n";
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CODE_SIGN_ENTITLEMENTS = HomeWidgetExtension.entitlements;
+				CODE_SIGN_ENTITLEMENTS = CrescendoNewsWidgetExtension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -868,8 +912,8 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = HomeWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = HomeWidget;
+				INFOPLIST_FILE = CrescendoNewsWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CrescendoNewsWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -881,9 +925,8 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.news.updates.crescendo.HomeWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.news.updates.crescendo.CrescendoNewsWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -893,8 +936,9 @@
 			};
 			name = Debug;
 		};
-		EE2349892EFC08F000E991AA /* Release */ = {
+		EE39D8082F233A5F000E3B09 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F60E2B8C370EA4B23A651EFB /* Pods-CrescendoNewsWidgetExtension.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -903,9 +947,9 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = "$(inherited)\n";
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CODE_SIGN_ENTITLEMENTS = HomeWidgetExtension.entitlements;
+				CODE_SIGN_ENTITLEMENTS = CrescendoNewsWidgetExtension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -913,8 +957,8 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = HomeWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = HomeWidget;
+				INFOPLIST_FILE = CrescendoNewsWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CrescendoNewsWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -925,9 +969,8 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.news.updates.crescendo.HomeWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.news.updates.crescendo.CrescendoNewsWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -935,8 +978,9 @@
 			};
 			name = Release;
 		};
-		EE23498A2EFC08F000E991AA /* Profile */ = {
+		EE39D8092F233A5F000E3B09 /* Profile */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3E6C7467C65140FEE8C8C38D /* Pods-CrescendoNewsWidgetExtension.profile.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -945,9 +989,9 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = "$(inherited)\n";
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CODE_SIGN_ENTITLEMENTS = HomeWidgetExtension.entitlements;
+				CODE_SIGN_ENTITLEMENTS = CrescendoNewsWidgetExtension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -955,8 +999,8 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = HomeWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = HomeWidget;
+				INFOPLIST_FILE = CrescendoNewsWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CrescendoNewsWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -967,9 +1011,8 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.news.updates.crescendo.HomeWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.news.updates.crescendo.CrescendoNewsWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -1010,12 +1053,12 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		EE2349872EFC08F000E991AA /* Build configuration list for PBXNativeTarget "HomeWidgetExtension" */ = {
+		EE39D80B2F233A5F000E3B09 /* Build configuration list for PBXNativeTarget "CrescendoNewsWidgetExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				EE2349882EFC08F000E991AA /* Debug */,
-				EE2349892EFC08F000E991AA /* Release */,
-				EE23498A2EFC08F000E991AA /* Profile */,
+				EE39D8072F233A5F000E3B09 /* Debug */,
+				EE39D8082F233A5F000E3B09 /* Release */,
+				EE39D8092F233A5F000E3B09 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

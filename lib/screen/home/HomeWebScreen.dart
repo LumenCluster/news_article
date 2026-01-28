@@ -13,7 +13,6 @@ import 'package:article_news/screen/travel/travelWebScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import '../../Footer.dart';
 import '../../model/SportsModel.dart';
@@ -22,15 +21,10 @@ import '../../model/searchResult.dart';
 import '../../model/technology.dart';
 import '../../model/trending.dart';
 import '../../repository/trending_news_repository.dart';
-import '../contactUSPage.dart';
-import '../detail/detailScreen.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../detail/detailWebScreen.dart';
 import '../world/TrendingWebScreen.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import 'package:url_launcher/url_launcher.dart';
 
 class HomeWebScreen extends StatefulWidget {
   const HomeWebScreen({super.key});

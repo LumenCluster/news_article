@@ -12,24 +12,22 @@ import '../../../model/trending.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import '../../main.dart';
+import '../../MethodChannel.dart';
 import '../../model/SportsModel.dart';
-import '../../model/detail_technology.dart';
 import '../../model/latest.dart';
 import '../../model/politics.dart';
 import '../../provider/TextSizeProvider.dart';
 import '../../provider/ThemeProvider.dart';
 import '../../repository/SportsRepository.dart';
 import '../../repository/politics_repository.dart';
-import '../DownloadScreen.dart';
 import '../ForYouScreen.dart';
 import '../settings_screen.dart';
 import '../world/TrendingScreen.dart';
-import '../bookmark.dart';
 import '../detail/detailScreen.dart';
 import '../English/englishScreen.dart';
 import '../notification.dart';
 
+// Ensure this import exists if CategorySelector is in a separate file
 
 void main() {
   runApp(MyApp());
@@ -63,10 +61,11 @@ class _HomeScreenState extends State<HomeScreen> {
   bool showSports = false;
   late Future<List<Sports>> _sportsFuture;
   String selectedCategory = '';
-  bool _widgetUpdated = false; // prevents multiple widget updates
+  final bool _widgetUpdated = false; // prevents multiple widget updates
   late Future<List<Trending>> _trendingNewsFuture;
+  Future<List<Technology>>? _technologyFuture;
 
-  final List<String> _labels = ['Home', 'Search', 'Download', 'Settings'];
+  final List<String> _labels = ['Home', 'Search', 'ForYou', 'Settings'];
 
   final List<String> _iconPaths = [
     'assets/images/home.svg',
@@ -76,6 +75,8 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
   bool personalizedAlerts = false;
   List<String> selectedCategories = [];
+  final bool _sportsWidgetUpdated = false;
+  final bool _technologyWidgetUpdated = false;
 
   @override
   void initState() {
@@ -83,10 +84,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _sportsFuture = SportsRepository().getSports();
+    _technologyFuture = TechnologyRepository().getTechnologies();
+
+    _trendingNewsFuture.then((news) {
+      if (news.isNotEmpty) {
+        _updateTrendingWidget(news);
+      }
+    });
 
     _loadUserPreferences(); // ✅ LOAD SETTINGS
   }
-  // ================== ✅ ADDED FUNCTION ==================
 
   Future<void> _loadUserPreferences() async {
     final prefs = await SharedPreferences.getInstance();
@@ -428,11 +435,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-// real one
-
-
   Widget _buildTrendingNews(bool isDarkMode) {
-    // For the "trending" tag inside the image card
     final tagBgColor = isDarkMode ? Colors.grey[800] : Colors.white;
     final tagTextColor = isDarkMode ? Colors.white : Colors.black;
     final textProvider = Provider.of<TextSizeProvider>(context);
@@ -440,18 +443,18 @@ class _HomeScreenState extends State<HomeScreen> {
     return FutureBuilder<List<Trending>>(
       future: _trendingNewsFuture,
       builder: (context, snapshot) {
+        // ---------------- LOADING ----------------
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Padding(
             padding: EdgeInsets.all(16.0),
             child: Center(child: CircularProgressIndicator()),
           );
+        }
 
-          // ---------------------------------------------------------
-          // UPDATED SECTION: Handle No Internet / Error State
-          // ---------------------------------------------------------
-        } else if (snapshot.hasError) {
+        // ---------------- ERROR / NO INTERNET ----------------
+        if (snapshot.hasError) {
           return Container(
-            height: 220, // Fixed height to match the slider look
+            height: 220,
             width: double.infinity,
             margin: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
@@ -493,44 +496,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Optional: Add a button to navigate directly
                 OutlinedButton(
                   onPressed: () {
-                    // Navigate to your Download Screen here
                     Navigator.pushNamed(context, '/downloads');
-
-                    // Navigator.push(context, MaterialPageRoute(builder: (c) => YourDownloadPage()));
                   },
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(
-                      color: isDarkMode ? Colors.white30 : Colors.black26,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
-                  child: Text(
-                    "Go to Downloads",
-                    style: TextStyle(
-                      color: isDarkMode ? Colors.white : Colors.black,
-                    ),
-                  ),
+                  child: const Text("Go to Downloads"),
                 ),
               ],
             ),
           );
-          // ---------------------------------------------------------
-          // END UPDATED SECTION
-          // ---------------------------------------------------------
-        } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+        }
+
+        // ---------------- EMPTY ----------------
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(16.0),
             child: Text('No trending news available.'),
           );
         }
 
-        final news = snapshot.data!;
+        final List<Trending> news = snapshot.data!;
 
+        // ---------------- UPDATE iOS WIDGET (ONCE) ----------------
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _updateTrendingWidget(news);
+        });
+
+        // ---------------- UI ----------------
         return Column(
           children: [
             SizedBox(
@@ -551,8 +543,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder:
-                              (context) =>
+                          builder: (_) =>
                               DetailTechPage(articleId: article.id),
                         ),
                       );
@@ -571,14 +562,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
-                              placeholder:
-                                  (context, url) => const Center(
+                              placeholder: (_, __) => const Center(
                                 child: CircularProgressIndicator(),
                               ),
-                              errorWidget:
-                                  (context, url, error) => Image.asset(
-                                'assets/images/default_image.png',
-                              ),
+                              errorWidget: (_, __, ___) =>
+                                  Image.asset('assets/images/default_image.png'),
                             ),
                           ),
                           Container(
@@ -615,7 +603,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: textProvider.textSize,
-                                          fontFamily: "Bricolage_Grotesque",
+                                          fontFamily:
+                                          "Bricolage_Grotesque",
                                           color: tagTextColor,
                                         ),
                                       ),
@@ -628,7 +617,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   style: TextStyle(
                                     fontSize: textProvider.textSize,
                                     color: Colors.white70,
-                                    fontFamily: "Bricolage_Grotesque",
+                                    fontFamily:
+                                    "Bricolage_Grotesque",
                                   ),
                                 ),
                                 Text(
@@ -651,7 +641,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       style: TextStyle(
                                         fontSize: textProvider.textSize,
                                         color: Colors.white70,
-                                        fontFamily: "Bricolage_Grotesque",
+                                        fontFamily:
+                                        "Bricolage_Grotesque",
                                       ),
                                     ),
                                     Text(
@@ -663,7 +654,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       style: const TextStyle(
                                         fontSize: 12,
                                         color: Colors.white70,
-                                        fontFamily: "Bricolage_Grotesque",
+                                        fontFamily:
+                                        "Bricolage_Grotesque",
                                       ),
                                     ),
                                   ],
@@ -694,6 +686,28 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
     );
+  }
+
+
+  Future<void> _updateTrendingWidget(List<Trending> news) async {
+    if (news.length < 2) return;
+
+    final widgetArticles = news.take(2).map((article) {
+      return {
+        "id": article.id,
+        "title": article.title,
+        "author": article.author,
+      };
+    }).toList();
+
+    try {
+      await widgetChannel.invokeMethod(
+        'updateTrendingWidget',
+        widgetArticles,
+      );
+    } catch (e) {
+      debugPrint("Widget update failed: $e");
+    }
   }
 
   Widget _buildNavItem(int index, bool isDarkMode) {
@@ -783,7 +797,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   'assets/images/trend.svg',
                   'Download Article',
                   () {
-                    Navigator.pushNamed(context, '/trending');
+                    Navigator.pushNamed(context, '/downloads');
                   },
                   textColor: textColor,
                   iconColor: iconColor,
@@ -962,7 +976,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
   Widget _buildLiteratureCard() {
     final textProvider = Provider.of<TextSizeProvider>(context);
 
@@ -1092,10 +1105,9 @@ class _CategorySelectorState extends State<CategorySelector> {
     'Politics',
     'Technology',
   ];
-
+  Future<List<Technology>>? _technologyFuture;
   Future<List<Sports>>? _sportsFuture;
   Future<List<Latest>>? _latestFuture;
-  Future<List<Technology>>? _technologyFuture;
   Future<List<Politics>>? _politicsFuture;
 
   @override
@@ -1380,6 +1392,176 @@ class _CategorySelectorState extends State<CategorySelector> {
         ],
       ],
     );
+  }
+}
+
+class TechnologyList extends StatelessWidget {
+  final List<Technology> articles;
+  final double? textSize; // add global text size
+
+  const TechnologyList({super.key, required this.articles, this.textSize});
+
+  @override
+  Widget build(BuildContext context) {
+    final double defaultTextSize = textSize ?? 14; // fallback
+
+    return ListView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: articles.length,
+      itemBuilder: (context, index) {
+        final article = articles[index];
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailTechPage(articleId: article.id),
+              ),
+            );
+          },
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: CachedNetworkImage(
+                          imageUrl: article.imageUrl,
+                          width: 90,
+                          height: 90,
+                          fit: BoxFit.cover,
+                          placeholder:
+                              (context, url) => Container(
+                                width: 90,
+                                height: 90,
+                                color: Colors.grey.shade200,
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                          errorWidget:
+                              (context, url, error) => Image.asset(
+                                'assets/images/entertain.png',
+                                width: 90,
+                                height: 90,
+                                fit: BoxFit.cover,
+                              ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Padding(
+                                  padding: EdgeInsets.only(right: 4.0),
+                                  child: Icon(
+                                    Icons.circle,
+                                    size: 6,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    article.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: defaultTextSize - 2,
+                                      color: Colors.grey,
+                                      fontWeight: FontWeight.w500,
+                                      fontFamily: "Bricolage_Grotesque",
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              article.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: defaultTextSize + 2,
+                                fontFamily: "Bricolage_Grotesque",
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    'By ${article.author}',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: defaultTextSize - 2,
+                                      color: Colors.grey,
+                                      fontFamily: "Bricolage_Grotesque",
+                                    ),
+                                  ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  _formatDate(
+                                    DateTime.fromMillisecondsSinceEpoch(
+                                      article.createdAt,
+                                    ),
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: defaultTextSize - 2,
+                                    color: Colors.grey,
+                                    fontFamily: "Bricolage_Grotesque",
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  static String _formatDate(DateTime date) =>
+      "${_monthName(date.month)} ${date.day}, ${date.year}";
+
+  static String _monthName(int month) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return months[month - 1];
   }
 }
 
@@ -1864,176 +2046,6 @@ class LatestList extends StatelessWidget {
   }
 
   // Format Date
-  static String _formatDate(DateTime date) =>
-      "${_monthName(date.month)} ${date.day}, ${date.year}";
-
-  static String _monthName(int month) {
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-    return months[month - 1];
-  }
-}
-
-class TechnologyList extends StatelessWidget {
-  final List<Technology> articles;
-  final double? textSize; // add global text size
-
-  const TechnologyList({super.key, required this.articles, this.textSize});
-
-  @override
-  Widget build(BuildContext context) {
-    final double defaultTextSize = textSize ?? 14; // fallback
-
-    return ListView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: articles.length,
-      itemBuilder: (context, index) {
-        final article = articles[index];
-        return GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DetailTechPage(articleId: article.id),
-              ),
-            );
-          },
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: CachedNetworkImage(
-                          imageUrl: article.imageUrl,
-                          width: 90,
-                          height: 90,
-                          fit: BoxFit.cover,
-                          placeholder:
-                              (context, url) => Container(
-                                width: 90,
-                                height: 90,
-                                color: Colors.grey.shade200,
-                                child: const Center(
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                              ),
-                          errorWidget:
-                              (context, url, error) => Image.asset(
-                                'assets/images/entertain.png',
-                                width: 90,
-                                height: 90,
-                                fit: BoxFit.cover,
-                              ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Padding(
-                                  padding: EdgeInsets.only(right: 4.0),
-                                  child: Icon(
-                                    Icons.circle,
-                                    size: 6,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    article.name,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: defaultTextSize - 2,
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.w500,
-                                      fontFamily: "Bricolage_Grotesque",
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              article.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: defaultTextSize + 2,
-                                fontFamily: "Bricolage_Grotesque",
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    'By ${article.author}',
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: defaultTextSize - 2,
-                                      color: Colors.grey,
-                                      fontFamily: "Bricolage_Grotesque",
-                                    ),
-                                  ),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  _formatDate(
-                                    DateTime.fromMillisecondsSinceEpoch(
-                                      article.createdAt,
-                                    ),
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: defaultTextSize - 2,
-                                    color: Colors.grey,
-                                    fontFamily: "Bricolage_Grotesque",
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   static String _formatDate(DateTime date) =>
       "${_monthName(date.month)} ${date.day}, ${date.year}";
 
