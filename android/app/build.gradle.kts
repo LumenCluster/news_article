@@ -30,33 +30,52 @@ android {
 
     defaultConfig {
         applicationId = "com.news.updates.crescendo"
-        minSdk = maxOf(flutter.minSdkVersion, 21)   // FIXED for Firebase
+        minSdk = maxOf(flutter.minSdkVersion, 21)   // Firebase needs 21+
         targetSdk = flutter.targetSdkVersion
         versionCode = 14
         versionName = "1.0.13"
+
+        // If you really need a specific NDK, keep it; otherwise consider removing to avoid mismatch
         ndkVersion = "29.0.14206865"
     }
 
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
+        // Only create the release signing config if properties are loaded
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                val alias = keystoreProperties["keyAlias"]?.toString()
+                val keyPass = keystoreProperties["keyPassword"]?.toString()
+                val storePath = keystoreProperties["storeFile"]?.toString()
+                val storePass = keystoreProperties["storePassword"]?.toString()
+
+                require(!alias.isNullOrBlank()) { "key.properties missing keyAlias" }
+                require(!keyPass.isNullOrBlank()) { "key.properties missing keyPassword" }
+                require(!storePath.isNullOrBlank()) { "key.properties missing storeFile" }
+                require(!storePass.isNullOrBlank()) { "key.properties missing storePassword" }
+
+                keyAlias = alias
+                keyPassword = keyPass
+                storeFile = file(storePath)
+                storePassword = storePass
+            }
         }
     }
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+            // Only set signingConfig if it exists
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+
             isMinifyEnabled = false
             isShrinkResources = false
             ndk.debugSymbolLevel = "FULL"
-
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        getByName("debug") {
+            // Debug builds don't need signing
         }
     }
 
@@ -72,7 +91,6 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
     implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
-
     implementation("com.google.firebase:firebase-analytics-ktx")
     implementation("com.google.firebase:firebase-messaging-ktx")
 

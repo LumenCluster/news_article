@@ -58,31 +58,37 @@ struct CrescendoNewsWidgetEntryView: View {
 
     var body: some View {
         ZStack {
-//            Color.black
 
             VStack(alignment: .leading) {
-
-                // Header
                 VStack {
-                    Text("Breaking News")
-                    .font(.system(size: 12))
-                    .foregroundColor(.red)
-
-                    Spacer()
-
-                    Text("CRESCENDO")
-//                    .font(.system(size: 12))
-                    .foregroundColor(.white)
+                   Text("What's New")
+                    .font(.system(size: 15, weight: .medium))             // Adjust weight/size if needed
+                    .foregroundStyle(.red)         // Red heading
+                    .textCase(.none)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityAddTraits(.isHeader)
                 }
-
                 // Articles
                 if entry.articles.isEmpty {
 
                     Text("No trending news")
-//                    .font(.system(size: 11))
+                    //.font(.system(size: 11))
                     .foregroundColor(.gray)
 
                 } else {
+
+                    Text("on Crescendo News")
+                    .font(.system(size: 10, weight: .medium))          
+                    .foregroundStyle(.black)         
+                    .textCase(.none)
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+
+                    Divider()
+                    .background(Color.white.opacity(0.2))
+
+                    Spacer()
 
                     let topArticles = Array(entry.articles.prefix(2))
 
@@ -92,9 +98,10 @@ struct CrescendoNewsWidgetEntryView: View {
                         VStack(alignment: .leading, spacing: 2) {
 
                             Text(article["title"] as? String ?? "")
-//                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.white)
-                            .lineLimit(2)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
 
                             if index != topArticles.count - 1 {
                                 Divider()
@@ -106,7 +113,7 @@ struct CrescendoNewsWidgetEntryView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(2)   // Reduced side spacing
+            .padding(6)
         }
     }
 }
