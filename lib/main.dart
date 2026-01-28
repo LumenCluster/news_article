@@ -56,7 +56,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:http/http.dart' as http;
 import 'dart:io' show Platform; // add this near other imports
-import 'package:home_widget/home_widget.dart';
 
 
 
@@ -78,14 +77,6 @@ AndroidNotificationChannel(
   importance: Importance.max,
 );
 
-// --------------------------------------------------------------
-//  NEW: Function to get unique device ID
-// --------------------------------------------------------------
-// Future<String> getUniqueDeviceId() async {
-//   final deviceInfo = DeviceInfoPlugin();
-//   final android = await deviceInfo.androidInfo;
-//   return android.id; // unique per device
-// }
 Future<String> getUniqueDeviceId() async {
   final deviceInfo = DeviceInfoPlugin();
 
@@ -239,11 +230,6 @@ void _onDidReceiveLocalNotificationResponse(NotificationResponse response) {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
-  if (Platform.isIOS) {
-    HomeWidget.setAppGroupId(
-      'group.com.lumencluster.crescendo',
-    );
-  }
   FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
 
   const InitializationSettings initSettings = InitializationSettings(
