@@ -273,6 +273,15 @@ class MyApp extends StatelessWidget {
                           desktopBody: EnglishWebScreen(),
                         ),
                   );
+                case '/':
+                  return MaterialPageRoute(
+                    builder:
+                        (_) => ResponsiveLayout(
+                          mobileBody: EnglishScreen(),
+                          tabletBody: EnglishWebScreen(),
+                          desktopBody: EnglishWebScreen(),
+                        ),
+                  );
 
                 default:
                   return MaterialPageRoute(
