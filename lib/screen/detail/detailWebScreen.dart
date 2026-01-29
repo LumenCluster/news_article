@@ -8,6 +8,8 @@ import 'package:linkify/linkify.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:html/parser.dart' as html_parser;
+import 'package:flutter/foundation.dart'; // Required for kIsWeb
+
 import '../../model/detail_technology.dart';
 import '../../repository/detail_technology_repository.dart';
 import '../../provider/bookmark_provider.dart';
@@ -48,7 +50,8 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
     await flutterTts.setPitch(1.0);
     await flutterTts.awaitSpeakCompletion(true);
 
-    if (Platform.isIOS) {
+    // Platform check updated to avoid errors on Web
+    if (!kIsWeb && Platform.isIOS) {
       await flutterTts.setSharedInstance(true);
       await flutterTts.setIosAudioCategory(
         IosTextToSpeechAudioCategory.playback,
@@ -64,10 +67,6 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
 
     flutterTts.setStartHandler(() {
       setState(() => isPlaying = true);
-    });
-
-    flutterTts.setCompletionHandler(() {
-      // We let _speakChunks handle final completion
     });
 
     flutterTts.setErrorHandler((msg) {
@@ -103,7 +102,6 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
 
   Future<void> _toggleTts(String title, String content) async {
     if (isPlaying && !isPaused) {
-      // Pause
       await flutterTts.stop();
       await _saveProgress();
       setState(() => isPaused = true);
@@ -111,13 +109,11 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
     }
 
     if (isPlaying && isPaused) {
-      // Resume
       setState(() => isPaused = false);
       await _speakChunks(fromIndex: _currentChunkIndex);
       return;
     }
 
-    // First time play
     final combinedText = "${_cleanHtml(title)}. ${_cleanHtml(content)}";
     _chunks = _prepareChunks(combinedText);
     if (_chunks.isEmpty) return;
@@ -133,13 +129,10 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
   Future<void> _speakChunks({required int fromIndex}) async {
     for (int i = fromIndex; i < _chunks.length; i++) {
       if (isPaused) break;
-
       _currentChunkIndex = i;
       await _saveProgress();
-
       await flutterTts.speak(_chunks[i]);
       await Future.delayed(const Duration(milliseconds: 500));
-
       if (!isPlaying || isPaused) break;
     }
 
@@ -175,9 +168,6 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
           }
 
           final article = snapshot.data!;
-          final isBookmarked = context.watch<BookmarkProvider>().isBookmarked(
-            article.id,
-          );
 
           return SafeArea(
             child: Stack(
@@ -193,25 +183,21 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         const SizedBox(height: 18),
-
                         Center(
                           child: CachedNetworkImage(
                             imageUrl: article.imageUrl,
                             height: 300,
                             width: 320,
                             fit: BoxFit.cover,
-                            errorWidget:
-                                (context, url, error) => Image.asset(
-                                  'assets/images/entertain.png',
-                                  height: 300,
-                                  width: 320,
-                                  fit: BoxFit.cover,
-                                ),
+                            errorWidget: (context, url, error) => Image.asset(
+                              'assets/images/entertain.png',
+                              height: 300,
+                              width: 320,
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
-
                         const SizedBox(height: 20),
-
                         Text(
                           article.title,
                           textAlign: TextAlign.center,
@@ -220,126 +206,88 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-
                         const SizedBox(height: 12),
-
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             const CircleAvatar(
                               radius: 10,
                               backgroundColor: Colors.black,
-                              child: Icon(
-                                Icons.person,
-                                size: 12,
-                                color: Colors.white,
-                              ),
+                              child: Icon(Icons.person, size: 12, color: Colors.white),
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              "By ${article.author}",
-                              style: const TextStyle(
-                                color: Colors.black87,
-                                fontSize: 12,
-                              ),
-                            ),
+                            Text("By ${article.author}", style: const TextStyle(color: Colors.black87, fontSize: 12)),
                             const SizedBox(width: 10),
-                            Text(
-                              _formatDate(
-                                DateTime.fromMillisecondsSinceEpoch(
-                                  article.createdAt,
-                                ),
-                              ),
-                              style: const TextStyle(
-                                color: Colors.grey,
-                                fontSize: 12,
-                              ),
-                            ),
+                            Text(_formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt)), style: const TextStyle(color: Colors.grey, fontSize: 12)),
                             const SizedBox(width: 10),
-                            const Text(
-                              '• 2 min read',
-                              style: TextStyle(
-                                color: Colors.grey,
-                                fontSize: 12,
-                              ),
-                            ),
+                            const Text('• 2 min read', style: TextStyle(color: Colors.grey, fontSize: 12)),
                           ],
                         ),
-
                         const SizedBox(height: 20),
-
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             ElevatedButton.icon(
-                              onPressed:
-                                  article.content.trim().isNotEmpty
-                                      ? () => _toggleTts(
-                                        article.title,
-                                        article.content,
-                                      )
-                                      : null,
+                              onPressed: article.content.trim().isNotEmpty
+                                  ? () => _toggleTts(article.title, article.content)
+                                  : null,
                               icon: Icon(
-                                isPlaying
-                                    ? (isPaused
-                                        ? Icons.play_arrow
-                                        : Icons.pause)
-                                    : Icons.volume_up,
+                                isPlaying ? (isPaused ? Icons.play_arrow : Icons.pause) : Icons.volume_up,
                                 size: 14,
                               ),
                               label: Text(
                                 isPlaying
                                     ? (isPaused ? "Resume" : "Pause")
-                                    : (_currentChunkIndex > 0
-                                        ? "Resume Reading"
-                                        : "Read Aloud"),
+                                    : (_currentChunkIndex > 0 ? "Resume Reading" : "Read Aloud"),
                                 style: const TextStyle(fontSize: 10),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.black,
                                 foregroundColor: Colors.white,
                                 elevation: 4,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                               ),
                             ),
                           ],
                         ),
-
                         const SizedBox(height: 12),
-
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: _buildLinkifiedText(article.content),
                         ),
-
                         const SizedBox(height: 40),
                       ],
                     ),
                   ),
                 ),
 
+                // UPDATED CLOSE BUTTON LOGIC
                 Positioned(
                   top: 16,
                   right: 16,
                   child: GestureDetector(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () {
+                      if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      } else {
+                        // Web deep-link safe fallback
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          '/home',
+                              (route) => false,
+                        );
+                      }
+                    },
+
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.9),
                         shape: BoxShape.circle,
+                        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4)],
                       ),
-                      child: const Icon(
-                        Icons.close,
-                        size: 20,
-                        color: Colors.black,
-                      ),
+                      child: const Icon(Icons.close, size: 20, color: Colors.black),
                     ),
                   ),
                 ),
@@ -352,68 +300,47 @@ class _DetailWebTechPageState extends State<DetailWebTechPage> {
   }
 
   static String _formatDate(DateTime date) {
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     return "${months[date.month - 1]} ${date.day}, ${date.year}";
   }
 
   Widget _buildLinkifiedText(String text) {
-    final elements = linkify(
-      text,
-      options: const LinkifyOptions(humanize: true),
-    );
+    final elements = linkify(text, options: const LinkifyOptions(humanize: true));
 
     return RichText(
-      textAlign: TextAlign.center,
+      textAlign: TextAlign.start, // Changed to start for better readability on web
       text: TextSpan(
-        children:
-            elements.map((element) {
-              if (element is LinkableElement) {
-                return TextSpan(
-                  text: element.text,
-                  style: const TextStyle(
-                    color: Colors.blue,
-                    fontSize: 16,
-                    height: 1.5,
-                    fontFamily: 'Georgia',
-                    decoration: TextDecoration.underline,
-                  ),
-                  recognizer:
-                      TapGestureRecognizer()
-                        ..onTap = () async {
-                          final Uri url = Uri.parse(element.url);
-                          if (await canLaunchUrl(url)) {
-                            await launchUrl(
-                              url,
-                              mode: LaunchMode.externalApplication,
-                            );
-                          }
-                        },
-                );
-              } else {
-                return TextSpan(
-                  text: element.text,
-                  style: const TextStyle(
-                    color: Colors.black87,
-                    fontSize: 16,
-                    height: 1.5,
-                    fontFamily: 'Georgia',
-                  ),
-                );
-              }
-            }).toList(),
+        children: elements.map((element) {
+          if (element is LinkableElement) {
+            return TextSpan(
+              text: element.text,
+              style: const TextStyle(
+                color: Colors.blue,
+                fontSize: 16,
+                height: 1.5,
+                fontFamily: 'Georgia',
+                decoration: TextDecoration.underline,
+              ),
+              recognizer: TapGestureRecognizer()
+                ..onTap = () async {
+                  final Uri url = Uri.parse(element.url);
+                  if (await canLaunchUrl(url)) {
+                    await launchUrl(url, mode: LaunchMode.externalApplication);
+                  }
+                },
+            );
+          } else {
+            return TextSpan(
+              text: element.text,
+              style: const TextStyle(
+                color: Colors.black87,
+                fontSize: 16,
+                height: 1.5,
+                fontFamily: 'Georgia',
+              ),
+            );
+          }
+        }).toList(),
       ),
     );
   }

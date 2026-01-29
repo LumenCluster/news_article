@@ -117,14 +117,11 @@ class _TechnologyScreenState extends State<TechnologyWebScreen> {
 
               return GestureDetector(
                 onTap: () {
-                  Navigator.push(
+                  Navigator.pushNamed(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          DetailWebTechPage(articleId: article.id),
-                    ),
-                  );
-                },
+                    '/detail?id=${article.id}',
+                    arguments: article.id,
+                  );                },
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: showImageLayout

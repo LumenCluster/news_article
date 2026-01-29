@@ -12,20 +12,16 @@ import '../../../model/trending.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import '../../main.dart';
 import '../../model/SportsModel.dart';
-import '../../model/detail_technology.dart';
 import '../../model/latest.dart';
 import '../../model/politics.dart';
 import '../../provider/TextSizeProvider.dart';
 import '../../provider/ThemeProvider.dart';
 import '../../repository/SportsRepository.dart';
 import '../../repository/politics_repository.dart';
-import '../DownloadScreen.dart';
 import '../ForYouScreen.dart';
 import '../settings_screen.dart';
 import '../world/TrendingScreen.dart';
-import '../bookmark.dart';
 import '../detail/detailScreen.dart';
 import '../English/englishScreen.dart';
 import '../notification.dart';
@@ -63,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool showSports = false;
   late Future<List<Sports>> _sportsFuture;
   String selectedCategory = '';
-  bool _widgetUpdated = false; // prevents multiple widget updates
+  final bool _widgetUpdated = false; // prevents multiple widget updates
   late Future<List<Trending>> _trendingNewsFuture;
 
   final List<String> _labels = ['Home', 'Search', 'Download', 'Settings'];

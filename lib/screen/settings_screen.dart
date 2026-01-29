@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -60,36 +59,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _updateFirebaseTopics();
   }
 
-  Future<void> _savePreferences() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setBool('breakingNews', breakingNews);
-    await prefs.setBool('personalizedAlerts', personalizedAlerts);
-    await prefs.setStringList('selectedCategories', selectedCategories);
-
-    // Update FCM topics
-    await _updateFirebaseTopics();
-
-    // ⭐ Handle Breaking News toggle: send/unregister token immediately
-    final deviceId = await getUniqueDeviceId();
-    final messaging = FirebaseMessaging.instance;
-
-    if (breakingNews) {
-      final fcmToken = await messaging.getToken();
-      if (fcmToken != null) {
-        registerTokenToBackend(deviceId, fcmToken);
-      }
-    } else {
-      // Unsubscribe from all topics
-      for (String category in allCategories) {
-        await messaging.unsubscribeFromTopic(category.toLowerCase());
-      }
-      // Optionally remove token from backend
-      registerTokenToBackend(deviceId, "");
-    }
-
-    // Notify parent screen
-  }
+  // Future<void> _savePreferences() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //
+  //   await prefs.setBool('breakingNews', breakingNews);
+  //   await prefs.setBool('personalizedAlerts', personalizedAlerts);
+  //   await prefs.setStringList('selectedCategories', selectedCategories);
+  //
+  //   // Update FCM topics
+  //   await _updateFirebaseTopics();
+  //
+  //   // ⭐ Handle Breaking News toggle: send/unregister token immediately
+  //   final deviceId = await getUniqueDeviceId();
+  //   final messaging = FirebaseMessaging.instance;
+  //
+  //   if (breakingNews) {
+  //     final fcmToken = await messaging.getToken();
+  //     if (fcmToken != null) {
+  //       registerTokenToBackend(deviceId, fcmToken);
+  //     }
+  //   } else {
+  //     // Unsubscribe from all topics
+  //     for (String category in allCategories) {
+  //       await messaging.unsubscribeFromTopic(category.toLowerCase());
+  //     }
+  //     // Optionally remove token from backend
+  //     registerTokenToBackend(deviceId, "");
+  //   }
+  //
+  //   // Notify parent screen
+  // }
 
   /// Subscribe/unsubscribe user to selected categories
   Future<void> _updateFirebaseTopics() async {
@@ -617,7 +616,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         }
                       });
 
-                      _savePreferences(); // Save + update FCM topics
+                      // _savePreferences(); // Save + update FCM topics
                     },
                   );
                 }).toList(),

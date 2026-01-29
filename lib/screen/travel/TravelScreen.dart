@@ -292,18 +292,19 @@ class TravelList extends StatelessWidget {
             thickness: 1,
             indent: 16,
             endIndent: 16,
+
             color: dividerColor, // Dynamic Divider Color
           ),
       itemBuilder: (context, index) {
         final article = articles[index];
         return GestureDetector(
           onTap: () {
-            Navigator.push(
+            Navigator.pushNamed(
               context,
-              MaterialPageRoute(
-                builder: (_) => DetailTechPage(articleId: article.id),
-              ),
+              '/detail?id=${article.id}',
+              arguments: article.id,
             );
+
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(

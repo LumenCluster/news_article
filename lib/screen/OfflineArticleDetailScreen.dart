@@ -5,7 +5,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../provider/TextSizeProvider.dart';
 import '../../model/detail_technology.dart';
 import '../provider/ThemeProvider.dart';
-import '../../DownloadHelper.dart';
 import '../../provider/bookmark_provider.dart';
 import 'package:share_plus/share_plus.dart';
 

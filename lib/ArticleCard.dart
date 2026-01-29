@@ -5,10 +5,10 @@ class ArticleCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   const ArticleCard({
-    Key? key,
+    super.key,
     required this.article,
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
