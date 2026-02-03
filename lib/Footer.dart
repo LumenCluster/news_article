@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class Footer extends StatelessWidget {
   const Footer({super.key});
@@ -96,6 +97,8 @@ class Footer extends StatelessWidget {
                                           ..onTap = () {
                                             // open lumencluster site in browser
                                             // (keep it external)
+                                            openWebsite();
+
                                           },
                                   ),
                                 ],
@@ -136,7 +139,7 @@ class Footer extends StatelessWidget {
                     ),
                     FooterCategory(
                       text: 'Science & Tech',
-                      onTap: () => Navigator.pushNamed(context, '/science'),
+                      onTap: () => Navigator.pushNamed(context, '/technology'),
                     ),
                   ],
                 ),
@@ -205,6 +208,13 @@ class Footer extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+Future<void> openWebsite() async {
+  final Uri url = Uri.parse('https://lumencluster.com');
+
+  if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+    throw Exception('Could not launch $url');
   }
 }
 
