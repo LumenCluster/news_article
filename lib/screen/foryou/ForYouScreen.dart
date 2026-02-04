@@ -4,16 +4,16 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../provider/TextSizeProvider.dart';
-import '../../provider/ThemeProvider.dart';
-import '../../repository/SportsRepository.dart';
-import '../../repository/TechnologyRepository.dart';
-import '../../repository/politics_repository.dart';
-import '../../repository/entertainment_repository.dart';
-import '../../repository/trending_news_repository.dart';
-import '../../repository/EconomyRepository.dart';
-import '../../repository/travel_repository.dart';
-import 'detail/detailScreen.dart';
+import '../../../provider/TextSizeProvider.dart';
+import '../../../provider/ThemeProvider.dart';
+import '../../../repository/SportsRepository.dart';
+import '../../../repository/TechnologyRepository.dart';
+import '../../../repository/politics_repository.dart';
+import '../../../repository/entertainment_repository.dart';
+import '../../../repository/trending_news_repository.dart';
+import '../../../repository/EconomyRepository.dart';
+import '../../../repository/travel_repository.dart';
+import '../detail/detailScreen.dart';
 
 class ForYouScreen extends StatefulWidget {
   const ForYouScreen({super.key});

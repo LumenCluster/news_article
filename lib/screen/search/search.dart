@@ -4,21 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
-import '../model/entertainment.dart';
-import '../model/politics.dart';
-import '../model/SportsModel.dart';
-import '../provider/ThemeProvider.dart';
-import '../repository/SportsRepository.dart';
-import '../repository/TechnologyRepository.dart';
-import '../repository/entertainment_repository.dart';
-import '../repository/politics_repository.dart';
-import '../screen/home/HomeScreen.dart';
-import '../screen/detail/detailScreen.dart';
-import '../screen/catagory_screen.dart';
-import '../screen/politicsScreen.dart';
-import '../screen/sportsWebScreen/sportsScreen.dart';
-import '../screen/technology/technologyScreen.dart';
-import '../provider/TextSizeProvider.dart';
+import '../../model/entertainment.dart';
+import '../../model/politics.dart';
+import '../../model/SportsModel.dart';
+import '../../provider/ThemeProvider.dart';
+import '../../repository/SportsRepository.dart';
+import '../../repository/TechnologyRepository.dart';
+import '../../repository/entertainment_repository.dart';
+import '../../repository/politics_repository.dart';
+import '../home/HomeScreen.dart';
+import '../detail/detailScreen.dart';
+import '../catagory_screen.dart';
+import '../politicsScreen.dart';
+import '../sportsWebScreen/sportsScreen.dart';
+import '../technology/technologyScreen.dart';
+import '../../provider/TextSizeProvider.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});

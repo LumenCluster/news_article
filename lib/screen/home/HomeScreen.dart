@@ -1,7 +1,7 @@
 import 'package:article_news/model/technology.dart';
 import 'package:article_news/repository/LatestRepository.dart';
 import 'package:article_news/repository/TechnologyRepository.dart';
-import 'package:article_news/screen/search.dart';
+import 'package:article_news/screen/search/search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -13,6 +13,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../MethodChannel.dart';
+import '../../ResponsiveLayout.dart';
 import '../../model/SportsModel.dart';
 import '../../model/latest.dart';
 import '../../model/politics.dart';
@@ -20,7 +21,8 @@ import '../../provider/TextSizeProvider.dart';
 import '../../provider/ThemeProvider.dart';
 import '../../repository/SportsRepository.dart';
 import '../../repository/politics_repository.dart';
-import '../ForYouScreen.dart';
+import '../foryou/ForYouScreen.dart';
+import '../search/searchTabScreen.dart';
 import '../settings_screen.dart';
 import '../world/TrendingScreen.dart';
 import '../detail/detailScreen.dart';
@@ -234,9 +236,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final List<Widget> pages = [
       _buildHomePageContent(textProvider, isDarkMode),
-      SearchPage(),
+
+      // Check for Tablet vs Mobile for the Search Tab
+      ResponsiveLayout(
+        mobileBody: const SearchPage(),     // Standard mobile search
+        tabletBody: Searchtabscreen(),  // Your new Tablet/iPad search screen
+        desktopBody: Searchtabscreen(),
+      ),
+
       ForYouScreen(),
-      SettingsScreen(), // Settings screen handles its own dark mode via provider
+      SettingsScreen(),
     ];
 
     return WillPopScope(
@@ -430,6 +439,58 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+  Widget _buildNavItem(int index, bool isDarkMode) {
+    final bool isSelected = _selectedIndex == index;
+    // If selected, keep white icon (on blue bg). If not, grey.
+    final Color itemColor = isSelected ? Colors.white : Colors.grey;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() => _selectedIndex = index);
+        _mainPageController.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding:
+        isSelected
+            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+            : const EdgeInsets.all(8),
+        decoration:
+        isSelected
+            ? BoxDecoration(
+          color: const Color(0xFF0075FF),
+          borderRadius: BorderRadius.circular(30),
+        )
+            : const BoxDecoration(),
+        child: Row(
+          children: [
+            SvgPicture.asset(
+              _iconPaths[index],
+              color: itemColor,
+              width: 20,
+              height: 20,
+            ),
+            if (isSelected)
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: Text(
+                  _labels[index].toUpperCase(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -710,58 +771,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Widget _buildNavItem(int index, bool isDarkMode) {
-    final bool isSelected = _selectedIndex == index;
-    // If selected, keep white icon (on blue bg). If not, grey.
-    final Color itemColor = isSelected ? Colors.white : Colors.grey;
-
-    return GestureDetector(
-      onTap: () {
-        setState(() => _selectedIndex = index);
-        _mainPageController.animateToPage(
-          index,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-        );
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding:
-            isSelected
-                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
-                : const EdgeInsets.all(8),
-        decoration:
-            isSelected
-                ? BoxDecoration(
-                  color: const Color(0xFF0075FF),
-                  borderRadius: BorderRadius.circular(30),
-                )
-                : const BoxDecoration(),
-        child: Row(
-          children: [
-            SvgPicture.asset(
-              _iconPaths[index],
-              color: itemColor,
-              width: 20,
-              height: 20,
-            ),
-            if (isSelected)
-              Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: Text(
-                  _labels[index].toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildCustomDrawer(BuildContext context, bool isDarkMode) {
     final bgColor = isDarkMode ? const Color(0xFF1E1E1E) : Colors.white;
