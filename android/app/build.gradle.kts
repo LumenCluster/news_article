@@ -32,8 +32,8 @@ android {
         applicationId = "com.news.updates.crescendo"
         minSdk = maxOf(flutter.minSdkVersion, 21)   // FIXED for Firebase
         targetSdk = flutter.targetSdkVersion
-        versionCode = 14
-        versionName = "1.0.13"
+        versionCode = 16
+        versionName = "1.0.15"
         ndkVersion = "29.0.14206865"
     }
 
@@ -60,11 +60,11 @@ android {
         }
     }
 
-    packagingOptions {
-        jniLibs {
-            useLegacyPackaging = false
-        }
-    }
+//    flupackagingOptions {
+//        jniLibs {
+//            useLegacyPackaging = false
+//        }
+//    }
 }
 
 dependencies {

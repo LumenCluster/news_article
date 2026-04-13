@@ -3,8 +3,15 @@ import 'dart:async';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+//  Firebase & Ads
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+//  Your imports
 import '../provider/TextSizeProvider.dart';
 import '../provider/ThemeProvider.dart';
+import '../ads/interstitial_ad_helper.dart';
+import '../main.dart'; // for getUniqueDeviceId & registerTokenToBackend
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -19,29 +26,60 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
+    debugPrint(" Splash initState: ${DateTime.now()}");
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      debugPrint(" First frame rendered: ${DateTime.now()}");
       _handleNavigation();
     });
   }
 
+  //  MAIN LOGIC
   Future<void> _handleNavigation() async {
     final prefs = await SharedPreferences.getInstance();
 
-    // Check if app is opened for the first time
     bool isFirstLaunch = prefs.getBool('isFirstLaunch') ?? true;
 
-    Timer(const Duration(seconds: 3), () async {
-      if (isFirstLaunch) {
-        // Mark first launch as completed
-        await prefs.setBool('isFirstLaunch', false);
+    //  Run services in background (non-blocking)
+    _initServices();
 
-        // Navigate to Interest screen
-        Navigator.pushReplacementNamed(context, '/interest');
-      } else {
-        // Navigate to Home screen
-        Navigator.pushReplacementNamed(context, '/home');
+    //  Splash delay (for UX only)
+    await Future.delayed(const Duration(seconds: 3));
+
+    if (!mounted) return;
+
+    if (isFirstLaunch) {
+      await prefs.setBool('isFirstLaunch', false);
+      Navigator.pushReplacementNamed(context, '/interest');
+    } else {
+      Navigator.pushReplacementNamed(context, '/home');
+    }
+  }
+
+  //  BACKGROUND INITIALIZATION
+  Future<void> _initServices() async {
+    try {
+      // Ads
+      await MobileAds.instance.initialize();
+      InterstitialAdService.loadAd();
+
+      // Notifications
+      await FirebaseMessaging.instance.requestPermission();
+
+      String? token = await FirebaseMessaging.instance.getToken();
+      String userId = await getUniqueDeviceId();
+
+      if (token != null) {
+        registerTokenToBackend(userId, token); //  no await (important)
       }
-    });
+
+      FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+        registerTokenToBackend(userId, newToken);
+      });
+
+    } catch (e) {
+      print("Init error: $e");
+    }
   }
 
   @override
@@ -55,15 +93,24 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       backgroundColor: bgColor,
       body: Center(
-        child: Text(
-          'CRESCENDO NEWS',
-          style: TextStyle(
-            fontSize: textSize + 12,
-            fontWeight: FontWeight.bold,
-            color: textColor,
-            fontFamily: "OrelegaOne",
-            letterSpacing: 1.5,
-          ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'CRESCENDO NEWS',
+              style: TextStyle(
+                fontSize: textSize + 12,
+                fontWeight: FontWeight.bold,
+                color: textColor,
+                fontFamily: "OrelegaOne",
+                letterSpacing: 1.5,
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            //  Loading Indicator (better UX)
+            // const CircularProgressIndicator(),
+          ],
         ),
       ),
     );

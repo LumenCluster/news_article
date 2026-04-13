@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
@@ -10,6 +11,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/gestures.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../DownloadHelper.dart';
+import '../../ads/NativeAdHelper.dart';
+import '../../ads/SmallNativeAdWidget.dart';
 import '../../model/detail_technology.dart';
 import '../../provider/ThemeProvider.dart';
 import '../../repository/detail_technology_repository.dart';
@@ -174,6 +177,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
     super.dispose();
   }
 
+
   @override
   Widget build(BuildContext context) {
     final textSize = Provider.of<TextSizeProvider>(context).textSize;
@@ -193,384 +197,386 @@ class _DetailTechPageState extends State<DetailTechPage> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError || !snapshot.hasData) {
-            return RefreshIndicator(
-              onRefresh: _refresh,
-              child: ListView(
-                children: [
-                  const SizedBox(height: 200),
-                  Center(
-                    child: Text(
-                      'Failed to load. Pull down to retry.',
-                      style: TextStyle(
-                        fontSize: textSize,
-                        color: contentTextColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
+            return const Center(child: Text("Error loading article"));
           }
 
           final article = snapshot.data!;
           final isBookmarked = context.watch<BookmarkProvider>().isBookmarked(
             article.id,
           );
-
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: SafeArea(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ---------------- HEADER ----------------
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          return Column( // Changed from Stack to Column for cleaner layout
+            children: [
+              /// 🔹 MAIN CONTENT (Expanded to take available space)
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: SafeArea(
+                    bottom: false, // Ad container handles the bottom safe area
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(vertical: 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          IconButton(
-                            icon: SvgPicture.asset(
-                              'assets/images/back.svg',
-                              width: 24,
-                              height: 24,
-                              color: iconColor,
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                          Row(
-                            children: [
-                              // DOWNLOAD ICON
-                              GestureDetector(
-                                onTap: () async {
-                                  if (!isDownloaded) {
-                                    await DownloadHelper.saveArticle(article);
-                                    setState(() => isDownloaded = true);
-                                  }
+                          /// HEADER
+                          // ---------------- HEADER ----------------
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                IconButton(
+                                  icon: SvgPicture.asset(
+                                    'assets/images/back.svg',
+                                    width: 24,
+                                    height: 24,
+                                    color: iconColor,
+                                  ),
+                                  onPressed: () => Navigator.pop(context),
+                                ),
+                                Row(
+                                  children: [
+                                    // DOWNLOAD ICON
+                                    GestureDetector(
+                                      onTap: () async {
+                                        if (!isDownloaded) {
+                                          await DownloadHelper.saveArticle(article);
+                                          setState(() => isDownloaded = true);
+                                        }
 
-                                  final dialogBg =
-                                      isDark ? Colors.black : Colors.white;
-                                  final dialogText =
-                                      isDark ? Colors.white : Colors.black;
+                                        final dialogBg =
+                                        isDark ? Colors.black : Colors.white;
+                                        final dialogText =
+                                        isDark ? Colors.white : Colors.black;
 
-                                  showDialog(
-                                    context: context,
-                                    builder:
-                                        (_) => Padding(
-                                          padding: const EdgeInsets.all(16.0),
-                                          child: Dialog(
-                                            backgroundColor: dialogBg,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                            ),
-                                            child: Stack(
-                                              children: [
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 24,
-                                                        vertical: 32,
-                                                      ),
-                                                  child: Column(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    children: [
-                                                      const SizedBox(
-                                                        height: 16,
-                                                      ),
-                                                      Image.asset(
-                                                        'assets/images/check.png',
-                                                        width: 100,
-                                                        height: 100,
-                                                      ),
-                                                      const SizedBox(
-                                                        height: 16,
-                                                      ),
-                                                      Text(
-                                                        "Article Successfully Saved In App\nFor Offline Reading!",
-                                                        textAlign:
-                                                            TextAlign.center,
-                                                        style: TextStyle(
-                                                          fontFamily:
-                                                              'Bricolage_Grotesque',
-                                                          fontSize: 13,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          color: dialogText,
+                                        showDialog(
+                                          context: context,
+                                          builder:
+                                              (_) => Padding(
+                                            padding: const EdgeInsets.all(16.0),
+                                            child: Dialog(
+                                              backgroundColor: dialogBg,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                BorderRadius.circular(16),
+                                              ),
+                                              child: Stack(
+                                                children: [
+                                                  Padding(
+                                                    padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 24,
+                                                      vertical: 32,
+                                                    ),
+                                                    child: Column(
+                                                      mainAxisSize:
+                                                      MainAxisSize.min,
+                                                      children: [
+                                                        const SizedBox(
+                                                          height: 16,
                                                         ),
-                                                      ),
-                                                      const SizedBox(
-                                                        height: 24,
-                                                      ),
-                                                      SizedBox(
-                                                        width: double.infinity,
-                                                        child: ElevatedButton(
-                                                          onPressed:
-                                                              () =>
-                                                                  Navigator.pop(
-                                                                    context,
-                                                                  ),
-                                                          style: ElevatedButton.styleFrom(
-                                                            backgroundColor:
-                                                                const Color(
-                                                                  0xFF0075FF,
-                                                                ),
-                                                            foregroundColor:
-                                                                Colors.white,
-                                                            padding:
-                                                                const EdgeInsets.symmetric(
-                                                                  vertical: 12,
-                                                                ),
-                                                            shape: RoundedRectangleBorder(
-                                                              borderRadius:
-                                                                  BorderRadius.circular(
-                                                                    8,
-                                                                  ),
-                                                            ),
-                                                          ),
-                                                          child: const Text(
-                                                            "Okay",
-                                                          ),
+                                                        Image.asset(
+                                                          'assets/images/check.png',
+                                                          width: 100,
+                                                          height: 100,
                                                         ),
-                                                      ),
-                                                      const SizedBox(
-                                                        height: 12,
-                                                      ),
-                                                      GestureDetector(
-                                                        onTap: () {
-                                                          Navigator.pop(
-                                                            context,
-                                                          );
-                                                          Navigator.pushNamed(
-                                                            context,
-                                                            '/downloads',
-                                                          );
-                                                        },
-                                                        child: Text(
-                                                          "Go To Downloads",
+                                                        const SizedBox(
+                                                          height: 16,
+                                                        ),
+                                                        Text(
+                                                          "Article Successfully Saved In App\nFor Offline Reading!",
+                                                          textAlign:
+                                                          TextAlign.center,
                                                           style: TextStyle(
                                                             fontFamily:
-                                                                'Bricolage_Grotesque',
-                                                            color: const Color(
-                                                              0xFF0075FF,
-                                                            ),
+                                                            'Bricolage_Grotesque',
                                                             fontSize: 13,
+                                                            fontWeight:
+                                                            FontWeight.w500,
+                                                            color: dialogText,
                                                           ),
                                                         ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                Positioned(
-                                                  top: 8,
-                                                  right: 8,
-                                                  child: GestureDetector(
-                                                    onTap:
-                                                        () => Navigator.pop(
-                                                          context,
+                                                        const SizedBox(
+                                                          height: 24,
                                                         ),
-                                                    child: Icon(
-                                                      Icons.close,
-                                                      color: dialogText,
-                                                      size: 24,
+                                                        SizedBox(
+                                                          width: double.infinity,
+                                                          child: ElevatedButton(
+                                                            onPressed:
+                                                                () =>
+                                                                Navigator.pop(
+                                                                  context,
+                                                                ),
+                                                            style: ElevatedButton.styleFrom(
+                                                              backgroundColor:
+                                                              const Color(
+                                                                0xFF0075FF,
+                                                              ),
+                                                              foregroundColor:
+                                                              Colors.white,
+                                                              padding:
+                                                              const EdgeInsets.symmetric(
+                                                                vertical: 12,
+                                                              ),
+                                                              shape: RoundedRectangleBorder(
+                                                                borderRadius:
+                                                                BorderRadius.circular(
+                                                                  8,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            child: const Text(
+                                                              "Okay",
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 12,
+                                                        ),
+                                                        GestureDetector(
+                                                          onTap: () {
+                                                            Navigator.pop(
+                                                              context,
+                                                            );
+                                                            Navigator.pushNamed(
+                                                              context,
+                                                              '/downloads',
+                                                            );
+                                                          },
+                                                          child: Text(
+                                                            "Go To Downloads",
+                                                            style: TextStyle(
+                                                              fontFamily:
+                                                              'Bricolage_Grotesque',
+                                                              color: const Color(
+                                                                0xFF0075FF,
+                                                              ),
+                                                              fontSize: 13,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
-                                                ),
-                                              ],
+                                                  Positioned(
+                                                    top: 8,
+                                                    right: 8,
+                                                    child: GestureDetector(
+                                                      onTap:
+                                                          () => Navigator.pop(
+                                                        context,
+                                                      ),
+                                                      child: Icon(
+                                                        Icons.close,
+                                                        color: dialogText,
+                                                        size: 24,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                  );
-                                },
-                                child: SvgPicture.asset(
-                                  isDownloaded
-                                      ? 'assets/images/down.svg'
-                                      : 'assets/images/stroke_down.svg',
-                                  width: 32,
-                                  height: 32,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              // BOOKMARK ICON
-                              GestureDetector(
-                                onTap: () {
-                                  context
-                                      .read<BookmarkProvider>()
-                                      .toggleBookmark(article);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        !isBookmarked
-                                            ? "Added to bookmarks"
-                                            : "Removed from bookmarks",
+                                        );
+                                      },
+                                      child: SvgPicture.asset(
+                                        isDownloaded
+                                            ? 'assets/images/down.svg'
+                                            : 'assets/images/stroke_down.svg',
+                                        width: 32,
+                                        height: 32,
                                       ),
                                     ),
-                                  );
-                                },
-                                child: SvgPicture.asset(
-                                  isBookmarked
-                                      ? 'assets/images/book.svg'
-                                      : 'assets/images/stroke_book.svg',
-                                  width: 32,
-                                  height: 32,
+                                    const SizedBox(width: 8),
+                                    // BOOKMARK ICON
+                                    GestureDetector(
+                                      onTap: () {
+                                        context
+                                            .read<BookmarkProvider>()
+                                            .toggleBookmark(article);
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              !isBookmarked
+                                                  ? "Added to bookmarks"
+                                                  : "Removed from bookmarks",
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: SvgPicture.asset(
+                                        isBookmarked
+                                            ? 'assets/images/book.svg'
+                                            : 'assets/images/stroke_book.svg',
+                                        width: 32,
+                                        height: 32,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    // SHARE ICON
+                                    GestureDetector(
+                                      onTap: () {
+                                        Share.share(
+                                          'Check out this article: ${article.title}\n\nDownload the app here: https://play.google.com/store/apps/details?id=com.news.updates.crescendo',
+                                        );
+                                      },
+                                      child: SvgPicture.asset(
+                                        'assets/images/stroke_share.svg',
+                                        width: 32,
+                                        height: 32,
+                                        color: isDark ? Colors.white : null,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              // SHARE ICON
-                              GestureDetector(
-                                onTap: () {
-                                  Share.share(
-                                    'Check out this article: ${article.title}\n\nDownload the app here: https://play.google.com/store/apps/details?id=com.news.updates.crescendo',
-                                  );
-                                },
-                                child: SvgPicture.asset(
-                                  'assets/images/stroke_share.svg',
-                                  width: 32,
-                                  height: 32,
-                                  color: isDark ? Colors.white : null,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    // ---------------- TITLE ----------------
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          return Text(
-                            article.title,
-                            style: TextStyle(
-                              fontSize: textSize + 4,
-                              fontWeight: FontWeight.bold,
-                              height: 1.4,
-                              color: textColor,
+                              ],
                             ),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    // ---------------- IMAGE ----------------
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: CachedNetworkImage(
-                          imageUrl: article.imageUrl,
-                          height: 200,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorWidget:
-                              (context, url, error) => Icon(
-                                Icons.broken_image,
-                                size: 100,
-                                color: subTextColor,
-                              ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    // ---------------- AUTHOR ----------------
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          Expanded(
+                          ),
+                          const SizedBox(height: 16),
+
+                          /// TITLE
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              "By ${article.author} • ${_formatDate(DateTime.fromMillisecondsSinceEpoch(article.createdAt))}",
+                              article.title,
                               style: TextStyle(
-                                color: subTextColor,
-                                fontSize: textSize - 4,
+                                fontSize: textSize + 4,
+                                fontWeight: FontWeight.bold,
+                                color: textColor,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          Text(
-                            "10 min read",
-                            style: TextStyle(
-                              color: subTextColor,
-                              fontSize: textSize - 4,
+
+                          const SizedBox(height: 12),
+
+                          /// IMAGE
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: CachedNetworkImage(
+                                imageUrl: article.imageUrl,
+                                height: 200,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
+
+                          const SizedBox(height: 12),
+
+                          /// AUTHOR & READ TIME
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    "By ${article.author}",
+                                    style: TextStyle(
+                                      color: subTextColor,
+                                      fontSize: textSize - 4,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  "10 min read",
+                                  style: TextStyle(
+                                    color: subTextColor,
+                                    fontSize: textSize - 4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          /// TTS BUTTON
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                ElevatedButton.icon(
+                                  onPressed: () => _toggleTTS(article.title, article.content),
+                                  icon: Icon(
+                                    isPlaying ? (isPaused ? Icons.play_arrow : Icons.pause) : Icons.volume_up,
+                                    color: Colors.black,
+                                  ),
+                                  label: Text(
+                                    isPlaying ? (isPaused ? "Resume" : "Pause") : "Read Aloud",
+                                    style: const TextStyle(color: Colors.black),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    elevation: 2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          /// CONTENT
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: _buildLinkifiedText(
+                              article.content,
+                              textSize,
+                              contentTextColor,
+                            ),
+                          ),
+
+                          const SizedBox(height: 40),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    // ---------------- TTS BUTTON ----------------
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          ElevatedButton.icon(
-                            onPressed:
-                                article.content.trim().isNotEmpty
-                                    ? () => _toggleTTS(
-                                      article.title,
-                                      article.content,
-                                    )
-                                    : null,
-                            icon: Icon(
-                              isPlaying
-                                  ? (isPaused ? Icons.play_arrow : Icons.pause)
-                                  : Icons.volume_up,
-                              size: textSize - 4,
-                            ),
-                            label: Text(
-                              isPlaying
-                                  ? (isPaused ? "Resume" : "Pause")
-                                  : (_currentIndex > 0
-                                      ? "Resume Reading"
-                                      : "Read Aloud"),
-                              style: TextStyle(fontSize: textSize - 6),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  isDark ? Colors.white : Colors.black,
-                              foregroundColor:
-                                  isDark ? Colors.black : Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    // ---------------- CONTENT ----------------
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _buildLinkifiedText(
-                        article.content,
-                        textSize,
-                        contentTextColor,
-                      ),
-                    ),
-                    const SizedBox(height: 40),
-                  ],
+                  ),
                 ),
               ),
-            ),
+
+              /// 🔥 FIXED SMALL NATIVE AD (BOTTOM)
+              /// 🔥 FIXED SMALL NATIVE AD (BOTTOM)
+              Container(
+                width: double.infinity,
+                // We remove the hardcoded height here because the Widget internal
+                // height (90) + these paddings will define the total height.
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFE3E3E3),
+                  border: Border(
+                    top: BorderSide(
+                      color: isDark ? Colors.white10 : Colors.black12,
+                      width: 0.5,
+                    ),
+                  ),
+                  boxShadow: [
+                    if (!isDark)
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, -5),
+                      ),
+                  ],
+                ),
+                padding: EdgeInsets.only(
+                  top: 12, // Slightly more room for the ad headline
+                  left: 8,
+                  right: 8,
+                  bottom: MediaQuery.of(context).padding.bottom > 0
+                      ? MediaQuery.of(context).padding.bottom + 8
+                      : 12,
+                ),
+
+                /// ✅ CALLING THE UPDATED TEMPLATE WIDGET
+                child: const SmallNativeAdWidget(),
+              ),            ],
           );
         },
       ),
     );
   }
-
   static String _formatDate(DateTime date) {
     const months = [
       'January',

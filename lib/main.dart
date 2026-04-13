@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'package:flutter/services.dart';
 
 import 'package:article_news/screen/home/HomeTabScreen.dart';
 import 'package:article_news/screen/notification.dart';
 import 'package:flutter/material.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 import 'package:device_preview/device_preview.dart'; // 1. Add this import
 import 'package:flutter/foundation.dart';
@@ -18,6 +20,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ================= PROVIDERS =================
+import 'ads/interstitial_ad_helper.dart';
 import 'provider/bookmark_provider.dart';
 import 'provider/TextSizeProvider.dart';
 import 'provider/ThemeProvider.dart';
@@ -60,7 +63,9 @@ import 'screen/English/EnglishWebScreen.dart';
 import 'screen/politicsScreen.dart';
 import 'politicsWebScreen.dart';
 
-// ================= GLOBALS =================
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
+
+
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
@@ -108,22 +113,37 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
 }
 
+// ================= APP ROOT =================
+
 void main() async {
+  final startTime = DateTime.now();
+  debugPrint("🚀 App start: $startTime");
+
   WidgetsFlutterBinding.ensureInitialized();
+  debugPrint("✅ Binding initialized: ${DateTime.now().difference(startTime).inMilliseconds} ms");
+
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  debugPrint("✅ UI mode set: ${DateTime.now().difference(startTime).inMilliseconds} ms");
+
+  final firebaseStart = DateTime.now();
   await Firebase.initializeApp();
+  debugPrint("🔥 Firebase initialized in: ${DateTime.now().difference(firebaseStart).inMilliseconds} ms");
 
   FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
+  debugPrint("✅ Background handler set: ${DateTime.now().difference(startTime).inMilliseconds} ms");
+
+  await requestTrackingPermission();
+
+
   runApp(const MyApp());
-  // // 3. Wrap your app in DevicePreview
-  // runApp(
-  //   DevicePreview(
-  //     enabled: !kReleaseMode, // Enabled only in debug mode
-  //     builder: (context) => const MyApp(),
-  //   ),
-  // );
+  debugPrint("🎉 runApp called at: ${DateTime.now().difference(startTime).inMilliseconds} ms");
 }
 
-// ================= APP ROOT =================
+
+Future<void> requestTrackingPermission() async {
+  await AppTrackingTransparency.requestTrackingAuthorization();
+}
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -143,10 +163,7 @@ class MyApp extends StatelessWidget {
           );
 
           return MaterialApp(
-            // useInheritedMediaQuery: true,
-            // locale: DevicePreview.locale(context),
-            // builder: DevicePreview.appBuilder,
-            // title: 'Your App Title',
+
 
             navigatorKey: navigatorKey,
             debugShowCheckedModeBanner: false,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+import '../../ads/SmallNativeAdWidget.dart';
 import '../../model/entertainment.dart';
 import '../../model/politics.dart';
 import '../../model/SportsModel.dart';
@@ -32,6 +33,8 @@ class _SearchPageState extends State<SearchPage> {
   List<dynamic> _searchResults = [];
   List<dynamic> _allArticles = [];
   bool _isLoading = true;
+  bool _isAdLoaded = false; // ✅ ADD THIS LINE
+
   bool _hasError = false;
   Timer? _debounce; // ← Declare here, as a class member
   final List<Map<String, String>> categories = [
@@ -382,10 +385,10 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Widget _buildDefaultContent(
-    TextSizeProvider textProvider,
-    Color textColor,
-    bool isDark,
-  ) {
+      TextSizeProvider textProvider,
+      Color textColor,
+      bool isDark,
+      ) {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -393,7 +396,58 @@ class _SearchPageState extends State<SearchPage> {
           CategorySelector(
             globalTextSize: textProvider.textSize,
             isDarkMode: isDark,
-          ), // Pass dark mode state
+          ),
+
+          /// 🔥 CONDITIONAL AD (NO SPACE IF NOT LOADED)
+          _isAdLoaded
+              ? Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xFF1E1E1E)
+                  : const Color(0xFFE3E3E3),
+              border: Border(
+                top: BorderSide(
+                  color: isDark ? Colors.white10 : Colors.black12,
+                  width: 0.5,
+                ),
+              ),
+              boxShadow: [
+                if (!isDark)
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -5),
+                  ),
+              ],
+            ),
+            padding: EdgeInsets.only(
+              top: 12,
+              left: 8,
+              right: 8,
+              bottom: MediaQuery.of(context).padding.bottom > 0
+                  ? MediaQuery.of(context).padding.bottom + 8
+                  : 12,
+            ),
+            child: SmallNativeAdWidget(
+              onAdLoaded: (loaded) {
+                setState(() {
+                  _isAdLoaded = loaded;
+                });
+              },
+            ),
+          )
+              : SmallNativeAdWidget( // 🔥 invisible loader trigger
+            onAdLoaded: (loaded) {
+              setState(() {
+                _isAdLoaded = loaded;
+              });
+            },
+          ),
+
+          const SizedBox(height: 10),
+
+          /// 🔹 TITLE ROW
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: Row(
@@ -405,7 +459,7 @@ class _SearchPageState extends State<SearchPage> {
                     style: TextStyle(
                       fontSize: textProvider.textSize + 2,
                       fontWeight: FontWeight.bold,
-                      color: textColor, // Dynamic Text Color
+                      color: textColor,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -421,14 +475,17 @@ class _SearchPageState extends State<SearchPage> {
                     'View All',
                     style: TextStyle(
                       fontSize: textProvider.textSize,
-                      color: Colors.blue, // Keep primary accent color for links
+                      color: Colors.blue,
                     ),
                   ),
                 ),
               ],
             ),
           ),
+
           const SizedBox(height: 10),
+
+          /// 🔹 CATEGORY LIST
           SizedBox(
             height: 160,
             child: ListView.builder(
@@ -437,7 +494,8 @@ class _SearchPageState extends State<SearchPage> {
               itemBuilder: (context, index) {
                 final category = categories[index];
                 return GestureDetector(
-                  onTap: () => navigateToCategory(context, category["title"]!),
+                  onTap: () =>
+                      navigateToCategory(context, category["title"]!),
                   child: Container(
                     width: 130,
                     margin: EdgeInsets.only(
@@ -457,7 +515,6 @@ class _SearchPageState extends State<SearchPage> {
                         borderRadius: BorderRadius.circular(15),
                         gradient: LinearGradient(
                           colors: [
-                            // Keep dark gradient to ensure white text visibility
                             Colors.black.withOpacity(0.6),
                             Colors.transparent,
                           ],
@@ -501,6 +558,7 @@ class _SearchPageState extends State<SearchPage> {
               },
             ),
           ),
+
           const SizedBox(height: 20),
         ],
       ),

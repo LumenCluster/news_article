@@ -4,6 +4,7 @@ import 'package:article_news/repository/TechnologyRepository.dart';
 import 'package:article_news/screen/search/search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -14,6 +15,9 @@ import 'package:intl/intl.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../MethodChannel.dart';
 import '../../ResponsiveLayout.dart';
+import '../../ads/BannerAdHelper.dart';
+import '../../ads/NativeAdHelper.dart';
+import '../../ads/interstitial_ad_helper.dart';
 import '../../model/SportsModel.dart';
 import '../../model/latest.dart';
 import '../../model/politics.dart';
@@ -80,10 +84,14 @@ class _HomeScreenState extends State<HomeScreen> {
   final bool _sportsWidgetUpdated = false;
   final bool _technologyWidgetUpdated = false;
 
+  late BannerAd _bannerAd;
+  bool _isBannerLoaded = false;
+
   @override
   void initState() {
     super.initState();
 
+    // 🔹 API Calls
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _sportsFuture = SportsRepository().getSports();
     _technologyFuture = TechnologyRepository().getTechnologies();
@@ -94,8 +102,29 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
 
-    _loadUserPreferences(); // ✅ LOAD SETTINGS
+    _loadUserPreferences();
+
+    // 🔹 CREATE BANNER WITH LISTENER (FIXED)
+    _bannerAd = BannerAd(
+      size: AdSize.banner,
+      adUnitId: BannerAdHelper.bannerAdUnitId,
+      request: const AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (ad) {
+          setState(() {
+            _isBannerLoaded = true;
+          });
+        },
+        onAdFailedToLoad: (ad, error) {
+          ad.dispose();
+          print("Banner failed: $error");
+        },
+      ),
+    );
+
+    _bannerAd.load();
   }
+
 
   Future<void> _loadUserPreferences() async {
     final prefs = await SharedPreferences.getInstance();
@@ -388,26 +417,22 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           GestureDetector(
-                            onTap:
-                                () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder:
-                                        (context) => const TrendingScreen(),
-                                  ),
-                                ),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const TrendingScreen()),
+                              );
+                            },
                             child: Text(
                               'View All',
                               style: TextStyle(
                                 fontSize: textProvider.textSize,
-                                color:
-                                    Colors
-                                        .grey, // Note: This remains grey in both modes
+                                color: Colors.grey,
                                 fontFamily: "Bricolage_Grotesque",
                               ),
                             ),
                           ),
-                        ],
+                                            ],
                       ),
                     ),
                     // NOTE: _buildTrendingNews and other custom widgets need to handle isDarkMode internally
@@ -415,6 +440,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 10),
                     _buildLiteratureCard(),
                     const SizedBox(height: 10),
+
+                    if (_isBannerLoaded)
+                      Center(
+                        child: SizedBox(
+                          height: _bannerAd.size.height.toDouble(),
+                          width: _bannerAd.size.width.toDouble(),
+                          child: AdWidget(ad: _bannerAd),
+                        ),
+                      ),
+
+                    const SizedBox(height: 10),
+
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16.0,

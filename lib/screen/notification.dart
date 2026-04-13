@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+import '../ads/interstitial_ad_helper.dart';
 import '../model/trending.dart';
 import '../provider/ThemeProvider.dart';
 import '../repository/trending_news_repository.dart';
@@ -21,14 +22,18 @@ class _TrendingScreenState extends State<TrendingScreen> {
   List<Trending> _allArticles = [];
   List<Trending> _filteredArticles = [];
   final TextEditingController _searchController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
+
     _trendingFuture = _fetchArticles();
     _searchController.addListener(_onSearchChanged);
-  }
 
+    // 🔥 Show Interstitial Ad AFTER screen is fully built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      InterstitialAdService.showAd();
+    });
+  }
   Future<List<Trending>> _fetchArticles() async {
     final articles = await TrendingNewsRepository().getTrendingNews();
     _allArticles = articles;
@@ -142,6 +147,8 @@ class _TrendingScreenState extends State<TrendingScreen> {
     return Scaffold(
       backgroundColor: bgColor, // Dynamic BG
       body: SafeArea(
+        top: true,
+        bottom: true,
         child: Padding(
           padding: const EdgeInsets.all(10.0),
           child: Column(
