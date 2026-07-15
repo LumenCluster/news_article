@@ -1,4 +1,6 @@
-class Technology {
+import 'base_article.dart';
+
+class Technology implements BaseArticle {
   final int id;
   final String title;
   final String content;
@@ -20,6 +22,9 @@ class Technology {
     required this.author,
     required this.views,
   });
+
+  @override
+  DateTime get createdAtDate => DateTime.fromMillisecondsSinceEpoch(createdAt);
 
   factory Technology.fromJson(Map<String, dynamic> json) {
     return Technology(

@@ -1,4 +1,6 @@
-class Sports {
+import 'base_article.dart';
+
+class Sports implements BaseArticle {
   final int id;
   final String title;
   final String content;
@@ -20,6 +22,9 @@ class Sports {
     required this.author,
     required this.views,
   });
+
+  @override
+  DateTime get createdAtDate => createdAt;
 
   factory Sports.fromJson(Map<String, dynamic> json) {
     return Sports(

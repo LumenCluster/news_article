@@ -72,7 +72,7 @@ class _SettingsScreenState
           [];
     });
 
-    // ⭐ NEW: Call update after loading to ensure FCM is in sync with saved state
+    //  NEW: Call update after loading to ensure FCM is in sync with saved state
     // This is crucial for initial setup and subsequent app loads.
     await _updateFirebaseTopics();
   }
@@ -98,7 +98,6 @@ class _SettingsScreenState
     // Update FCM topics
     await _updateFirebaseTopics();
 
-    // ⭐ Handle Breaking News toggle: send/unregister token immediately
     final deviceId =
         await getUniqueDeviceId();
     final messaging =

@@ -1,4 +1,6 @@
-class Trending {
+import 'base_article.dart';
+
+class Trending implements BaseArticle {
   final int id;
   final String title;
   final String content;
@@ -20,6 +22,9 @@ class Trending {
     required this.author,
     required this.views,
   });
+
+  @override
+  DateTime get createdAtDate => DateTime.fromMillisecondsSinceEpoch(createdAt);
 
   factory Trending.fromJson(Map<String, dynamic> json) {
     return Trending(

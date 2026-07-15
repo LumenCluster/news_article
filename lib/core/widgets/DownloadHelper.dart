@@ -5,14 +5,11 @@ import '../../data/models/detail_technology.dart';
 class DownloadHelper {
   static const String _key = 'downloaded_articles';
 
-  // -------------------------------
-  // SAVE ARTICLE (Prevent Duplicate)
-  // -------------------------------
+
   static Future<void> saveArticle(DetailTech article) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> savedArticles = prefs.getStringList(_key) ?? [];
 
-    // Prevent duplicate entries
     if (savedArticles.any((a) {
       try {
         return jsonDecode(a)['id'] == article.id;
@@ -20,7 +17,7 @@ class DownloadHelper {
         return false;
       }
     })) {
-      return; // Already saved
+      return;
     }
 
     final newArticle = jsonEncode(article.toJson());
@@ -29,9 +26,6 @@ class DownloadHelper {
     await prefs.setStringList(_key, savedArticles);
   }
 
-  // -------------------------------
-  // GET ALL DOWNLOADED ARTICLES
-  // -------------------------------
   static Future<List<DetailTech>> getAllArticles() async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> savedArticles = prefs.getStringList(_key) ?? [];
@@ -64,9 +58,6 @@ class DownloadHelper {
     return articles;
   }
 
-  // -------------------------------
-  // DELETE SINGLE ARTICLE
-  // -------------------------------
   static Future<void> deleteArticle(int id) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> savedArticles = prefs.getStringList(_key) ?? [];
@@ -83,9 +74,6 @@ class DownloadHelper {
     await prefs.setStringList(_key, savedArticles);
   }
 
-  // -------------------------------
-  // TOTAL STORAGE USED (bytes)
-  // -------------------------------
   static Future<int> getTotalOfflineSize() async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> savedArticles = prefs.getStringList(_key) ?? [];
@@ -118,9 +106,6 @@ class DownloadHelper {
     return false;
   }
 
-  // -------------------------------
-  // CLEAR ALL DOWNLOADED ARTICLES
-  // -------------------------------
   static Future<void> clearAllDownloads() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key);

@@ -198,7 +198,7 @@ class _SearchtabscreenState extends State<Searchtabscreen> {
       physics: const BouncingScrollPhysics(),
       child: Column(
         children: [
-          CategorySelector(
+          SearchTabCategorySelector(
             globalTextSize: textProvider.textSize,
             isDarkMode: isDark,
           ),
@@ -301,17 +301,17 @@ class _SearchtabscreenState extends State<Searchtabscreen> {
   }
 }
 
-class CategorySelector extends StatefulWidget {
+class SearchTabCategorySelector extends StatefulWidget {
   final double globalTextSize;
   final bool isDarkMode;
 
-  const CategorySelector({super.key, required this.globalTextSize, required this.isDarkMode});
+  const SearchTabCategorySelector({super.key, required this.globalTextSize, required this.isDarkMode});
 
   @override
-  _CategorySelectorState createState() => _CategorySelectorState();
+  _SearchTabCategorySelectorState createState() => _SearchTabCategorySelectorState();
 }
 
-class _CategorySelectorState extends State<CategorySelector> {
+class _SearchTabCategorySelectorState extends State<SearchTabCategorySelector> {
   int selectedIndex = 0;
   final List<String> categories = ['Politics', 'Entertainment', 'Sports'];
   Future<List<Politics>>? _politicsFuture;
@@ -403,7 +403,7 @@ class _CategorySelectorState extends State<CategorySelector> {
         if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
           return const Center(child: Text("No Data Available"));
         }
-        return TrendingBubbleLayout<T>(
+        return SearchTabTrendingBubbleLayout<T>(
           articles: snapshot.data!,
           getTitle: (item) => (item as dynamic).author ?? 'Unknown',
           getImageUrl: (item) => (item as dynamic).imageUrl ?? '',
@@ -417,7 +417,7 @@ class _CategorySelectorState extends State<CategorySelector> {
   }
 }
 
-class TrendingBubbleLayout<T> extends StatelessWidget {
+class SearchTabTrendingBubbleLayout<T> extends StatelessWidget {
   final List<T> articles;
   final String Function(T) getTitle;
   final String Function(T) getImageUrl;
@@ -426,7 +426,7 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
   final double globalTextSize;
   final bool isDarkMode;
 
-  const TrendingBubbleLayout({
+  const SearchTabTrendingBubbleLayout({
     super.key,
     required this.articles,
     required this.getTitle,
@@ -487,7 +487,7 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
                 top: top,
                 child: GestureDetector(
                   onTap: item == null ? null : () => onTap?.call(item),
-                  child: BubbleCircleItem(
+                  child: SearchTabBubbleCircleItem(
                     name: item == null ? '' : getTitle(item),
                     views: item == null ? '0' : getViews(item),
                     imageUrl: item == null ? '' : getImageUrl(item),
@@ -506,7 +506,7 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
   }
 }
 
-class BubbleCircleItem extends StatelessWidget {
+class SearchTabBubbleCircleItem extends StatelessWidget {
   final String name;
   final String views;
   final String imageUrl;
@@ -515,7 +515,7 @@ class BubbleCircleItem extends StatelessWidget {
   final double globalTextSize;
   final bool isDarkMode;
 
-  const BubbleCircleItem({
+  const SearchTabBubbleCircleItem({
     super.key,
     required this.name,
     required this.views,

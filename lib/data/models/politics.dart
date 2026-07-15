@@ -1,4 +1,6 @@
-class Politics {
+import 'base_article.dart';
+
+class Politics implements BaseArticle {
   final int id;
   final String title;
   final String content;
@@ -20,6 +22,9 @@ class Politics {
     required this.author,
     required this.views,
   });
+
+  @override
+  DateTime get createdAtDate => DateTime.fromMillisecondsSinceEpoch(createdAt);
 
   factory Politics.fromJson(Map<String, dynamic> json) {
     return Politics(

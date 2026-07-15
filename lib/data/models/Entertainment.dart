@@ -1,4 +1,6 @@
-class Entertainment {
+import 'base_article.dart';
+
+class Entertainment implements BaseArticle {
   final int id;
   final String title;
   final String content;
@@ -20,6 +22,9 @@ class Entertainment {
     required this.author,
     required this.views,
   });
+
+  @override
+  DateTime get createdAtDate => DateTime.fromMillisecondsSinceEpoch(createdAt);
 
   factory Entertainment.fromJson(Map<String, dynamic> json) {
     return Entertainment(

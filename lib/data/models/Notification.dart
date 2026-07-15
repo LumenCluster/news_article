@@ -1,4 +1,6 @@
-class NotificationModel {
+import 'base_article.dart';
+
+class NotificationModel implements BaseArticle {
   final int id;
   final String title;
   final String name;
@@ -16,6 +18,9 @@ class NotificationModel {
     required this.isRead,
     required this.createdAt,
   });
+
+  @override
+  DateTime get createdAtDate => DateTime.fromMillisecondsSinceEpoch(createdAt);
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
     return NotificationModel(

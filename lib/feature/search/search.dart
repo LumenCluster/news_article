@@ -32,10 +32,10 @@ class _SearchPageState extends State<SearchPage> {
   List<dynamic> _searchResults = [];
   List<dynamic> _allArticles = [];
   bool _isLoading = true;
-  bool _isAdLoaded = false; // ✅ ADD THIS LINE
+  bool _isAdLoaded = false;
 
   bool _hasError = false;
-  Timer? _debounce; // ← Declare here, as a class member
+  Timer? _debounce;
   final List<Map<String, String>> categories = [
     {"title": "POLITICS", "image": "assets/images/politics.png"},
     {"title": "SPORTS", "image": "assets/images/sports.png"},
@@ -54,11 +54,6 @@ class _SearchPageState extends State<SearchPage> {
         _performSearch(_searchController.text);
       });
     });
-
-    _loadArticles();
-    _searchController.addListener(() {
-      _performSearch(_searchController.text);
-    });
   }
 
   Future<void> _loadArticles() async {
@@ -67,15 +62,14 @@ class _SearchPageState extends State<SearchPage> {
       final sports = await SportsRepository().getSports();
       final tech = await TechnologyRepository().getTechnologies();
 
-      if (!mounted) return; // ← Add this check
+      if (!mounted) return;
       setState(() {
         _allArticles = [...politics, ...sports, ...tech];
         _isLoading = false;
         _hasError = false;
       });
     } catch (e) {
-      print("Error loading articles: $e");
-      if (!mounted) return; // ← Add this check
+      if (!mounted) return;
       setState(() {
         _hasError = true;
         _isLoading = false;
@@ -92,7 +86,7 @@ class _SearchPageState extends State<SearchPage> {
               author.contains(query.toLowerCase());
         }).toList();
 
-    if (!mounted) return; // ← Add this
+    if (!mounted) return;
     setState(() {
       _searchResults = results;
     });
@@ -120,17 +114,15 @@ class _SearchPageState extends State<SearchPage> {
   @override
   void dispose() {
     _searchController.dispose();
-    _debounce?.cancel(); // ← Cancel timer on dispose
+    _debounce?.cancel();
     super.dispose();
   }
 
-  // --- REUSABLE ERROR WIDGET FOR NO INTERNET ---
   Widget _buildErrorPlaceholder(
     bool isDark,
     double textSize,
     BuildContext context,
   ) {
-    // Define Dynamic Colors for the error placeholder
     final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
     final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
     final Color errorTextColor = isDark ? Colors.white : Colors.black;
@@ -172,7 +164,6 @@ class _SearchPageState extends State<SearchPage> {
             const SizedBox(height: 16),
             OutlinedButton(
               onPressed: () {
-                // Navigate using the provided named route
                 Navigator.pushNamed(context, '/downloads');
               },
               style: OutlinedButton.styleFrom(
@@ -193,14 +184,12 @@ class _SearchPageState extends State<SearchPage> {
       ),
     );
   }
-  // ---------------------------------------------
 
   @override
   Widget build(BuildContext context) {
     final textProvider = Provider.of<TextSizeProvider>(context);
     final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
 
-    // Define Dynamic Colors
     final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
     final Color textColor = isDark ? Colors.white : Colors.black;
     final Color iconColor = isDark ? Colors.white : Colors.black87;
@@ -211,7 +200,7 @@ class _SearchPageState extends State<SearchPage> {
     final Color listTileBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
 
     return Scaffold(
-      backgroundColor: bgColor, // Dynamic BG
+      backgroundColor: bgColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(10.0),
@@ -225,7 +214,7 @@ class _SearchPageState extends State<SearchPage> {
                       'assets/images/back.svg',
                       width: 24,
                       height: 24,
-                      color: iconColor, // Dynamic Icon Color
+                      color: iconColor,
                     ),
                     onPressed: () {
                       Navigator.pushAndRemoveUntil(
@@ -241,7 +230,7 @@ class _SearchPageState extends State<SearchPage> {
                       child: Container(
                         height: 50,
                         decoration: BoxDecoration(
-                          color: searchBarBg, // Dynamic Search BG
+                          color: searchBarBg,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -253,7 +242,7 @@ class _SearchPageState extends State<SearchPage> {
                               child: Icon(
                                 Icons.search,
                                 color: searchHintColor,
-                              ), // Dynamic Icon Color
+                              ),
                             ),
                             Expanded(
                               child: TextField(
@@ -261,12 +250,12 @@ class _SearchPageState extends State<SearchPage> {
                                 style: TextStyle(
                                   fontSize: textProvider.textSize,
                                   color: searchInputColor,
-                                ), // Dynamic Input Color
+                                ),
                                 decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
                                   hintStyle: TextStyle(
                                     color:
-                                        searchHintColor, // Dynamic Hint Color
+                                        searchHintColor,
                                     fontSize: textProvider.textSize,
                                   ),
                                   border: InputBorder.none,
@@ -286,24 +275,24 @@ class _SearchPageState extends State<SearchPage> {
                     _isLoading
                         ? Center(
                           child: CircularProgressIndicator(color: textColor),
-                        ) // Show loading
+                        )
                         : _hasError
                         ? _buildErrorPlaceholder(
                           isDark,
                           textProvider.textSize,
                           context,
-                        ) // Show error
+                        )
                         : _searchController.text.isNotEmpty
                         ? _buildSearchResults(
                           textProvider,
                           textColor,
                           listTileBg,
-                        ) // Show search results
+                        )
                         : _buildDefaultContent(
                           textProvider,
                           textColor,
                           isDark,
-                        ), // Show default content
+                        ),
               ),
             ],
           ),
@@ -324,7 +313,7 @@ class _SearchPageState extends State<SearchPage> {
             style: TextStyle(
               fontSize: textProvider.textSize,
               color: textColor,
-            ), // Dynamic Text Color
+            ),
           ),
         )
         : ListView.builder(
@@ -332,14 +321,14 @@ class _SearchPageState extends State<SearchPage> {
           itemBuilder: (context, index) {
             final article = _searchResults[index] as dynamic;
             return Container(
-              color: listTileBg, // Ensure ListTile is readable against BG
+              color: listTileBg,
               child: ListTile(
                 leading: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Image.network(
                     article.imageUrl,
                     width: 60,
-                    height: 60, // Added height for better centering
+                    height: 60,
                     fit: BoxFit.cover,
                     errorBuilder:
                         (_, __, ___) => Container(
@@ -358,7 +347,7 @@ class _SearchPageState extends State<SearchPage> {
                   style: TextStyle(
                     fontSize: textProvider.textSize,
                     color: textColor,
-                  ), // Dynamic Text Color
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -367,7 +356,7 @@ class _SearchPageState extends State<SearchPage> {
                   style: TextStyle(
                     fontSize: textProvider.textSize - 2,
                     color: textColor.withOpacity(0.7),
-                  ), // Dynamic Subtext Color
+                  ),
                 ),
                 onTap: () {
                   Navigator.push(
@@ -392,12 +381,11 @@ class _SearchPageState extends State<SearchPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CategorySelector(
+          SearchCategorySelector(
             globalTextSize: textProvider.textSize,
             isDarkMode: isDark,
           ),
 
-          /// 🔥 CONDITIONAL AD (NO SPACE IF NOT LOADED)
           _isAdLoaded
               ? Container(
             width: double.infinity,
@@ -436,7 +424,7 @@ class _SearchPageState extends State<SearchPage> {
               },
             ),
           )
-              : SmallNativeAdWidget( // 🔥 invisible loader trigger
+              : SmallNativeAdWidget(
             onAdLoaded: (loaded) {
               setState(() {
                 _isAdLoaded = loaded;
@@ -446,7 +434,6 @@ class _SearchPageState extends State<SearchPage> {
 
           const SizedBox(height: 10),
 
-          /// 🔹 TITLE ROW
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: Row(
@@ -484,7 +471,6 @@ class _SearchPageState extends State<SearchPage> {
 
           const SizedBox(height: 10),
 
-          /// 🔹 CATEGORY LIST
           SizedBox(
             height: 160,
             child: ListView.builder(
@@ -566,21 +552,21 @@ class _SearchPageState extends State<SearchPage> {
 }
 
 
-class CategorySelector extends StatefulWidget {
+class SearchCategorySelector extends StatefulWidget {
   final double globalTextSize;
-  final bool isDarkMode; // Add this parameter
+  final bool isDarkMode;
 
-  const CategorySelector({
+  const SearchCategorySelector({
     super.key,
     required this.globalTextSize,
     required this.isDarkMode,
   });
 
   @override
-  _CategorySelectorState createState() => _CategorySelectorState();
+  _SearchCategorySelectorState createState() => _SearchCategorySelectorState();
 }
 
-class _CategorySelectorState extends State<CategorySelector> {
+class _SearchCategorySelectorState extends State<SearchCategorySelector> {
   int selectedIndex = 0;
   final List<String> categories = ['Politics', 'Entertainment', 'Sports'];
 
@@ -602,7 +588,6 @@ class _CategorySelectorState extends State<CategorySelector> {
 
   @override
   Widget build(BuildContext context) {
-    // Dynamic Colors based on isDarkMode
     final Color categoryBg =
         widget.isDarkMode ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
     final Color selectedTabBg =
@@ -618,15 +603,14 @@ class _CategorySelectorState extends State<CategorySelector> {
 
     return Column(
       children: [
-        // Category Tabs
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Container(
-            height: 55, // Increased slightly for larger text support
+            height: 55,
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: categoryBg, // Dynamic Category BG
+              color: categoryBg,
               borderRadius: BorderRadius.circular(30),
             ),
             child: Row(
@@ -648,7 +632,7 @@ class _CategorySelectorState extends State<CategorySelector> {
                       color:
                           isSelected
                               ? selectedTabBg
-                              : Colors.transparent, // Dynamic Selected Tab BG
+                              : Colors.transparent,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Center(
@@ -658,7 +642,7 @@ class _CategorySelectorState extends State<CategorySelector> {
                           color:
                               isSelected
                                   ? selectedTextColor
-                                  : unselectedTextColor, // Dynamic Text Colors
+                                  : unselectedTextColor,
                           fontWeight: FontWeight.w500,
                           fontSize: widget.globalTextSize,
                         ),
@@ -671,7 +655,6 @@ class _CategorySelectorState extends State<CategorySelector> {
           ),
         ),
         const SizedBox(height: 16),
-        // Section Title
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
@@ -682,7 +665,7 @@ class _CategorySelectorState extends State<CategorySelector> {
                   style: TextStyle(
                     fontSize: widget.globalTextSize + 2,
                     fontWeight: FontWeight.bold,
-                    color: sectionTitleColor, // Dynamic Title Color
+                    color: sectionTitleColor,
                   ),
                 ),
               ),
@@ -690,7 +673,6 @@ class _CategorySelectorState extends State<CategorySelector> {
           ),
         ),
         const SizedBox(height: 16),
-        // Content
         if (selectedIndex == 0)
           FutureBuilder<List<Politics>>(
             future: _politicsFuture,
@@ -700,7 +682,7 @@ class _CategorySelectorState extends State<CategorySelector> {
                 indicatorColor,
                 widget.isDarkMode,
                 context,
-              ); // Pass context
+              );
             },
           ),
         if (selectedIndex == 1)
@@ -712,7 +694,7 @@ class _CategorySelectorState extends State<CategorySelector> {
                 indicatorColor,
                 widget.isDarkMode,
                 context,
-              ); // Pass context
+              );
             },
           ),
         if (selectedIndex == 2)
@@ -724,14 +706,13 @@ class _CategorySelectorState extends State<CategorySelector> {
                 indicatorColor,
                 widget.isDarkMode,
                 context,
-              ); // Pass context
+              );
             },
           ),
       ],
     );
   }
 
-  // MODIFIED: Added context parameter to call the error placeholder function
   Widget buildBubbleLayout<T>(
     AsyncSnapshot<List<T>> snapshot,
     Color indicatorColor,
@@ -744,12 +725,6 @@ class _CategorySelectorState extends State<CategorySelector> {
         child: Center(child: CircularProgressIndicator(color: indicatorColor)),
       );
     } else if (snapshot.hasError) {
-      // Use the parent's error placeholder logic here if possible,
-      // but since it's a separate stateful widget, we'll mimic the required error UI.
-
-      // I will create a localized error placeholder here for the CategorySelector's FutureBuilders
-      // to keep the consistency of displaying the download button upon failure.
-
       final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
       final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
       final Color errorTextColor = isDark ? Colors.white : Colors.black;
@@ -810,13 +785,13 @@ class _CategorySelectorState extends State<CategorySelector> {
       );
     } else {
       return Center(
-        child: TrendingBubbleLayout<T>(
+        child: SearchTrendingBubbleLayout<T>(
           articles: snapshot.data!,
           getTitle: (item) => (item as dynamic).author,
           getImageUrl: (item) => (item as dynamic).imageUrl,
           getViews: (item) => formatViews((item as dynamic).views),
           globalTextSize: widget.globalTextSize,
-          isDarkMode: isDark, // Pass dark mode state
+          isDarkMode: isDark,
           onTap: (item) {
             Navigator.push(
               context,
@@ -832,23 +807,23 @@ class _CategorySelectorState extends State<CategorySelector> {
 }
 
 
-class TrendingBubbleLayout<T> extends StatelessWidget {
+class SearchTrendingBubbleLayout<T> extends StatelessWidget {
   final List<T> articles;
   final String Function(T) getTitle;
   final String Function(T) getImageUrl;
   final String Function(T) getViews;
   final void Function(T)? onTap;
   final double globalTextSize;
-  final bool isDarkMode; // Add this parameter
+  final bool isDarkMode;
 
-  const TrendingBubbleLayout({
+  const SearchTrendingBubbleLayout({
     super.key,
     required this.articles,
     required this.getTitle,
     required this.getImageUrl,
     required this.getViews,
     required this.globalTextSize,
-    required this.isDarkMode, // Initialize dark mode
+    required this.isDarkMode,
     this.onTap,
   });
 
@@ -874,7 +849,7 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
       width: double.infinity,
       height: 300,
       child: Stack(
-        clipBehavior: Clip.none, // Allow slight overlap checks
+        clipBehavior: Clip.none,
         children: List.generate(6, (index) {
           final item = filledArticles[index];
           final position = positions[index % positions.length];
@@ -889,14 +864,14 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
             top: position.dy,
             child: GestureDetector(
               onTap: isPlaceholder ? null : () => onTap?.call(item),
-              child: BubbleCircleItem(
+              child: SearchBubbleCircleItem(
                 name: title,
                 views: views,
                 imageUrl: imageUrl,
                 size: size,
                 isPlaceholder: isPlaceholder,
                 globalTextSize: globalTextSize,
-                isDarkMode: isDarkMode, // Pass dark mode state
+                isDarkMode: isDarkMode,
               ),
             ),
           );
@@ -906,16 +881,16 @@ class TrendingBubbleLayout<T> extends StatelessWidget {
   }
 }
 
-class BubbleCircleItem extends StatelessWidget {
+class SearchBubbleCircleItem extends StatelessWidget {
   final String name;
   final String views;
   final String imageUrl;
   final double size;
   final bool isPlaceholder;
   final double globalTextSize;
-  final bool isDarkMode; // Add this parameter
+  final bool isDarkMode;
 
-  const BubbleCircleItem({
+  const SearchBubbleCircleItem({
     super.key,
     required this.name,
     required this.views,
@@ -923,14 +898,13 @@ class BubbleCircleItem extends StatelessWidget {
     required this.size,
     required this.isPlaceholder,
     required this.globalTextSize,
-    required this.isDarkMode, // Initialize dark mode
+    required this.isDarkMode,
   });
 
   @override
   Widget build(BuildContext context) {
     final nameFontSize = globalTextSize * 0.9;
     final viewsFontSize = globalTextSize * 0.7;
-    // Dynamic Placeholder/Error Background Color
     final placeholderColor =
         isDarkMode ? Colors.grey.shade800 : Colors.grey.shade200;
 
@@ -939,27 +913,25 @@ class BubbleCircleItem extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        // Using condition for placeholder image
         image: DecorationImage(
           image:
               isPlaceholder || imageUrl.isEmpty
                   ? AssetImage(
                     'assets/images/placeholder.png',
-                  ) // Use a proper placeholder image if available, or just a solid color if not
+                  )
                   : NetworkImage(imageUrl) as ImageProvider,
           fit: BoxFit.cover,
           onError:
               (exception, stackTrace) =>
-                  {}, // Handle network image error gracefully
+                  {},
         ),
         color:
             (isPlaceholder || imageUrl.isEmpty)
                 ? placeholderColor
-                : null, // Set solid color if placeholder
+                : null,
       ),
       child: Stack(
         children: [
-          // If placeholder, show a centered broken image icon
           if (isPlaceholder || imageUrl.isEmpty)
             Center(
               child: Icon(
@@ -969,7 +941,6 @@ class BubbleCircleItem extends StatelessWidget {
               ),
             ),
 
-          // Gradient overlay for text legibility
           Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -981,7 +952,6 @@ class BubbleCircleItem extends StatelessWidget {
             ),
           ),
 
-          // Text Content (Centered)
           Center(
             child: Padding(
               padding: const EdgeInsets.all(8.0),

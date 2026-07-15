@@ -1,4 +1,6 @@
-class English {
+import 'base_article.dart';
+
+class English implements BaseArticle {
   final int id;
   final String title;
   final String content;
@@ -20,6 +22,9 @@ class English {
     required this.author,
     required this.views,
   });
+
+  @override
+  DateTime get createdAtDate => DateTime.fromMillisecondsSinceEpoch(createdAt);
 
   factory English.fromJson(Map<String, dynamic> json) {
     return English(

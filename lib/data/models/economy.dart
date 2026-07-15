@@ -1,5 +1,6 @@
+import 'base_article.dart';
 
-class Economy {
+class Economy implements BaseArticle {
   final int id;
   final String title;
   final String content;
@@ -21,6 +22,9 @@ class Economy {
     required this.author,
     required this.views,
   });
+
+  @override
+  DateTime get createdAtDate => DateTime.fromMillisecondsSinceEpoch(createdAt);
 
   factory Economy.fromJson(Map<String, dynamic> json) {
     return Economy(

@@ -8,7 +8,7 @@ class BannerAdHelper {
   static const String _androidTestId = 'ca-app-pub-3940256099942544/6300978111';
   static const String _iosTestId     = 'ca-app-pub-3940256099942544/2934735716';
 
-  // 🔴 Replace with your real IDs
+  //  Replace with your real IDs
   static const String _androidProdId = 'ca-app-pub-7332350664140969/5834401015';
   static const String _iosProdId     = 'ca-app-pub-7332350664140969/3833557580';
 

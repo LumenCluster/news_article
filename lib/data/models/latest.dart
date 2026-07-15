@@ -1,4 +1,6 @@
-class Latest {
+import 'base_article.dart';
+
+class Latest implements BaseArticle {
   final int id;
   final String title;
   final String content;
@@ -20,6 +22,9 @@ class Latest {
     required this.author,
     required this.views,
   });
+
+  @override
+  DateTime get createdAtDate => createdAt;
 
   factory Latest.fromJson(Map<String, dynamic> json) {
     return Latest(

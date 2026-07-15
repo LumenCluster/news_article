@@ -1,4 +1,6 @@
-class Travel {
+import 'base_article.dart';
+
+class Travel implements BaseArticle {
   final int id;
   final String title;
   final String content;
@@ -20,6 +22,9 @@ class Travel {
     required this.author,
     required this.views,
   });
+
+  @override
+  DateTime get createdAtDate => DateTime.fromMillisecondsSinceEpoch(createdAt);
 
   factory Travel.fromJson(Map<String, dynamic> json) {
     return Travel(
