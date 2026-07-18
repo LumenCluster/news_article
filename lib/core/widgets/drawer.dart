@@ -119,6 +119,36 @@ class CustomDrawer extends StatelessWidget {
 
                 _buildDrawerItem(
                   context,
+                  'assets/images/world.svg',
+                  'Mind Powers',
+                  () => Navigator.pushNamed(context, '/mind_power'),
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(
+                  context,
+                  'assets/images/world.svg',
+                  'Inspiration',
+                  () => Navigator.pushNamed(context, '/inspiration'),
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(
+                  context,
+                  'assets/images/world.svg',
+                  'Success Stories',
+                  () => Navigator.pushNamed(context, '/success_stories'),
+                  textColor: textColor,
+                  iconColor: iconColor,
+                ),
+                const SizedBox(height: 20),
+
+                _buildDrawerItem(
+                  context,
                   Icons.privacy_tip_outlined,
                   'Privacy Policy',
                   () => _launchPrivacyPolicy(),

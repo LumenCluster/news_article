@@ -1,30 +1,14 @@
-import '../../feature/politics/service/politics_service.dart';
 import '../models/politics.dart';
-import '../serices/notification/NotifyService.dart';
+import 'base_repository.dart';
 
 class PoliticsRepository {
-  final PoliticsService _service = PoliticsService();
+  final BaseRepository _baseRepository = BaseRepository();
 
   Future<List<Politics>> getPolitics() async {
-    try {
-      // 1. Fetch data
-      final List<Politics> articles = await _service.fetchPoliticsArticles();
-
-      // 2. Trigger NEW article notification
-      if (articles.isNotEmpty) {
-        final latestArticle = articles.first;
-
-        await NotifyService.checkAndShowNotification(
-          category: "POLITICS",
-          articleId: latestArticle.id,               // ✅ Required for new-article detection
-          title: latestArticle.title,
-          body: "New political update available",
-        );
-      }
-
-      return articles;
-    } catch (e) {
-      throw Exception('Error fetching politics articles: $e');
-    }
+    return await _baseRepository.getArticles<Politics>(
+      url: 'https://news-backend-88pj.onrender.com/Politics/articles',
+      categoryKey: 'POLITICS',
+      fromJson: Politics.fromJson,
+    );
   }
 }

@@ -1,17 +1,20 @@
-import 'package:article_news/feature/trending/trending.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
-import '../../data/serices/tts/provider/TextSizeProvider.dart'; // <-- global text size provider
+import '../../data/serices/tts/provider/TextSizeProvider.dart';
 import '../../core/theme/ThemeProvider.dart';
-import 'package:article_news/feature/politics/politicsScreen.dart';
-
+import '../../core/theme/app_colors.dart';
+import '../politics/politicsScreen.dart';
 import '../English/englishScreen.dart';
 import '../econonmy/EconomyScreen.dart';
 import '../entertainment/entertainmentScreen.dart';
 import '../sports/sportsScreen.dart';
 import '../technology/technologyScreen.dart';
 import '../travel/TravelScreen.dart';
+import '../trending/trending.dart';
+import '../mind_power/mind_power_screen.dart';
+import '../inspiration/inspiration_screen.dart';
+import '../success_stories/success_stories_screen.dart';
 
 class CatagoryScreen extends StatelessWidget {
   final List<Map<String, dynamic>> categories = [
@@ -19,148 +22,91 @@ class CatagoryScreen extends StatelessWidget {
       'title': 'POLITICS',
       'subtitle': 'Articles',
       'image': 'assets/images/politics.png',
-      'screen': PoliticsScreen(),
+      'screen': const PoliticsScreen(),
     },
     {
       'title': 'SPORTS',
       'subtitle': 'Articles',
       'image': 'assets/images/sports.png',
-      'screen': SportsScreen(),
+      'screen': const SportsScreen(),
     },
     {
       'title': 'ENTERTAINMENT',
       'subtitle': 'Articles',
       'image': 'assets/images/entertain.png',
-      'screen': EntertainmentScreen(),
+      'screen': const EntertainmentScreen(),
     },
     {
       'title': 'LITERATURE',
       'subtitle': 'Articles',
       'image': 'assets/images/literture.png',
-      'screen': EnglishScreen(),
+      'screen': const EnglishScreen(),
     },
     {
       'title': 'TECHNOLOGY',
       'subtitle': 'Articles',
       'image': 'assets/images/technology.png',
-      'screen': TechnologyScreen(),
+      'screen': const TechnologyScreen(),
     },
     {
       'title': 'EDITORIAL',
       'subtitle': 'Articles',
       'image': 'assets/images/editoo.png',
-      'screen': TravelScreen(),
+      'screen': const TravelScreen(),
     },
     {
       'title': 'ECONOMY',
       'subtitle': 'Articles',
       'image': 'assets/images/economy.png',
-      'screen': EconomyScreen(),
+      'screen': const EconomyScreen(),
     },
     {
       'title': 'WORLD',
       'subtitle': 'Articles',
       'image': 'assets/images/world.png',
-      'screen': TrendingScreen(),
+      'screen': const TrendingScreen(),
+    },
+    {
+      'title': 'MIND POWER',
+      'subtitle': 'Articles',
+      'image': 'assets/images/world.png',
+      'screen': const MindPowerScreen(),
+    },
+    {
+      'title': 'INSPIRATION',
+      'subtitle': 'Articles',
+      'image': 'assets/images/world.png',
+      'screen': const InspirationScreen(),
+    },
+    {
+      'title': 'SUCCESS STORIES',
+      'subtitle': 'Articles',
+      'image': 'assets/images/world.png',
+      'screen': const SuccessStoriesScreen(),
     },
   ];
 
   CatagoryScreen({super.key});
-
-  // --- REUSABLE ERROR WIDGET FOR NO INTERNET (Adapted for this context) ---
-  Widget _buildErrorPlaceholder(
-    bool isDark,
-    double textSize,
-    BuildContext context,
-  ) {
-    // Define Dynamic Colors for the error placeholder
-    final Color errorBgColor = isDark ? Colors.grey[900]! : Colors.grey[200]!;
-    final Color errorIconColor = isDark ? Colors.white60 : Colors.grey[600]!;
-    final Color errorTextColor = isDark ? Colors.white : Colors.black;
-    final Color errorSubtextColor = isDark ? Colors.white70 : Colors.black54;
-
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16.0),
-        padding: const EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
-        decoration: BoxDecoration(
-          color: errorBgColor,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Icon(Icons.wifi_off_rounded, size: 40, color: errorIconColor),
-            const SizedBox(height: 12),
-            Text(
-              "Connection Error",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: textSize,
-                color: errorTextColor,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              "Please check your network. Go to download screen to see your downloaded articles.",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: textSize * 0.9,
-                color: errorSubtextColor,
-              ),
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: () {
-                // Navigate using the provided named route
-                Navigator.pushNamed(context, '/downloads');
-              },
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(
-                  color: isDark ? Colors.white30 : Colors.black26,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                "View Downloads",
-                style: TextStyle(color: errorTextColor),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-  // ---------------------------------------------
 
   @override
   Widget build(BuildContext context) {
     final textProvider = Provider.of<TextSizeProvider>(context);
     final isDark = Provider.of<ThemeProvider>(context).isDarkMode;
 
-    // Define Dynamic Colors
-    final Color bgColor = isDark ? const Color(0xFF121212) : Colors.white;
-    final Color textColor = isDark ? Colors.white : Colors.black;
-    final Color iconColor = isDark ? Colors.white : Colors.black87;
-    final Color searchBarBg =
-        isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF6F5F8);
-    final Color searchHintColor = isDark ? Colors.grey[400]! : Colors.grey;
-    final Color searchInputColor = isDark ? Colors.white : Colors.black;
+    final Color bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
+    final Color textColor = isDark ? AppColors.lightText : AppColors.darkText;
+    final Color iconColor = isDark ? AppColors.lightText : Colors.black87;
+    final Color searchBarBg = isDark ? AppColors.darkCard : AppColors.lightGreyBg;
+    final Color searchHintColor = isDark ? Colors.grey[400]! : AppColors.greyText;
 
     return Scaffold(
-      backgroundColor: bgColor, // Dynamic BG
+      backgroundColor: bgColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(10.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top Bar (Unchanged)
               Row(
                 children: [
                   IconButton(
@@ -168,11 +114,9 @@ class CatagoryScreen extends StatelessWidget {
                       'assets/images/back.svg',
                       width: 24,
                       height: 24,
-                      color: iconColor, // Dynamic Icon Color
+                      color: iconColor,
                     ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => Navigator.pop(context),
                   ),
                   Expanded(
                     child: Padding(
@@ -180,32 +124,21 @@ class CatagoryScreen extends StatelessWidget {
                       child: Container(
                         height: 50,
                         decoration: BoxDecoration(
-                          color: searchBarBg, // Dynamic Search BG
+                          color: searchBarBg,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                              ),
-                              child: Icon(
-                                Icons.search,
-                                color: searchHintColor,
-                              ), // Dynamic Icon Color
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Icon(Icons.search, color: searchHintColor),
                             ),
                             Expanded(
                               child: TextField(
-                                style: TextStyle(
-                                  color: searchInputColor,
-                                ), // Dynamic Input Text Color
+                                style: TextStyle(color: isDark ? Colors.white : Colors.black),
                                 decoration: InputDecoration(
                                   hintText: 'topic, media, or journalist',
-                                  hintStyle: TextStyle(
-                                    color:
-                                        searchHintColor, // Dynamic Hint Color
-                                    fontSize: 16,
-                                  ),
+                                  hintStyle: TextStyle(color: searchHintColor, fontSize: 16),
                                   border: InputBorder.none,
                                 ),
                               ),
@@ -218,8 +151,6 @@ class CatagoryScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-
-              // Title and Downloads Button
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: Row(
@@ -228,55 +159,43 @@ class CatagoryScreen extends StatelessWidget {
                     Text(
                       'Explore By Category',
                       style: TextStyle(
-                        fontSize: textProvider.textSize + 2, // global text size
+                        fontSize: textProvider.textSize + 2,
                         fontWeight: FontWeight.bold,
-                        color: textColor, // Dynamic Title Color
+                        color: textColor,
                       ),
                     ),
-                    // ADDED: Downloads Icon for consistent navigation access
                     IconButton(
-                      icon: Icon(
-                        Icons.download_for_offline_outlined,
-                        color: iconColor,
-                      ),
-                      onPressed: () {
-                        Navigator.pushNamed(context, '/downloads');
-                      },
+                      icon: Icon(Icons.download_for_offline_outlined, color: iconColor),
+                      onPressed: () => Navigator.pushNamed(context, '/downloads'),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 10),
-
-              // Category Grid (Unchanged)
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: GridView.builder(
                     itemCount: categories.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 10,
-                          childAspectRatio: 0.75,
-                        ),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: 0.75,
+                    ),
                     itemBuilder: (context, index) {
                       final category = categories[index];
-                      return buildCategoryCard(
-                        context,
-                        category['title'],
-                        category['subtitle'],
-                        category['image'],
-                        () {
+                      return _CategoryCard(
+                        title: category['title'],
+                        subtitle: category['subtitle'],
+                        imagePath: category['image'],
+                        textSize: textProvider.textSize,
+                        onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (context) => category['screen'],
-                            ),
+                            MaterialPageRoute(builder: (context) => category['screen']),
                           );
                         },
-                        textProvider.textSize, // pass global text size
                       );
                     },
                   ),
@@ -288,60 +207,77 @@ class CatagoryScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget buildCategoryCard(
-    BuildContext context,
-    String title,
-    String subtitle,
-    String imagePath,
-    VoidCallback onTap,
-    double textSize, // <-- global text size
-  ) {
+class _CategoryCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String imagePath;
+  final double textSize;
+  final VoidCallback onTap;
+
+  const _CategoryCard({
+    required this.title,
+    required this.subtitle,
+    required this.imagePath,
+    required this.textSize,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Stack(
           children: [
-            Positioned.fill(child: Image.asset(imagePath, fit: BoxFit.cover)),
+            Positioned.fill(
+              child: Image.asset(
+                imagePath,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  color: Colors.grey[300],
+                  child: const Icon(Icons.category, size: 40, color: Colors.grey),
+                ),
+              ),
+            ),
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [
-                      // Dark overlay ensures text is visible in both themes
-                      Colors.black.withOpacity(0.5),
-                      Colors.transparent,
-                    ],
+                    colors: [Colors.black.withOpacity(0.7), Colors.transparent],
                   ),
                 ),
               ),
             ),
             Align(
-              // The image is already centered vertically because the image is Positioned.fill
-              // and the text column is aligned to the center.
               alignment: Alignment.center,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: textSize,
-                      fontWeight: FontWeight.bold,
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: textSize,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: textSize - 4,
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: textSize - 4,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],

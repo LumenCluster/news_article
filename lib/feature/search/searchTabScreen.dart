@@ -18,6 +18,9 @@ import '../catagory/catagory_screen.dart';
 import '../politics/politicsScreen.dart';
 import '../sports/sportsScreen.dart';
 import '../technology/technologyScreen.dart';
+import '../mind_power/mind_power_screen.dart';
+import '../inspiration/inspiration_screen.dart';
+import '../success_stories/success_stories_screen.dart';
 
 class Searchtabscreen extends StatefulWidget {
   const Searchtabscreen({super.key});
@@ -38,6 +41,9 @@ class _SearchtabscreenState extends State<Searchtabscreen> {
     {"title": "POLITICS", "image": "assets/images/politics.png"},
     {"title": "SPORTS", "image": "assets/images/sports.png"},
     {"title": "TECHNOLOGY", "image": "assets/images/technology.png"},
+    {"title": "MIND POWER", "image": "assets/images/world.png"},
+    {"title": "INSPIRATION", "image": "assets/images/world.png"},
+    {"title": "SUCCESS STORIES", "image": "assets/images/world.png"},
   ];
 
   @override
@@ -89,11 +95,17 @@ class _SearchtabscreenState extends State<Searchtabscreen> {
 
   void navigateToCategory(BuildContext context, String title) {
     if (title == "POLITICS") {
-      Navigator.push(context, MaterialPageRoute(builder: (_) => PoliticsScreen()));
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const PoliticsScreen()));
     } else if (title == "SPORTS") {
-      Navigator.push(context, MaterialPageRoute(builder: (_) => SportsScreen()));
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const SportsScreen()));
     } else if (title == "TECHNOLOGY") {
-      Navigator.push(context, MaterialPageRoute(builder: (_) => TechnologyScreen()));
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const TechnologyScreen()));
+    } else if (title == "MIND POWER") {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const MindPowerScreen()));
+    } else if (title == "INSPIRATION") {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const InspirationScreen()));
+    } else if (title == "SUCCESS STORIES") {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const SuccessStoriesScreen()));
     }
   }
 
@@ -144,7 +156,7 @@ class _SearchtabscreenState extends State<Searchtabscreen> {
           ),
           onPressed: () => Navigator.pushAndRemoveUntil(
             context,
-            MaterialPageRoute(builder: (_) => HomeScreen()),
+            MaterialPageRoute(builder: (_) => const HomeScreen()),
                 (_) => false,
           ),
         ),

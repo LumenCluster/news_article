@@ -1,26 +1,14 @@
-import '../../feature/entertainment/service/entertainment_service.dart';
 import '../models/Entertainment.dart';
-import '../serices/notification/NotifyService.dart';
+import 'base_repository.dart';
 
 class EntertainmentRepository {
-  final EntertainmentService _service = EntertainmentService();
+  final BaseRepository _baseRepository = BaseRepository();
 
   Future<List<Entertainment>> getEntertainment() async {
-    // 1. Fetch data
-    final List<Entertainment> articles = await _service.fetchEntertainment();
-
-    // 2. If articles exist, check for NEW article
-    if (articles.isNotEmpty) {
-      final latestArticle = articles.first;
-
-      await NotifyService.checkAndShowNotification(
-        category: "ENTERTAINMENT",
-        articleId: latestArticle.id,                   // ✅ REQUIRED
-        title: latestArticle.title,
-        body: "New Entertainment article available!",
-      );
-    }
-
-    return articles;
+    return await _baseRepository.getArticles<Entertainment>(
+      url: 'https://news-backend-88pj.onrender.com/Entertainment/articles',
+      categoryKey: 'ENTERTAINMENT',
+      fromJson: Entertainment.fromJson,
+    );
   }
 }

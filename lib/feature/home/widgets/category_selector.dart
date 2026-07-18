@@ -5,10 +5,14 @@ import '../../../data/serices/tts/provider/TextSizeProvider.dart';
 import '../../../core/theme/ThemeProvider.dart';
 import '../../../core/widgets/error_placeholder.dart';
 import '../../../core/widgets/base_article_list.dart';
-import '../../../data/repository/SportsRepository.dart';
-import '../../../data/repository/politics_repository.dart';
-import '../../../data/repository/TechnologyRepository.dart';
-import '../../../data/repository/LatestRepository.dart';
+import '../../../data/repository/base_repository.dart';
+import '../../../data/models/mind_power.dart';
+import '../../../data/models/inspiration.dart';
+import '../../../data/models/success_stories.dart';
+import '../../../data/models/SportsModel.dart';
+import '../../../data/models/politics.dart';
+import '../../../data/models/technology.dart';
+import '../../../data/models/latest.dart';
 
 class HomeCategorySelector extends StatefulWidget {
   const HomeCategorySelector({super.key});
@@ -19,9 +23,18 @@ class HomeCategorySelector extends StatefulWidget {
 
 class _HomeCategorySelectorState extends State<HomeCategorySelector> {
   int selectedIndex = 0;
-  final List<String> categories = ['For You', 'Sports', 'Politics', 'Technology'];
+  final List<String> categories = [
+    'For You',
+    'Sports',
+    'Politics',
+    'Technology',
+    'Mind Power',
+    'Inspiration',
+    'Success Stories'
+  ];
   
   final Map<String, Future<List<BaseArticle>>> _futures = {};
+  final BaseRepository _repository = BaseRepository();
 
   @override
   void initState() {
@@ -38,10 +51,48 @@ class _HomeCategorySelectorState extends State<HomeCategorySelector> {
 
   Future<List<BaseArticle>> _fetchData(String category) async {
     switch (category) {
-      case 'Sports': return await SportsRepository().getSports();
-      case 'Politics': return await PoliticsRepository().getPolitics();
-      case 'Technology': return await TechnologyRepository().getTechnologies();
-      default: return await LatestRepository().getAllLatest();
+      case 'Sports':
+        return await _repository.getArticles<Sports>(
+          url: 'https://news-backend-88pj.onrender.com/category/Sports/articles',
+          categoryKey: 'SPORTS',
+          fromJson: Sports.fromJson,
+        );
+      case 'Politics':
+        return await _repository.getArticles<Politics>(
+          url: 'https://news-backend-88pj.onrender.com/Politics/articles',
+          categoryKey: 'POLITICS',
+          fromJson: Politics.fromJson,
+        );
+      case 'Technology':
+        return await _repository.getArticles<Technology>(
+          url: 'https://news-backend-88pj.onrender.com/Technology/articles',
+          categoryKey: 'TECHNOLOGY',
+          fromJson: Technology.fromJson,
+        );
+      case 'Mind Power':
+        return await _repository.getArticles<MindPower>(
+          url: 'https://news-backend-88pj.onrender.com/MindPower/articles',
+          categoryKey: 'MIND POWER',
+          fromJson: MindPower.fromJson,
+        );
+      case 'Inspiration':
+        return await _repository.getArticles<Inspiration>(
+          url: 'https://news-backend-88pj.onrender.com/Inspiration/articles',
+          categoryKey: 'INSPIRATION',
+          fromJson: Inspiration.fromJson,
+        );
+      case 'Success Stories':
+        return await _repository.getArticles<SuccessStories>(
+          url: 'https://news-backend-88pj.onrender.com/SuccessStories/articles',
+          categoryKey: 'SUCCESS STORIES',
+          fromJson: SuccessStories.fromJson,
+        );
+      default:
+        return await _repository.getArticles<Latest>(
+          url: 'https://news-backend-88pj.onrender.com/articles',
+          categoryKey: 'LATEST',
+          fromJson: Latest.fromJson,
+        );
     }
   }
 

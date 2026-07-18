@@ -18,9 +18,9 @@ import '../English/englishScreen.dart';
 import '../foryou/ForYouScreen.dart';
 import '../search/search.dart';
 import '../search/searchTabScreen.dart';
+import '../trending/trending.dart';
 import '../trending/TrendingScreen.dart';
 
-import '../trending/trending.dart';
 import 'widgets/trending_news_section.dart';
 import 'widgets/category_selector.dart';
 
@@ -134,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final List<Widget> pages = [
       _buildHomePageContent(textProvider, isDark),
-      ResponsiveLayout(mobileBody: const SearchPage(), tabletBody: Searchtabscreen(), desktopBody: Searchtabscreen()),
+      ResponsiveLayout(mobileBody: const SearchPage(), tabletBody: const Searchtabscreen(), desktopBody: const Searchtabscreen()),
       const ForYouScreen(),
       const SettingsScreen(),
     ];
@@ -236,8 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 10),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                      child: Text(
-                          'Recommended Articles', style: TextStyle(fontSize: textProvider.textSize, fontWeight: FontWeight.bold, fontFamily: "Bricolage_Grotesque", color: textColor)),
+                      child: Text('Recommended Articles', style: TextStyle(fontSize: textProvider.textSize, fontWeight: FontWeight.bold, fontFamily: "Bricolage_Grotesque", color: textColor)),
                     ),
                     const HomeCategorySelector(),
                   ],
