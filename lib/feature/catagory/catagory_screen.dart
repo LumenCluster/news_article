@@ -69,19 +69,19 @@ class CatagoryScreen extends StatelessWidget {
     {
       'title': 'MIND POWER',
       'subtitle': 'Articles',
-      'image': 'assets/images/world.png',
+      'image': 'assets/images/mind.png',
       'screen': const MindPowerScreen(),
     },
     {
       'title': 'INSPIRATION',
       'subtitle': 'Articles',
-      'image': 'assets/images/world.png',
+      'image': 'assets/images/insp.png',
       'screen': const InspirationScreen(),
     },
     {
       'title': 'SUCCESS STORIES',
       'subtitle': 'Articles',
-      'image': 'assets/images/world.png',
+      'image': 'assets/images/success.png',
       'screen': const SuccessStoriesScreen(),
     },
   ];

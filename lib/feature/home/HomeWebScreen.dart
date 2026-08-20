@@ -22,6 +22,9 @@ import '../sports/sportsWebScreen.dart';
 import '../technology/technologyWebScreen.dart';
 import '../travel/travelWebScreen.dart';
 import '../trending/TrendingWebScreen.dart';
+import '../mind_power/MindPowerWebScreen.dart';
+import '../inspiration/InspirationWebScreen.dart';
+import '../success_stories/SuccessStoriesWebScreen.dart';
 
 
 
@@ -62,6 +65,9 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
     'English Literature',
     'Sports',
     'Politics',
+    'Mind Power and Spirituality',
+    'Inspiration',
+    'Success stories',
   ];
 
   @override
@@ -368,6 +374,12 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
         return const SportsWebScreen();
       case 8:
         return const PoliticsWebScreen();
+      case 9:
+        return const MindPowerWebScreen();
+      case 10:
+        return const InspirationWebScreen();
+      case 11:
+        return const SuccessStoriesWebScreen();
       default:
         return Center(
           child: Text(
@@ -801,13 +813,12 @@ class _HomeWebScreenState extends State<HomeWebScreen> {
                               ),
                             ],
                           )
-                          // ───────────── TEXT-ONLY CARD ─────────────
                           : Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: const Color(0xFFFDFDFD),
                               borderRadius: BorderRadius.circular(10),
-                              // ⛔ Removed shadow completely
+                              //  Removed shadow completely
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

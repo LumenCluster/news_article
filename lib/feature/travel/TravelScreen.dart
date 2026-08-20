@@ -8,7 +8,7 @@ class TravelScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BaseNewsScreen(
-      title: 'Travel Articles',
+      title: 'Editorial Articles',
       fetchArticles: () async {
         return await TravelRepository().getTravelArticles();
       },

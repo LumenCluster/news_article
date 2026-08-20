@@ -20,6 +20,8 @@ import '../search/search.dart';
 import '../search/searchTabScreen.dart';
 import '../trending/trending.dart';
 import '../trending/TrendingScreen.dart';
+import '../../core/utils/analytics_helper.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
 
 import 'widgets/trending_news_section.dart';
 import 'widgets/category_selector.dart';
@@ -54,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _trendingNewsFuture = TrendingNewsRepository().getTrendingNews();
     _initBannerAd();
+    AnalyticsHelper.logScreenView('Home');
   }
 
   void _initBannerAd() {
@@ -186,7 +189,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return GestureDetector(
       onTap: () {
         setState(() => _selectedIndex = index);
-        _mainPageController.animateToPage(index, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+        _mainPageController.animateToPage(index,
+            duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+        AnalyticsHelper.logScreenView(_labels[index]);
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),

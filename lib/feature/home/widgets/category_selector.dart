@@ -13,6 +13,7 @@ import '../../../data/models/SportsModel.dart';
 import '../../../data/models/politics.dart';
 import '../../../data/models/technology.dart';
 import '../../../data/models/latest.dart';
+import '../../../../core/utils/analytics_helper.dart';
 
 class HomeCategorySelector extends StatefulWidget {
   const HomeCategorySelector({super.key});
@@ -45,7 +46,7 @@ class _HomeCategorySelectorState extends State<HomeCategorySelector> {
   void _loadCategory(int index) {
     final cat = categories[index];
     if (_futures.containsKey(cat)) return;
-    
+
     _futures[cat] = _fetchData(cat);
   }
 
@@ -118,6 +119,7 @@ class _HomeCategorySelectorState extends State<HomeCategorySelector> {
                         selectedIndex = index;
                         _loadCategory(index);
                       });
+                      AnalyticsHelper.logCategorySelection(categories[index]);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
@@ -153,6 +155,7 @@ class _HomeCategorySelectorState extends State<HomeCategorySelector> {
               articles: snapshot.data!,
               textSize: textProvider.textSize,
               isDarkMode: isDark,
+              physics: const NeverScrollableScrollPhysics(),
             );
           },
         ),

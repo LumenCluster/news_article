@@ -7,12 +7,14 @@ class BaseArticleList extends StatelessWidget {
   final List<BaseArticle> articles;
   final double textSize;
   final bool isDarkMode;
+  final ScrollPhysics? physics;
 
   const BaseArticleList({
     super.key,
     required this.articles,
     required this.textSize,
     required this.isDarkMode,
+    this.physics,
   });
 
   @override
@@ -21,7 +23,7 @@ class BaseArticleList extends StatelessWidget {
         isDarkMode ? Colors.grey[800]! : Colors.grey.shade300;
 
     return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
+      physics: physics ?? const AlwaysScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: articles.length,
       separatorBuilder:

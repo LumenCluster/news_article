@@ -61,7 +61,7 @@ class CustomDrawer extends StatelessWidget {
                   context,
                   'assets/images/world.svg',
                   'World',
-                  () => Navigator.pushNamed(context, '/world'),
+                  () => Navigator.pushNamed(context, '/trending'),
                   textColor: textColor,
                   iconColor: iconColor,
                 ),
@@ -119,7 +119,7 @@ class CustomDrawer extends StatelessWidget {
 
                 _buildDrawerItem(
                   context,
-                  'assets/images/world.svg',
+                  'assets/images/mind.svg',
                   'Mind Powers',
                   () => Navigator.pushNamed(context, '/mind_power'),
                   textColor: textColor,
@@ -129,7 +129,7 @@ class CustomDrawer extends StatelessWidget {
 
                 _buildDrawerItem(
                   context,
-                  'assets/images/world.svg',
+                  'assets/images/insp.svg',
                   'Inspiration',
                   () => Navigator.pushNamed(context, '/inspiration'),
                   textColor: textColor,

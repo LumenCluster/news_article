@@ -20,7 +20,7 @@ class EnglishWebScreen extends StatefulWidget {
 class _EnglishWebScreenState extends State<EnglishWebScreen> {
   late Future<List<English>> _englishNewsFuture;
   final ScrollController _scrollController =
-      ScrollController(); // ✅ ScrollController
+      ScrollController();
 
   @override
   void initState() {
@@ -418,7 +418,7 @@ class _EnglishWebScreenState extends State<EnglishWebScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FooterCategory(
-                      text: 'Travel',
+                      text: 'Editorial',
                       onTap: () => Navigator.pushNamed(context, '/travel'),
                     ),
                     FooterCategory(

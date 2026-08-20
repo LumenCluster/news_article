@@ -1,0 +1,5 @@
+- [ ] Cache SharedPreferences in `NotifyService`
+- [ ] Make notification logic non-blocking in `BaseRepository`
+- [ ] Parallelize initial article loading in `SearchPage`
+- [ ] Optimize data passing in `SearchCategorySelector` to avoid duplicate fetches
+- [ ] Verify loading performance improvements

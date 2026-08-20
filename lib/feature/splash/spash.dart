@@ -10,6 +10,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../data/serices/ads/interstitial_ad_helper.dart';
 import '../../data/serices/tts/provider/TextSizeProvider.dart';
 import '../../core/theme/ThemeProvider.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../main.dart'; // for getUniqueDeviceId & registerTokenToBackend
 
 class SplashScreen extends StatefulWidget {
@@ -46,6 +47,11 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(const Duration(seconds: 3));
 
     if (!mounted) return;
+
+    if (kIsWeb) {
+      Navigator.pushReplacementNamed(context, '/home');
+      return;
+    }
 
     if (isFirstLaunch) {
       await prefs.setBool('isFirstLaunch', false);

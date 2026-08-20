@@ -17,6 +17,7 @@ import '../../data/serices/ads/SmallNativeAdWidget.dart';
 import '../../core/theme/ThemeProvider.dart';
 import '../bookmark/provider/bookmark_provider.dart';
 import '../../data/serices/tts/provider/TextSizeProvider.dart';
+import '../../core/utils/analytics_helper.dart';
 
 class DetailTechPage extends StatefulWidget {
   final int articleId;
@@ -241,6 +242,10 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                         if (!isDownloaded) {
                                           await DownloadHelper.saveArticle(article);
                                           setState(() => isDownloaded = true);
+                                          AnalyticsHelper.logEvent('download_article', parameters: {
+                                            'article_id': article.id,
+                                            'article_title': article.title,
+                                          });
                                         }
 
                                         final dialogBg =
@@ -393,6 +398,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                         context
                                             .read<BookmarkProvider>()
                                             .toggleBookmark(article);
+                                        AnalyticsHelper.logBookmark(article.id, article.title, !isBookmarked);
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           SnackBar(
                                             content: Text(
@@ -415,6 +421,7 @@ class _DetailTechPageState extends State<DetailTechPage> {
                                     // SHARE ICON
                                     GestureDetector(
                                       onTap: () {
+                                        AnalyticsHelper.logShare(article.id.toString(), 'article');
                                         Share.share(
                                           'Check out this article: ${article.title}\n\nDownload the app here: https://play.google.com/store/apps/details?id=com.news.updates.crescendo',
                                         );
@@ -498,7 +505,13 @@ class _DetailTechPageState extends State<DetailTechPage> {
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 ElevatedButton.icon(
-                                  onPressed: () => _toggleTTS(article.title, article.content),
+                                  onPressed: () {
+                                    _toggleTTS(article.title, article.content);
+                                    AnalyticsHelper.logEvent('tts_toggle', parameters: {
+                                      'article_id': article.id,
+                                      'action': isPlaying ? 'stop' : 'start',
+                                    });
+                                  },
                                   icon: Icon(
                                     isPlaying ? (isPaused ? Icons.play_arrow : Icons.pause) : Icons.volume_up,
                                     color: Colors.black,

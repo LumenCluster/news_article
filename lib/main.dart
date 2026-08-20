@@ -1,7 +1,11 @@
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'dart:ui';
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -67,24 +71,35 @@ final AndroidNotificationChannel androidNotificationChannel =
     );
 
 Future<String> getUniqueDeviceId() async {
-  final deviceInfo = DeviceInfoPlugin();
-  if (Platform.isAndroid) {
-    return (await deviceInfo.androidInfo).id ??
-        DateTime.now().millisecondsSinceEpoch.toString();
+  if (kIsWeb) {
+    return 'web_${DateTime.now().millisecondsSinceEpoch}';
   }
-  if (Platform.isIOS) {
-    return (await deviceInfo.iosInfo).identifierForVendor ??
-        DateTime.now().millisecondsSinceEpoch.toString();
+
+  final deviceInfo = DeviceInfoPlugin();
+  try {
+    if (Platform.isAndroid) {
+      return (await deviceInfo.androidInfo).id;
+    }
+    if (Platform.isIOS) {
+      return (await deviceInfo.iosInfo).identifierForVendor ??
+          DateTime.now().millisecondsSinceEpoch.toString();
+    }
+  } catch (e) {
+    debugPrint("Error getting device ID: $e");
   }
   return DateTime.now().millisecondsSinceEpoch.toString();
 }
 
 Future<void> registerTokenToBackend(String userId, String token) async {
-  await http.post(
-    Uri.parse("https://news-backend-88pj.onrender.com/registerDeviceToken"),
-    headers: {"Content-Type": "application/json"},
-    body: jsonEncode({"userId": userId, "token": token}),
-  );
+  try {
+    await http.post(
+      Uri.parse("https://news-backend-88pj.onrender.com/registerDeviceToken"),
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({"userId": userId, "token": token}),
+    );
+  } catch (e) {
+    debugPrint("Failed to register token: $e");
+  }
 }
 
 @pragma('vm:entry-point')
@@ -95,19 +110,50 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  await Firebase.initializeApp();
-  FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
-  await requestTrackingPermission();
+
+  // Guard mobile-only system UI settings
+  if (!kIsWeb) {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  }
+
+  try {
+    await Firebase.initializeApp();
+    
+    // Guard mobile-only Firebase messaging & tracking
+    if (!kIsWeb) {
+      FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
+      await requestTrackingPermission();
+
+      // Initialize Crashlytics
+      FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+    }
+  } catch (e) {
+    debugPrint("Initialization error: $e");
+  }
+
   runApp(const MyApp());
 }
 
 Future<void> requestTrackingPermission() async {
-  await AppTrackingTransparency.requestTrackingAuthorization();
+  if (!kIsWeb) {
+    try {
+      await AppTrackingTransparency.requestTrackingAuthorization();
+    } catch (e) {
+      debugPrint("Tracking permission error: $e");
+    }
+  }
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
+  static FirebaseAnalytics analytics = FirebaseAnalytics.instance;
+  static FirebaseAnalyticsObserver observer =
+      FirebaseAnalyticsObserver(analytics: analytics);
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +173,7 @@ class MyApp extends StatelessWidget {
 
           return MaterialApp(
             navigatorKey: navigatorKey,
+            navigatorObservers: [MyApp.observer],
             debugShowCheckedModeBanner: false,
             themeMode: theme.themeMode,
             theme: ThemeData(
@@ -154,13 +201,17 @@ class MyApp extends StatelessWidget {
               '/downloads': (_) => const DownloadScreen(),
               '/mind_power': (_) => const MindPowerScreen(),
               '/inspiration': (_) => const InspirationScreen(),
+              '/trending': (_) => const TrendingScreen(),
+
               '/success_stories': (_) => const SuccessStoriesScreen(),
+
             },
             onGenerateRoute: (settings) {
               switch (settings.name) {
                 case '/detail':
                   final id = settings.arguments as int;
                   return MaterialPageRoute(
+                    settings: settings,
                     builder: (_) => ResponsiveLayout(
                           mobileBody: DetailTechPage(articleId: id),
                           tabletBody: DetailTechPage(articleId: id),
@@ -169,6 +220,7 @@ class MyApp extends StatelessWidget {
                   );
                 case '/trending':
                   return MaterialPageRoute(
+                    settings: settings,
                     builder: (_) => ResponsiveLayout(
                           mobileBody: const TrendingScreen(),
                           tabletBody: const TrendingScreen(),
@@ -177,6 +229,7 @@ class MyApp extends StatelessWidget {
                   );
                 case '/sports':
                   return MaterialPageRoute(
+                    settings: settings,
                     builder: (_) => ResponsiveLayout(
                           mobileBody: const SportsScreen(),
                           tabletBody: const SportsScreen(),
@@ -185,6 +238,7 @@ class MyApp extends StatelessWidget {
                   );
                 case '/politics':
                   return MaterialPageRoute(
+                    settings: settings,
                     builder: (_) => ResponsiveLayout(
                           mobileBody: const PoliticsScreen(),
                           tabletBody: const PoliticsScreen(),
@@ -193,6 +247,7 @@ class MyApp extends StatelessWidget {
                   );
                 case '/entertainment':
                   return MaterialPageRoute(
+                    settings: settings,
                     builder: (_) => ResponsiveLayout(
                           mobileBody: const EntertainmentScreen(),
                           tabletBody: const EntertainmentScreen(),
@@ -201,6 +256,7 @@ class MyApp extends StatelessWidget {
                   );
                 case '/economy':
                   return MaterialPageRoute(
+                    settings: settings,
                     builder: (_) => ResponsiveLayout(
                           mobileBody: const EconomyScreen(),
                           tabletBody: const EconomyScreen(),
@@ -209,6 +265,7 @@ class MyApp extends StatelessWidget {
                   );
                 case '/science':
                   return MaterialPageRoute(
+                    settings: settings,
                     builder: (_) => ResponsiveLayout(
                           mobileBody: const TechnologyScreen(),
                           tabletBody: const TechnologyScreen(),
@@ -217,6 +274,7 @@ class MyApp extends StatelessWidget {
                   );
                 case '/travel':
                   return MaterialPageRoute(
+                    settings: settings,
                     builder: (_) => ResponsiveLayout(
                           mobileBody: const TravelScreen(),
                           tabletBody: const TravelScreen(),
@@ -225,6 +283,7 @@ class MyApp extends StatelessWidget {
                   );
                 case '/english':
                   return MaterialPageRoute(
+                    settings: settings,
                     builder: (_) => ResponsiveLayout(
                           mobileBody: const EnglishScreen(),
                           tabletBody: const EnglishScreen(),
@@ -233,6 +292,7 @@ class MyApp extends StatelessWidget {
                   );
                 default:
                   return MaterialPageRoute(
+                    settings: settings,
                     builder: (_) => const Scaffold(
                           body: Center(child: Text('Page not found')),
                         ),

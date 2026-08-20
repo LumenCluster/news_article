@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../data/models/politics.dart';
 import '../../data/models/Entertainment.dart';
 import '../../data/models/SportsModel.dart';
+import '../../data/models/technology.dart';
 import '../../data/repository/SportsRepository.dart';
 import '../../data/repository/TechnologyRepository.dart';
 import '../../data/repository/entertainment_repository.dart';
@@ -966,8 +967,8 @@ class SearchBubbleCircleItem extends StatelessWidget {
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        name,
+                      child: Text("By $name"
+                        ,
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
